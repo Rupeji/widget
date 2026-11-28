@@ -80,8 +80,6 @@ def read_battery():
         except (OSError, ValueError):
             continue
     return -1, False
-
-
 def make_state(connected: bool, device: str = ""):
     pct, charging = read_battery() if connected else (-1, False)
     st = {
@@ -96,7 +94,7 @@ def make_state(connected: bool, device: str = ""):
         "dx": 0, "dy": 0,
     }
     for k in BTN_MAP.values():
-        st.update({k: False})
+        st.update({k: 0})
     return st
 
 
@@ -137,7 +135,7 @@ def main():
 
                 dirty = False
                 for k in BTN_MAP.values():
-                    want = raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))
+                    want = 1 if (raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))) else 0
                     if st.get(k) != want:
                         st.update({k: want})
                         dirty = True
@@ -168,8 +166,8 @@ def main():
                         raw_pressed.update({bname: pressed})
                         if pressed:
                             hold_until.update({bname: now + MIN_HOLD})
-                            if not st.get(bname):
-                                st.update({bname: True})
+                            if st.get(bname) != 1:
+                                st.update({bname: 1})
                                 emit(st)
                                 last_heartbeat = now
                 elif kind == 2:
