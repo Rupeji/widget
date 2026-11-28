@@ -67,7 +67,7 @@ def make_state(connected: bool, device: str = ""):
 
 
 def emit(st):
-    st["ts"] = int(time.time())
+    st.update({"ts": int(time.time())})
     sys.stdout.write(json.dumps(st, separators=(",", ":")) + "\n")
     sys.stdout.flush()
 
@@ -90,19 +90,21 @@ def main():
 
         st = make_state(True, os.path.basename(dev))
         emit(st)
-        last_bat_poll = time.time()
+        last_heartbeat = time.time()
 
         try:
             while True:
-                r, _, _ = select.select([fd], [], [], 1.0)
+                r, _, _ = select.select([fd], [], [], 0.5)
                 now = time.time()
-                if now - last_bat_poll >= 5.0:
-                    last_bat_poll = now
+                if not os.path.exists(dev):
+                    break
+
+                if now - last_heartbeat >= 2.0:
+                    last_heartbeat = now
                     pct, charging = read_battery()
-                    if pct != st["battery_pct"] or charging != st["charging"] or not r:
-                        st["battery_pct"] = pct
-                        st["charging"] = charging
-                        emit(st)
+                    st.update({"battery_pct": pct, "charging": charging})
+                    emit(st)
+
                 if not r:
                     continue
 
@@ -110,44 +112,38 @@ def main():
                 if len(data) < EVENT_SIZE:
                     break
                 _, val, etype, num = struct.unpack(EVENT_FORMAT, data)
+                is_init = (etype & 0x80) != 0
                 kind = etype & ~0x80
-                dirty = False
 
                 if kind == 1:
                     bname = BTN_MAP.get(num)
                     if bname is not None:
-                        pressed = val != 0
-                        if st["buttons"][bname] != pressed:
-                            st["buttons"][bname] = pressed
-                            dirty = True
+                        pressed = (val != 0) and not is_init
+                        btns = st.get("buttons")
+                        if isinstance(btns, dict) and btns.get(bname) != pressed:
+                            btns.update({bname: pressed})
+                            emit(st)
+                            last_heartbeat = now
                 elif kind == 2:
+                    axis_val = 0 if is_init else val
                     if num == 0:
-                        st["lx"] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
-                        dirty = True
+                        st.update({"lx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
                     elif num == 1:
-                        st["ly"] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
-                        dirty = True
+                        st.update({"ly": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
                     elif num == 2:
-                        st["lt"] = round(max(0.0, min(1.0, (val + 32767) / 65534.0)), 3)
-                        dirty = True
+                        st.update({"lt": round(max(0.0, min(1.0, (axis_val + 32767) / 65534.0)), 3)})
                     elif num == 3:
-                        st["rx"] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
-                        dirty = True
+                        st.update({"rx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
                     elif num == 4:
-                        st["ry"] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
-                        dirty = True
+                        st.update({"ry": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
                     elif num == 5:
-                        st["rt"] = round(max(0.0, min(1.0, (val + 32767) / 65534.0)), 3)
-                        dirty = True
+                        st.update({"rt": round(max(0.0, min(1.0, (axis_val + 32767) / 65534.0)), 3)})
                     elif num == 6:
-                        st["dx"] = -1 if val < -16000 else (1 if val > 16000 else 0)
-                        dirty = True
+                        st.update({"dx": -1 if axis_val < -16000 else (1 if axis_val > 16000 else 0)})
                     elif num == 7:
-                        st["dy"] = -1 if val < -16000 else (1 if val > 16000 else 0)
-                        dirty = True
-
-                if dirty:
+                        st.update({"dy": -1 if axis_val < -16000 else (1 if axis_val > 16000 else 0)})
                     emit(st)
+                    last_heartbeat = now
         except OSError:
             pass
         finally:
