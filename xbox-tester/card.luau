@@ -199,7 +199,7 @@ end
 
 current_state = noctalia.state.get("xbox")
 refresh_art()
-noctalia.setUpdateInterval(1000)
+noctalia.setUpdateInterval(100)
 noctalia.state.watch("xbox", function(val)
   current_state = val
   refresh_art()
