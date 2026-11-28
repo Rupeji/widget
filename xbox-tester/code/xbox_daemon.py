@@ -9,6 +9,7 @@ import time
 
 EVENT_FORMAT = "IhBB"
 EVENT_SIZE = struct.calcsize(EVENT_FORMAT)
+MIN_HOLD = 0.18
 
 BTN_MAP = {
     0: "a", 1: "b", 2: "x", 3: "y",
@@ -23,7 +24,6 @@ def is_real_gamepad(js_path: str) -> bool:
     try:
         with open(cap_key) as f:
             words = [int(w, 16) for w in f.read().strip().split()]
-        # BTN_GAMEPAD (0x130 = bit 304) en el mapa de bits de teclas del kernel
         word_idx = 304 // 64
         bit_idx = 304 % 64
         if len(words) > word_idx:
@@ -121,17 +121,31 @@ def main():
             continue
 
         st = make_state(True, get_device_label(dev))
+        raw_pressed = {k: False for k in BTN_MAP.values()}
+        hold_until = {k: 0.0 for k in BTN_MAP.values()}
         emit(st)
         last_heartbeat = time.time()
 
         try:
             while True:
-                r, _, _ = select.select([fd], [], [], 0.5)
+                r, _, _ = select.select([fd], [], [], 0.05)
                 now = time.time()
                 if not os.path.exists(dev):
                     break
 
-                if now - last_heartbeat >= 2.0:
+                btns = st.get("buttons")
+                dirty = False
+                if isinstance(btns, dict):
+                    for k in BTN_MAP.values():
+                        want = raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))
+                        if btns.get(k) != want:
+                            btns.update({k: want})
+                            dirty = True
+
+                if dirty:
+                    emit(st)
+                    last_heartbeat = now
+                elif now - last_heartbeat >= 2.0:
                     last_heartbeat = now
                     pct, charging = read_battery()
                     st.update({"battery_pct": pct, "charging": charging})
@@ -151,11 +165,13 @@ def main():
                     bname = BTN_MAP.get(num)
                     if bname is not None:
                         pressed = (val != 0) and not is_init
-                        btns = st.get("buttons")
-                        if isinstance(btns, dict) and btns.get(bname) != pressed:
-                            btns.update({bname: pressed})
-                            emit(st)
-                            last_heartbeat = now
+                        raw_pressed.update({bname: pressed})
+                        if pressed:
+                            hold_until.update({bname: now + MIN_HOLD})
+                            if isinstance(btns, dict) and not btns.get(bname):
+                                btns.update({bname: True})
+                                emit(st)
+                                last_heartbeat = now
                 elif kind == 2:
                     axis_val = (-32767 if num in (2, 5) else 0) if is_init else val
                     if num in (0, 1, 3, 4) and abs(axis_val) < 2500:
