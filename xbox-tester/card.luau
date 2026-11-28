@@ -193,6 +193,7 @@ local function render()
 end
 
 function update()
+  current_state = noctalia.state.get("xbox")
   refresh_art()
   render()
 end
