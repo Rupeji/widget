@@ -1,7 +1,16 @@
 {
-  "Ancho del mando (px)": "Ancho del mando (px)",
-  "Color activo (token o #RRGGBB)": "Color activo (token o #RRGGBB)",
-  "Mostrar tarjeta de fondo": "Mostrar tarjeta de fondo",
-  "Ocultar si no hay mando conectado": "Ocultar si no hay mando conectado",
-  "Índice de mando (/dev/input/jsN)": "Índice de mando (/dev/input/jsN)"
+  "settings": {
+    "device_index": { "label": "Índice de mando (/dev/input/jsN)" },
+    "width": { "label": "Ancho del mando (px)" },
+    "illustration_color": { "label": "Color de línea del mando" },
+    "controller_body_color": { "label": "Color de relleno del mando" },
+    "input_highlight_color": { "label": "Color de botones activos" },
+    "show_battery": { "label": "Mostrar batería" },
+    "show_status": { "label": "Mostrar estado de conexión" }
+  },
+  "status": {
+    "connected": "Conectado",
+    "charging": "Cargando",
+    "waiting": "Esperando mando Xbox..."
+  }
 }
