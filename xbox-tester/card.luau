@@ -1,7 +1,7 @@
 --!nonstrict
 
 local STALE_AFTER = 12
-local LIVE_SLOTS = 4
+local LIVE_SLOTS = 16
 local art_seq = 0
 local frame_id = 0
 local last_svg = ""
@@ -133,19 +133,13 @@ local function build_overlay(s)
   return "<g>" .. table.concat(parts) .. "</g>"
 end
 
-local function is_fresh()
-  if type(current_state) ~= "table" then return false end
-  local ts = tonumber(current_state.ts)
-  return ts ~= nil and (os.time() - ts <= STALE_AFTER)
-end
-
 local function refresh_art()
   local dir = noctalia.pluginDataDir()
   if not dir then return end
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local overlay = ""
-  if is_fresh() and current_state.connected == true then
+  if type(current_state) == "table" and is_on(current_state.connected) then
     overlay = build_overlay(current_state)
   end
   local svg = string.gsub(SVG_TEMPLATE, "__COLOR__", line)
@@ -167,9 +161,8 @@ end
 
 local function render()
   local s = type(current_state) == "table" and current_state or {}
-  local fresh = is_fresh()
-  local connected = fresh and s.connected == true
-  local charging = connected and s.charging == true
+  local connected = is_on(s.connected)
+  local charging = connected and is_on(s.charging)
   local pct = connected and (tonumber(s.battery_pct) or -1) or -1
 
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
