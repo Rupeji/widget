@@ -17,12 +17,44 @@ BTN_MAP = {
 }
 
 
+def is_real_gamepad(js_path: str) -> bool:
+    js_name = os.path.basename(js_path)
+    cap_key = f"/sys/class/input/{js_name}/device/capabilities/key"
+    try:
+        with open(cap_key) as f:
+            words = [int(w, 16) for w in f.read().strip().split()]
+        # BTN_GAMEPAD (0x130 = bit 304) en el mapa de bits de teclas del kernel
+        word_idx = 304 // 64
+        bit_idx = 304 % 64
+        if len(words) > word_idx:
+            return (words[len(words) - 1 - word_idx] & (1 << bit_idx)) != 0
+    except (OSError, ValueError):
+        pass
+    return False
+
+
+def get_device_label(js_path: str) -> str:
+    js_name = os.path.basename(js_path)
+    name_file = f"/sys/class/input/{js_name}/device/name"
+    try:
+        with open(name_file) as f:
+            raw = f.read().strip()
+            if raw:
+                return raw
+    except OSError:
+        pass
+    return js_name
+
+
 def find_device(preferred_index: int):
-    preferred = f"/dev/input/js{preferred_index}"
-    if os.path.exists(preferred):
-        return preferred
-    devs = sorted(glob.glob("/dev/input/js*"))
-    return devs.pop(0) if devs else None
+    if preferred_index > 0:
+        preferred = f"/dev/input/js{preferred_index}"
+        if os.path.exists(preferred):
+            return preferred
+    for dev in sorted(glob.glob("/dev/input/js*")):
+        if is_real_gamepad(dev):
+            return dev
+    return None
 
 
 def read_battery():
@@ -32,7 +64,7 @@ def read_battery():
                 if f.read().strip().lower() != "device":
                     continue
             name = os.path.basename(entry).lower()
-            if not any(k in name for k in ("xbox", "gip", "xpad", "hid", "gamepad")):
+            if not any(k in name for k in ("xbox", "gip", "xpad", "hid", "gamepad", "razer")):
                 continue
             pct = -1
             cap_path = os.path.join(entry, "capacity")
@@ -88,7 +120,7 @@ def main():
             time.sleep(1.0)
             continue
 
-        st = make_state(True, os.path.basename(dev))
+        st = make_state(True, get_device_label(dev))
         emit(st)
         last_heartbeat = time.time()
 
