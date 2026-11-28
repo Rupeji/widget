@@ -8,7 +8,7 @@ local last_svg = ""
 local art_path = nil
 local current_state = nil
 
-local SVG_TEMPLATE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" fill="none">
+local SVG_TEMPLATE = [[<svg xmlns="http://w3.org" viewBox="0 0 160 120" fill="none">
   <rect x="28" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <rect x="106" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.6" stroke-linejoin="round"/>
@@ -72,6 +72,10 @@ local function svg_rect(x, y, w, h, rx, fill, opacity)
     x, y, w, h, rx, fill, opacity
   )
 end
+
+local function is_on(v)
+  return v == true or tonumber(v) == 1
+end
 local function build_overlay(s)
   local accent = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5b041")
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
@@ -81,22 +85,18 @@ local function build_overlay(s)
     parts[#parts + 1] = m
   end
 
-  -- Gatillos LT / RT
   local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
   local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
   if lt > 0.02 then add(svg_rect(28.5, 3.5, 25 * lt, 7, 2.5, accent, 0.95)) end
   if rt > 0.02 then add(svg_rect(106.5, 3.5, 25 * rt, 7, 2.5, accent, 0.95)) end
 
-  -- Bumpers LB / RB
-  if s.btn_lb == true then add('<path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
-  if s.btn_rb == true then add('<path d="M 137 22 C 133 14, 114 13, 102 15 L 104 22 C 115 20, 129 21, 137 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
+  if is_on(s.btn_lb) then add('<path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
+  if is_on(s.btn_rb) then add('<path d="M 137 22 C 133 14, 114 13, 102 15 L 104 22 C 115 20, 129 21, 137 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
 
-  -- Botón Xbox, View y Menu
-  if s.btn_xbox == true then add(svg_circle(80, 27, 5.4, accent, 0.95)) end
-  if s.btn_view == true then add(svg_circle(65, 40, 3.1, accent, 0.95)) end
-  if s.btn_menu == true then add(svg_circle(95, 40, 3.1, accent, 0.95)) end
+  if is_on(s.btn_xbox) then add(svg_circle(80, 27, 5.4, accent, 0.95)) end
+  if is_on(s.btn_view) then add(svg_circle(65, 40, 3.1, accent, 0.95)) end
+  if is_on(s.btn_menu) then add(svg_circle(95, 40, 3.1, accent, 0.95)) end
 
-  -- Cruceta D-Pad
   local dx = tonumber(s.dx) or 0
   local dy = tonumber(s.dy) or 0
   if dy < 0 then add(svg_rect(56.8, 52.3, 4.4, 5.8, 1.0, accent, 0.95)) end
@@ -104,12 +104,11 @@ local function build_overlay(s)
   if dx < 0 then add(svg_rect(50.3, 58.8, 5.8, 4.4, 1.0, accent, 0.95)) end
   if dx > 0 then add(svg_rect(61.9, 58.8, 5.8, 4.4, 1.0, accent, 0.95)) end
 
-  -- Botones frontales Y, X, B, A + etiquetas
   local face = {
-    { on = s.btn_y == true, cx = 118, cy = 30, txt = "Y" },
-    { on = s.btn_x == true, cx = 108.5, cy = 39.5, txt = "X" },
-    { on = s.btn_b == true, cx = 127.5, cy = 39.5, txt = "B" },
-    { on = s.btn_a == true, cx = 118, cy = 49, txt = "A" },
+    { on = is_on(s.btn_y), cx = 118, cy = 30, txt = "Y" },
+    { on = is_on(s.btn_x), cx = 108.5, cy = 39.5, txt = "X" },
+    { on = is_on(s.btn_b), cx = 127.5, cy = 39.5, txt = "B" },
+    { on = is_on(s.btn_a), cx = 118, cy = 49, txt = "A" },
   }
   for _, b in ipairs(face) do
     if b.on then
@@ -121,7 +120,6 @@ local function build_overlay(s)
     ))
   end
 
-  -- Joysticks LS / RS
   local function stick(cx, cy, vx, vy, pressed)
     local nx = math.max(-1, math.min(1, tonumber(vx) or 0))
     local ny = math.max(-1, math.min(1, tonumber(vy) or 0))
@@ -129,8 +127,8 @@ local function build_overlay(s)
     local moved = math.abs(nx) > 0.15 or math.abs(ny) > 0.15 or pressed
     add(svg_circle(cx + nx * 6.2, cy + ny * 6.2, 2.7, moved and accent or line, 0.95, line, 0.6))
   end
-  stick(43, 40, s.lx, s.ly, s.btn_l3 == true)
-  stick(99, 61, s.rx, s.ry, s.btn_r3 == true)
+  stick(43, 40, s.lx, s.ly, is_on(s.btn_l3))
+  stick(99, 61, s.rx, s.ry, is_on(s.btn_r3))
 
   return "<g>" .. table.concat(parts) .. "</g>"
 end
