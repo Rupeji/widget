@@ -51,5 +51,4 @@ function update()
 end
 
 noctalia.setUpdateInterval(3000)
-noctalia.runAsync({ "pkill", "-f", "xbox_daemon.py" })
 start_stream()
