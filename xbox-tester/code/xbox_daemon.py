@@ -158,6 +158,8 @@ def main():
                             last_heartbeat = now
                 elif kind == 2:
                     axis_val = (-32767 if num in (2, 5) else 0) if is_init else val
+                    if num in (0, 1, 3, 4) and abs(axis_val) < 2500:
+                        axis_val = 0
                     if num == 0:
                         st.update({"lx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
                     elif num == 1:
