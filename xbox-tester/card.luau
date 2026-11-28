@@ -3,7 +3,7 @@
 local art_path = nil
 local current_state = nil
 
-local SVG_STATIC = [[<svg xmlns="http://w3.org" viewBox="0 0 160 120" fill="none">
+local SVG_STATIC = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" fill="none">
   <rect x="28" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <rect x="106" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.6" stroke-linejoin="round"/>
@@ -55,7 +55,7 @@ local function ensure_art()
   local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local svg = string.gsub(SVG_STATIC, "__COLOR__", line)
   svg = string.gsub(svg, "__BODY__", body)
-  local out = dir .. "/xbox-base.svg"
+  local out = dir .. "/xbox-base-v2.svg"
   if noctalia.writeFile(out, svg) then
     art_path = out
   end
@@ -64,10 +64,88 @@ local function render()
   local s = type(current_state) == "table" and current_state or {}
   local connected = is_on(s.connected)
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
-  local height = math.floor(width * 120 / 160 + 0.5)
+  local scale = width / 160.0
+  local height = math.floor(120 * scale + 0.5)
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then accent = "primary" end
+
+  local function px(v) return math.floor(v * scale + 0.5) end
+
+  -- Posiciona un punto o barra nativa exactamente sobre las coordenadas del SVG (160x120)
+  local function overlay_dot(k, cx, cy, r, color)
+    local d = math.max(3, px(r * 2))
+    local left = math.max(0, px(cx - r))
+    local top = math.max(0, px(cy - r))
+    return ui.column({ key = k, width = width, height = height }, {
+      ui.box({ height = top }),
+      ui.row({}, {
+        ui.box({ width = left }),
+        ui.box({ width = d, height = d, radius = math.floor(d / 2), fill = color }),
+      }),
+    })
+  end
+
+  local function overlay_bar(k, x, y, w, h, color)
+    if w <= 0.4 then return nil end
+    return ui.column({ key = k, width = width, height = height }, {
+      ui.box({ height = math.max(0, px(y)) }),
+      ui.row({}, {
+        ui.box({ width = math.max(0, px(x)) }),
+        ui.box({ width = math.max(2, px(w)), height = math.max(2, px(h)), radius = px(2), fill = color }),
+      }),
+    })
+  end
+
+  local lx = tonumber(s.lx) or 0.0
+  local ly = tonumber(s.ly) or 0.0
+  local rx = tonumber(s.rx) or 0.0
+  local ry = tonumber(s.ry) or 0.0
+  local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
+  local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
+  local dx = tonumber(s.dx) or 0
+  local dy = tonumber(s.dy) or 0
+
+  -- Capas superpuestas sobre el mando usando gap = -height
+  local layers = {}
+  if art_path then
+    table.insert(layers, ui.image({
+      key = "xbox-art",
+      path = art_path,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+
+  if connected then
+    local b_lt = overlay_bar("ov_lt", 28.5, 3.5, 25 * lt, 7, accent)
+    if b_lt then table.insert(layers, b_lt) end
+    local b_rt = overlay_bar("ov_rt", 106.5, 3.5, 25 * rt, 7, accent)
+    if b_rt then table.insert(layers, b_rt) end
+
+    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 26, 15, 30, 5, accent)) end
+    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 104, 15, 30, 5, accent)) end
+
+    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 27, 5.2, accent)) end
+    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 40, 3.0, accent)) end
+    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 40, 3.0, accent)) end
+
+    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 59, 55, 2.2, accent)) end
+    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 59, 67, 2.2, accent)) end
+    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 53, 61, 2.2, accent)) end
+    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 65, 61, 2.2, accent)) end
+
+    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 118, 30, 4.3, accent)) end
+    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 108.5, 39.5, 4.3, accent)) end
+    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 127.5, 39.5, 4.3, accent)) end
+    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 118, 49, 4.3, accent)) end
+
+    local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
+    local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
+    table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 40 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 61 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
+  end
 
   local function pill(k, txt, on)
     return ui.row({
@@ -89,28 +167,11 @@ local function render()
     })
   end
 
-  local lx = tonumber(s.lx) or 0.0
-  local ly = tonumber(s.ly) or 0.0
-  local rx = tonumber(s.rx) or 0.0
-  local ry = tonumber(s.ry) or 0.0
-  local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
-  local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
-  local dx = tonumber(s.dx) or 0
-  local dy = tonumber(s.dy) or 0
-
-  local children = {}
-  if art_path then
-    table.insert(children, ui.image({
-      key = "xbox-art",
-      path = art_path,
-      width = width,
-      height = height,
-      fit = "contain",
-    }))
-  end
+  local children = {
+    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height }, layers),
+  }
 
   if connected then
-    -- Gatillos LT / RT
     table.insert(children, ui.row({ key = "trigs", gap = 8, align = "center" }, {
       ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
       ui.progress({ width = math.floor(width * 0.28), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
@@ -118,7 +179,6 @@ local function render()
       ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
     }))
 
-    -- Fila 1 de botones: LB, Y, X, B, A, RB
     table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
       pill("p_lb", "LB", is_on(s.btn_lb)),
       pill("p_y", "Y", is_on(s.btn_y)),
@@ -128,7 +188,6 @@ local function render()
       pill("p_rb", "RB", is_on(s.btn_rb)),
     }))
 
-    -- Fila 2: Cruceta, View, Xbox, Menu, L3, R3
     table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, {
       pill("p_du", "▲", dy < 0),
       pill("p_dd", "▼", dy > 0),
@@ -141,7 +200,6 @@ local function render()
       pill("p_r3", "R3", is_on(s.btn_r3)),
     }))
 
-    -- Coordenadas en vivo de joysticks LS y RS
     table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
       ui.label({
         text = string.format("LS: %.2f, %.2f", lx, ly),
