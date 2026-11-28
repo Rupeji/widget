@@ -106,20 +106,20 @@ function render()
 	local showBg = settings.get("show_background") ~= false
 
 	local function px(vx: number): number
-		return vx * scale
+		return math.floor(vx * scale + 0.5)
 	end
 
 	local function py(vy: number): number
-		return vy * scale
+		return math.floor(vy * scale + 0.5)
 	end
 
 	local overlays = {}
 
-	-- SVG base del mando
+	-- SVG base del mando (con prefijo file:// para QML/Noctalia)
 	table.insert(
 		overlays,
 		ui.image({
-			src = plugin.path .. "/assets/xbox_controller.svg",
+			path = "file://" .. plugin.path .. "/assets/xbox_controller.svg",
 			width = width,
 			height = height,
 			x = 0,
@@ -127,11 +127,23 @@ function render()
 		})
 	)
 
-	-- Gatillos analógicos LT / RT (relleno proporcional)
+	-- Gatillos analógicos LT / RT (marco base + relleno proporcional)
 	for _, trig in ipairs({
-		{ x = 28, y = 4, w = 26, h = 8, val = state.lt, label = "LT" },
-		{ x = 106, y = 4, w = 26, h = 8, val = state.rt, label = "RT" },
+		{ x = 28, y = 4, w = 26, h = 8, val = state.lt },
+		{ x = 106, y = 4, w = 26, h = 8, val = state.rt },
 	}) do
+		table.insert(
+			overlays,
+			ui.box({
+				x = px(trig.x),
+				y = py(trig.y),
+				width = px(trig.w),
+				height = py(trig.h),
+				radius = px(2.5),
+				borderWidth = 1,
+				borderColor = "outlineVariant",
+			})
+		)
 		if trig.val > 0.02 then
 			local fillW = math.max(px(2), px(trig.w) * trig.val)
 			table.insert(
@@ -149,32 +161,32 @@ function render()
 	end
 
 	-- Bumpers LB / RB
-	if state.buttons.lb then
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(25),
-				y = py(14),
-				width = px(32),
-				height = py(6),
-				radius = px(3),
-				background = accent,
-			})
-		)
-	end
-	if state.buttons.rb then
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(103),
-				y = py(14),
-				width = px(32),
-				height = py(6),
-				radius = px(3),
-				background = accent,
-			})
-		)
-	end
+	table.insert(
+		overlays,
+		ui.box({
+			x = px(25),
+			y = py(14),
+			width = px(32),
+			height = py(6),
+			radius = px(3),
+			background = state.buttons.lb and accent or "transparent",
+			borderWidth = 1,
+			borderColor = state.buttons.lb and accent or "outlineVariant",
+		})
+	)
+	table.insert(
+		overlays,
+		ui.box({
+			x = px(103),
+			y = py(14),
+			width = px(32),
+			height = py(6),
+			radius = px(3),
+			background = state.buttons.rb and accent or "transparent",
+			borderWidth = 1,
+			borderColor = state.buttons.rb and accent or "outlineVariant",
+		})
+	)
 
 	-- Botón Xbox, View y Menu
 	local systemButtons = {
@@ -183,19 +195,19 @@ function render()
 		{ active = state.buttons.menu, cx = 94, cy = 39, r = 3.2 },
 	}
 	for _, btn in ipairs(systemButtons) do
-		if btn.active then
-			table.insert(
-				overlays,
-				ui.box({
-					x = px(btn.cx - btn.r),
-					y = py(btn.cy - btn.r),
-					width = px(btn.r * 2),
-					height = py(btn.r * 2),
-					radius = px(btn.r),
-					background = accent,
-				})
-			)
-		end
+		table.insert(
+			overlays,
+			ui.box({
+				x = px(btn.cx - btn.r),
+				y = py(btn.cy - btn.r),
+				width = px(btn.r * 2),
+				height = py(btn.r * 2),
+				radius = px(btn.r),
+				background = btn.active and accent or "transparent",
+				borderWidth = 1,
+				borderColor = btn.active and accent or "outlineVariant",
+			})
+		)
 	end
 
 	-- Cruceta (D-Pad)
@@ -206,19 +218,19 @@ function render()
 		{ active = state.dx > 0, cx = 64.5, cy = 60 },
 	}
 	for _, dp in ipairs(dpadDirs) do
-		if dp.active then
-			table.insert(
-				overlays,
-				ui.box({
-					x = px(dp.cx - 2.3),
-					y = py(dp.cy - 2.3),
-					width = px(4.6),
-					height = py(4.6),
-					radius = px(1.2),
-					background = accent,
-				})
-			)
-		end
+		table.insert(
+			overlays,
+			ui.box({
+				x = px(dp.cx - 2.3),
+				y = py(dp.cy - 2.3),
+				width = px(4.6),
+				height = py(4.6),
+				radius = px(1.2),
+				background = dp.active and accent or "transparent",
+				borderWidth = 1,
+				borderColor = dp.active and accent or "outlineVariant",
+			})
+		)
 	end
 
 	-- Botones frontales Y, X, B, A
@@ -230,26 +242,26 @@ function render()
 	}
 	for _, fb in ipairs(faceButtons) do
 		local r = 4.6
-		if fb.active then
-			table.insert(
-				overlays,
-				ui.box({
-					x = px(fb.cx - r),
-					y = py(fb.cy - r),
-					width = px(r * 2),
-					height = py(r * 2),
-					radius = px(r),
-					background = accent,
-				})
-			)
-		end
+		table.insert(
+			overlays,
+			ui.box({
+				x = px(fb.cx - r),
+				y = py(fb.cy - r),
+				width = px(r * 2),
+				height = py(r * 2),
+				radius = px(r),
+				background = fb.active and accent or "transparent",
+				borderWidth = 1,
+				borderColor = fb.active and accent or "outline",
+			})
+		)
 		table.insert(
 			overlays,
 			ui.text({
 				text = fb.label,
-				x = px(fb.cx - 3.0),
-				y = py(fb.cy - 3.2),
-				size = math.max(9, math.floor(4.6 * scale)),
+				x = px(fb.cx - 2.4),
+				y = py(fb.cy - 3.1),
+				size = math.max(9, math.floor(4.5 * scale)),
 				weight = "bold",
 				color = fb.active and "onPrimary" or "onSurface",
 			})
@@ -262,23 +274,21 @@ function render()
 		{ cx = 99, cy = 60, x = state.rx, y = state.ry, pressed = state.buttons.r3 },
 	}
 	for _, st in ipairs(sticks) do
-		if st.pressed then
-			local ringR = 11.5
-			table.insert(
-				overlays,
-				ui.box({
-					x = px(st.cx - ringR),
-					y = py(st.cy - ringR),
-					width = px(ringR * 2),
-					height = py(ringR * 2),
-					radius = px(ringR),
-					borderWidth = 2,
-					borderColor = accent,
-				})
-			)
-		end
+		local ringR = 11.5
+		table.insert(
+			overlays,
+			ui.box({
+				x = px(st.cx - ringR),
+				y = py(st.cy - ringR),
+				width = px(ringR * 2),
+				height = py(ringR * 2),
+				radius = px(ringR),
+				borderWidth = st.pressed and 2 or 1,
+				borderColor = st.pressed and accent or "outline",
+			})
+		)
 		local maxOffset = 6.2
-		local dotR = 2.6
+		local dotR = 2.8
 		local dotX = st.cx + st.x * maxOffset
 		local dotY = st.cy + st.y * maxOffset
 		table.insert(
