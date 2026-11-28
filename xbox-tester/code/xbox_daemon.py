@@ -157,7 +157,7 @@ def main():
                             emit(st)
                             last_heartbeat = now
                 elif kind == 2:
-                    axis_val = 0 if is_init else val
+                    axis_val = (-32767 if num in (2, 5) else 0) if is_init else val
                     if num == 0:
                         st.update({"lx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
                     elif num == 1:
