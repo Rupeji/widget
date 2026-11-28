@@ -9,3 +9,15 @@ description = "Visualizador de audio CAVA para el escritorio"
 plugin_api = 51
 tags = ["audio", "visualizer"]
 dependencies = ["cava"]
+
+[[plugin]]
+id = "rupeji/xbox-tester"
+name = "Xbox Tester"
+version = "1.0.0"
+author = "rupeji"
+license = "MIT"
+icon = "device-gamepad-2"
+description = "Visualizador y tester en tiempo real para mandos de Xbox en el escritorio"
+plugin_api = 51
+tags = ["gamepad", "xbox", "input", "visualizer"]
+dependencies = ["python3"]
