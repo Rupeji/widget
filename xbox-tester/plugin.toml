@@ -9,21 +9,17 @@ description = "Visualizador en vivo, batería y estado de conexión para mandos 
 tags = ["gamepad", "xbox", "gaming", "visualizer"]
 dependencies = ["python3"]
 
-[[setting]]
-key = "device_index"
-type = "int"
-label_key = "settings.device_index.label"
-default = 0
-min = 0
-max = 7
-
-[[service]]
-id = "reader"
-entry = "service.luau"
-
 [[desktop_widget]]
 id = "card"
 entry = "card.luau"
+
+  [[desktop_widget.setting]]
+  key = "device_index"
+  type = "int"
+  label_key = "settings.device_index.label"
+  default = 0
+  min = 0
+  max = 7
 
   [[desktop_widget.setting]]
   key = "width"
