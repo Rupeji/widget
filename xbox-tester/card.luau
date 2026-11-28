@@ -1,14 +1,9 @@
 --!nonstrict
 
-local STALE_AFTER = 12
-local LIVE_SLOTS = 16
-local art_seq = 0
-local frame_id = 0
-local last_svg = ""
 local art_path = nil
 local current_state = nil
 
-local SVG_TEMPLATE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" fill="none">
+local SVG_STATIC = [[<svg xmlns="http://w3.org" viewBox="0 0 160 120" fill="none">
   <rect x="28" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <rect x="106" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.6" stroke-linejoin="round"/>
@@ -26,24 +21,11 @@ local SVG_TEMPLATE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 
   <circle cx="108.5" cy="39.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
   <circle cx="127.5" cy="39.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
   <circle cx="118" cy="49" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  __OVERLAY__
+  <text x="118" y="31.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">Y</text>
+  <text x="108.5" y="41.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
+  <text x="127.5" y="41.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
+  <text x="118" y="50.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
 </svg>]]
-
-local function resolve_color(value, fallback)
-  if value == nil or value == "" then
-    return fallback
-  end
-  if string.sub(tostring(value), 1, 1) == "#" then
-    return tostring(value)
-  end
-  if type(noctalia.getColor) == "function" then
-    local c = noctalia.getColor(tostring(value))
-    if type(c) == "string" and string.sub(c, 1, 1) == "#" then
-      return c
-    end
-  end
-  return fallback
-end
 
 local function valid_hex(c)
   return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
@@ -51,131 +33,75 @@ local function valid_hex(c)
 end
 
 local function svg_hex(value, fallback)
-  local c = resolve_color(value, fallback)
-  return valid_hex(c) and c or fallback
-end
-
-local function svg_circle(cx, cy, r, fill, opacity, stroke, sw)
-  local out = string.format(
-    '<circle cx="%.2f" cy="%.2f" r="%.2f" fill="%s" opacity="%.2f"',
-    cx, cy, r, fill, opacity
-  )
-  if stroke and sw then
-    out = out .. string.format(' stroke="%s" stroke-width="%.2f"', stroke, sw)
+  if value == nil or value == "" then return fallback end
+  local s = tostring(value)
+  if valid_hex(s) then return s end
+  if type(noctalia.getColor) == "function" then
+    local c = noctalia.getColor(s)
+    if valid_hex(c) then return c end
   end
-  return out .. "/>"
-end
-
-local function svg_rect(x, y, w, h, rx, fill, opacity)
-  return string.format(
-    '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="%.2f" fill="%s" opacity="%.2f"/>',
-    x, y, w, h, rx, fill, opacity
-  )
+  return fallback
 end
 
 local function is_on(v)
   return v == true or tonumber(v) == 1
 end
-local function build_overlay(s)
-  local accent = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5b041")
-  local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
-  local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
-  local parts = {}
-  local function add(m)
-    parts[#parts + 1] = m
-  end
 
-  local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
-  local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
-  if lt > 0.02 then add(svg_rect(28.5, 3.5, 25 * lt, 7, 2.5, accent, 0.95)) end
-  if rt > 0.02 then add(svg_rect(106.5, 3.5, 25 * rt, 7, 2.5, accent, 0.95)) end
-
-  if is_on(s.btn_lb) then add('<path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
-  if is_on(s.btn_rb) then add('<path d="M 137 22 C 133 14, 114 13, 102 15 L 104 22 C 115 20, 129 21, 137 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
-
-  if is_on(s.btn_xbox) then add(svg_circle(80, 27, 5.4, accent, 0.95)) end
-  if is_on(s.btn_view) then add(svg_circle(65, 40, 3.1, accent, 0.95)) end
-  if is_on(s.btn_menu) then add(svg_circle(95, 40, 3.1, accent, 0.95)) end
-
-  local dx = tonumber(s.dx) or 0
-  local dy = tonumber(s.dy) or 0
-  if dy < 0 then add(svg_rect(56.8, 52.3, 4.4, 5.8, 1.0, accent, 0.95)) end
-  if dy > 0 then add(svg_rect(56.8, 63.9, 4.4, 5.8, 1.0, accent, 0.95)) end
-  if dx < 0 then add(svg_rect(50.3, 58.8, 5.8, 4.4, 1.0, accent, 0.95)) end
-  if dx > 0 then add(svg_rect(61.9, 58.8, 5.8, 4.4, 1.0, accent, 0.95)) end
-
-  local face = {
-    { on = is_on(s.btn_y), cx = 118, cy = 30, txt = "Y" },
-    { on = is_on(s.btn_x), cx = 108.5, cy = 39.5, txt = "X" },
-    { on = is_on(s.btn_b), cx = 127.5, cy = 39.5, txt = "B" },
-    { on = is_on(s.btn_a), cx = 118, cy = 49, txt = "A" },
-  }
-  for _, b in ipairs(face) do
-    if b.on then
-      add(svg_circle(b.cx, b.cy, 4.3, accent, 0.95))
-    end
-    add(string.format(
-      '<text x="%.2f" y="%.2f" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="%s">%s</text>',
-      b.cx, b.cy + 1.8, b.on and body or line, b.txt
-    ))
-  end
-
-  local function stick(cx, cy, vx, vy, pressed)
-    local nx = math.max(-1, math.min(1, tonumber(vx) or 0))
-    local ny = math.max(-1, math.min(1, tonumber(vy) or 0))
-    if pressed then add(svg_circle(cx, cy, 11.2, accent, 0.28)) end
-    local moved = math.abs(nx) > 0.15 or math.abs(ny) > 0.15 or pressed
-    add(svg_circle(cx + nx * 6.2, cy + ny * 6.2, 2.7, moved and accent or line, 0.95, line, 0.6))
-  end
-  stick(43, 40, s.lx, s.ly, is_on(s.btn_l3))
-  stick(99, 61, s.rx, s.ry, is_on(s.btn_r3))
-
-  return "<g>" .. table.concat(parts) .. "</g>"
-end
-
-local function refresh_art()
+local function ensure_art()
+  if art_path ~= nil then return end
   local dir = noctalia.pluginDataDir()
   if not dir then return end
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
-  local overlay = ""
-  if type(current_state) == "table" and is_on(current_state.connected) then
-    overlay = build_overlay(current_state)
-  end
-  local svg = string.gsub(SVG_TEMPLATE, "__COLOR__", line)
+  local svg = string.gsub(SVG_STATIC, "__COLOR__", line)
   svg = string.gsub(svg, "__BODY__", body)
-  svg = string.gsub(svg, "__OVERLAY__", overlay)
-
-  if svg == last_svg and art_path ~= nil then
-    return
-  end
-  last_svg = svg
-  frame_id = frame_id + 1
-
-  local out = dir .. "/xbox-live-" .. tostring(art_seq) .. ".svg"
-  art_seq = (art_seq + 1) % LIVE_SLOTS
+  local out = dir .. "/xbox-base.svg"
   if noctalia.writeFile(out, svg) then
     art_path = out
   end
 end
-
 local function render()
   local s = type(current_state) == "table" and current_state or {}
   local connected = is_on(s.connected)
-  local charging = connected and is_on(s.charging)
-  local pct = connected and (tonumber(s.battery_pct) or -1) or -1
-
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
   local height = math.floor(width * 120 / 160 + 0.5)
-  local show_bat = noctalia.getConfig("show_battery")
-  if show_bat == nil then show_bat = true end
-  local show_st = noctalia.getConfig("show_status")
-  if show_st == nil then show_st = true end
+
+  local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
+  if accent == "" then accent = "primary" end
+
+  local function pill(k, txt, on)
+    return ui.row({
+      key = k,
+      padding = 4,
+      radius = 6,
+      fill = on and accent or "surface_container_high",
+      border = on and accent or "outline_variant",
+      borderWidth = 1,
+      justify = "center",
+      align = "center",
+    }, {
+      ui.label({
+        text = txt,
+        fontSize = 11,
+        fontWeight = "bold",
+        color = on and "on_primary" or "on_surface",
+      }),
+    })
+  end
+
+  local lx = tonumber(s.lx) or 0.0
+  local ly = tonumber(s.ly) or 0.0
+  local rx = tonumber(s.rx) or 0.0
+  local ry = tonumber(s.ry) or 0.0
+  local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
+  local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
+  local dx = tonumber(s.dx) or 0
+  local dy = tonumber(s.dy) or 0
 
   local children = {}
   if art_path then
     table.insert(children, ui.image({
-      key = "xbox-art-" .. tostring(frame_id),
+      key = "xbox-art",
       path = art_path,
       width = width,
       height = height,
@@ -183,28 +109,67 @@ local function render()
     }))
   end
 
-  if show_bat and connected and pct >= 0 then
-    table.insert(children, ui.row({ key = "bat-row", gap = 4, align = "center", justify = "center" }, {
-      ui.glyph({ key = "bat-glyph", name = charging and "bolt" or "battery-3", size = 14, color = charging and "primary" or "on_surface" }),
-      ui.label({ key = "bat-text", text = tostring(math.floor(pct)) .. "%", fontSize = 16, fontWeight = "semibold", color = "on_surface" }),
+  if connected then
+    -- Gatillos LT / RT
+    table.insert(children, ui.row({ key = "trigs", gap = 8, align = "center" }, {
+      ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
+      ui.progress({ width = math.floor(width * 0.28), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
+      ui.progress({ width = math.floor(width * 0.28), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
+      ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
+    }))
+
+    -- Fila 1 de botones: LB, Y, X, B, A, RB
+    table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
+      pill("p_lb", "LB", is_on(s.btn_lb)),
+      pill("p_y", "Y", is_on(s.btn_y)),
+      pill("p_x", "X", is_on(s.btn_x)),
+      pill("p_b", "B", is_on(s.btn_b)),
+      pill("p_a", "A", is_on(s.btn_a)),
+      pill("p_rb", "RB", is_on(s.btn_rb)),
+    }))
+
+    -- Fila 2: Cruceta, View, Xbox, Menu, L3, R3
+    table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, {
+      pill("p_du", "▲", dy < 0),
+      pill("p_dd", "▼", dy > 0),
+      pill("p_dl", "◀", dx < 0),
+      pill("p_dr", "▶", dx > 0),
+      pill("p_vw", "⧉", is_on(s.btn_view)),
+      pill("p_xb", "XBOX", is_on(s.btn_xbox)),
+      pill("p_mn", "☰", is_on(s.btn_menu)),
+      pill("p_l3", "L3", is_on(s.btn_l3)),
+      pill("p_r3", "R3", is_on(s.btn_r3)),
+    }))
+
+    -- Coordenadas en vivo de joysticks LS y RS
+    table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
+      ui.label({
+        text = string.format("LS: %.2f, %.2f", lx, ly),
+        fontSize = 11,
+        color = (math.abs(lx) > 0.15 or math.abs(ly) > 0.15) and accent or "on_surface_variant",
+      }),
+      ui.label({
+        text = string.format("RS: %.2f, %.2f", rx, ry),
+        fontSize = 11,
+        color = (math.abs(rx) > 0.15 or math.abs(ry) > 0.15) and accent or "on_surface_variant",
+      }),
     }))
   end
 
-  if show_st then
-    local status_str = noctalia.tr("status.waiting")
-    if connected then
-      status_str = charging and noctalia.tr("status.charging") or noctalia.tr("status.connected")
-      if type(s.device) == "string" and s.device ~= "" then
-        status_str = status_str .. " (" .. s.device .. ")"
-      end
+  local status_str = noctalia.tr("status.waiting")
+  if connected then
+    status_str = noctalia.tr("status.connected")
+    if type(s.device) == "string" and s.device ~= "" then
+      status_str = status_str .. " (" .. s.device .. ")"
     end
-    table.insert(children, ui.row({ key = "st-row", gap = 6, align = "center", justify = "center" }, {
-      ui.box({ key = "st-dot", width = 8, height = 8, radius = 4, fill = connected and "primary" or "outline" }),
-      ui.label({ key = "st-label", text = status_str, fontSize = 12, color = connected and "on_surface" or "on_surface_variant" }),
-    }))
   end
 
-  desktopWidget.render(ui.column({ key = "xbox-card", gap = 6, align = "center", padding = 4 }, children))
+  table.insert(children, ui.row({ key = "st-row", gap = 6, align = "center", justify = "center" }, {
+    ui.box({ key = "st-dot", width = 8, height = 8, radius = 4, fill = connected and "primary" or "outline" }),
+    ui.label({ key = "st-label", text = status_str, fontSize = 12, color = connected and "on_surface" or "on_surface_variant" }),
+  }))
+
+  desktopWidget.render(ui.column({ key = "xbox-card", gap = 6, align = "center", padding = 6 }, children))
 end
 
 local function shell_quote(value)
@@ -213,30 +178,23 @@ end
 
 local function start_reader()
   local pdir = noctalia.pluginDir()
-  if not pdir then
-    return
-  end
+  if not pdir then return end
   local script = pdir .. "/code/xbox_daemon.py"
-  if not noctalia.fileExists(script) then
-    return
-  end
+  if not noctalia.fileExists(script) then return end
   local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
   noctalia.runStream(
     "python3 -u " .. shell_quote(script) .. " " .. tostring(idx),
     function(line)
-      if line == nil or line == "" then
-        return
-      end
+      if line == nil or line == "" then return end
       local decoded = noctalia.json.decode(line)
       if type(decoded) == "table" then
         current_state = decoded
-        refresh_art()
         render()
       end
     end
   )
 end
 
-refresh_art()
+ensure_art()
 render()
 start_reader()
