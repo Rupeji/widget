@@ -1,49 +1,64 @@
 id = "rupeji/xbox-tester"
 name = "Xbox Tester"
 version = "1.0.0"
+plugin_api = 51
 author = "rupeji"
 license = "MIT"
 icon = "device-gamepad-2"
-description = "Visualizador y tester en tiempo real para mandos de Xbox en el escritorio"
-plugin_api = 51
-tags = ["gamepad", "xbox", "input", "visualizer"]
+description = "Visualizador en vivo, batería y estado de conexión para mandos Xbox."
+tags = ["gamepad", "xbox", "gaming", "visualizer"]
 dependencies = ["python3"]
-
-[[desktop_widget]]
-id = "xbox-tester"
-name = "Xbox Tester"
-entry = "desktop.luau"
-
-[[setting]]
-key = "width"
-type = "number"
-label_key = "setting_width"
-default = 420
-min = 260
-max = 900
-
-[[setting]]
-key = "color"
-type = "string"
-label_key = "setting_color"
-default = "primary"
-
-[[setting]]
-key = "show_background"
-type = "boolean"
-label_key = "setting_show_background"
-default = true
-
-[[setting]]
-key = "hide_when_disconnected"
-type = "boolean"
-label_key = "setting_hide_when_disconnected"
-default = false
 
 [[setting]]
 key = "device_index"
-type = "number"
-label_key = "setting_device_index"
+type = "int"
+label_key = "settings.device_index.label"
 default = 0
 min = 0
 max = 7
+
+[[service]]
+id = "reader"
+entry = "service.luau"
+
+[[desktop_widget]]
+id = "card"
+entry = "card.luau"
+
+  [[desktop_widget.setting]]
+  key = "width"
+  type = "int"
+  label_key = "settings.width.label"
+  default = 260
+  min = 160
+  max = 600
+
+  [[desktop_widget.setting]]
+  key = "illustration_color"
+  type = "color"
+  label_key = "settings.illustration_color.label"
+  default = "#e8ebef"
+
+  [[desktop_widget.setting]]
+  key = "controller_body_color"
+  type = "color"
+  label_key = "settings.controller_body_color.label"
+  default = "#2c3035"
+
+  [[desktop_widget.setting]]
+  key = "input_highlight_color"
+  type = "color"
+  label_key = "settings.input_highlight_color.label"
+  default = "primary"
+
+  [[desktop_widget.setting]]
+  key = "show_battery"
+  type = "bool"
+  label_key = "settings.show_battery.label"
+  default = true
+
+  [[desktop_widget.setting]]
+  key = "show_status"
+  type = "bool"
+  label_key = "settings.show_status.label"
+  default = true
