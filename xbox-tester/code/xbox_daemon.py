@@ -9,12 +9,12 @@ import time
 
 EVENT_FORMAT = "IhBB"
 EVENT_SIZE = struct.calcsize(EVENT_FORMAT)
-MIN_HOLD = 0.18
+MIN_HOLD = 0.20
 
 BTN_MAP = {
-    0: "a", 1: "b", 2: "x", 3: "y",
-    4: "lb", 5: "rb", 6: "view", 7: "menu",
-    8: "xbox", 9: "l3", 10: "r3",
+    0: "btn_a", 1: "btn_b", 2: "btn_x", 3: "btn_y",
+    4: "btn_lb", 5: "btn_rb", 6: "btn_view", 7: "btn_menu",
+    8: "btn_xbox", 9: "btn_l3", 10: "btn_r3",
 }
 
 
@@ -84,18 +84,20 @@ def read_battery():
 
 def make_state(connected: bool, device: str = ""):
     pct, charging = read_battery() if connected else (-1, False)
-    return {
+    st = {
         "connected": connected,
         "device": device,
         "battery_pct": pct,
         "charging": charging,
         "ts": int(time.time()),
-        "buttons": {k: False for k in BTN_MAP.values()},
         "lx": 0.0, "ly": 0.0,
         "rx": 0.0, "ry": 0.0,
         "lt": 0.0, "rt": 0.0,
         "dx": 0, "dy": 0,
     }
+    for k in BTN_MAP.values():
+        st.update({k: False})
+    return st
 
 
 def emit(st):
@@ -133,14 +135,12 @@ def main():
                 if not os.path.exists(dev):
                     break
 
-                btns = st.get("buttons")
                 dirty = False
-                if isinstance(btns, dict):
-                    for k in BTN_MAP.values():
-                        want = raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))
-                        if btns.get(k) != want:
-                            btns.update({k: want})
-                            dirty = True
+                for k in BTN_MAP.values():
+                    want = raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))
+                    if st.get(k) != want:
+                        st.update({k: want})
+                        dirty = True
 
                 if dirty:
                     emit(st)
@@ -168,13 +168,13 @@ def main():
                         raw_pressed.update({bname: pressed})
                         if pressed:
                             hold_until.update({bname: now + MIN_HOLD})
-                            if isinstance(btns, dict) and not btns.get(bname):
-                                btns.update({bname: True})
+                            if not st.get(bname):
+                                st.update({bname: True})
                                 emit(st)
                                 last_heartbeat = now
                 elif kind == 2:
                     axis_val = (-32767 if num in (2, 5) else 0) if is_init else val
-                    if num in (0, 1, 3, 4) and abs(axis_val) < 2500:
+                    if num in (0, 1, 3, 4) and abs(axis_val) < 3500:
                         axis_val = 0
                     if num == 0:
                         st.update({"lx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
