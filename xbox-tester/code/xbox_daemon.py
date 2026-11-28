@@ -9,7 +9,7 @@ import time
 
 EVENT_FORMAT = "IhBB"
 EVENT_SIZE = struct.calcsize(EVENT_FORMAT)
-MIN_HOLD = 0.20
+MIN_HOLD = 0.22
 
 BTN_MAP = {
     0: "btn_a", 1: "btn_b", 2: "btn_x", 3: "btn_y",
@@ -57,37 +57,10 @@ def find_device(preferred_index: int):
     return None
 
 
-def read_battery():
-    for entry in sorted(glob.glob("/sys/class/power_supply/*")):
-        try:
-            with open(os.path.join(entry, "scope")) as f:
-                if f.read().strip().lower() != "device":
-                    continue
-            name = os.path.basename(entry).lower()
-            if not any(k in name for k in ("xbox", "gip", "xpad", "hid", "gamepad", "razer")):
-                continue
-            pct = -1
-            cap_path = os.path.join(entry, "capacity")
-            if os.path.exists(cap_path):
-                with open(cap_path) as f:
-                    pct = max(0, min(100, int(f.read().strip())))
-            charging = False
-            st_path = os.path.join(entry, "status")
-            if os.path.exists(st_path):
-                with open(st_path) as f:
-                    charging = f.read().strip().lower() == "charging"
-            return pct, charging
-        except (OSError, ValueError):
-            continue
-    return -1, False
-def make_state(connected: bool, device: str = ""):
-    pct, charging = read_battery() if connected else (-1, False)
+def make_state(connected: int, device: str = ""):
     st = {
         "connected": connected,
         "device": device,
-        "battery_pct": pct,
-        "charging": charging,
-        "ts": int(time.time()),
         "lx": 0.0, "ly": 0.0,
         "rx": 0.0, "ry": 0.0,
         "lt": 0.0, "rt": 0.0,
@@ -99,14 +72,13 @@ def make_state(connected: bool, device: str = ""):
 
 
 def emit(st):
-    st.update({"ts": int(time.time())})
     sys.stdout.write(json.dumps(st, separators=(",", ":")) + "\n")
     sys.stdout.flush()
 
 
 def main():
     pref = int(sys.argv.pop(1)) if len(sys.argv) > 1 else 0
-    emit(make_state(False))
+    emit(make_state(0))
 
     while True:
         dev = find_device(pref)
@@ -120,78 +92,82 @@ def main():
             time.sleep(1.0)
             continue
 
-        st = make_state(True, get_device_label(dev))
+        st = make_state(1, get_device_label(dev))
         raw_pressed = {k: False for k in BTN_MAP.values()}
         hold_until = {k: 0.0 for k in BTN_MAP.values()}
         emit(st)
-        last_heartbeat = time.time()
 
         try:
             while True:
-                r, _, _ = select.select([fd], [], [], 0.05)
+                has_hold = any(t > 0.0 for t in hold_until.values())
+                timeout = 0.05 if has_hold else 0.5
+                r, _, _ = select.select([fd], [], [], timeout)
                 now = time.time()
                 if not os.path.exists(dev):
                     break
 
                 dirty = False
                 for k in BTN_MAP.values():
+                    if hold_until.get(k, 0.0) > 0.0 and now >= hold_until.get(k, 0.0):
+                        hold_until.update({k: 0.0})
                     want = 1 if (raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))) else 0
                     if st.get(k) != want:
                         st.update({k: want})
                         dirty = True
 
+                if r:
+                    data = os.read(fd, EVENT_SIZE)
+                    if len(data) < EVENT_SIZE:
+                        break
+                    _, val, etype, num = struct.unpack(EVENT_FORMAT, data)
+                    is_init = (etype & 0x80) != 0
+                    kind = etype & ~0x80
+
+                    if kind == 1 and not is_init:
+                        bname = BTN_MAP.get(num)
+                        if bname is not None:
+                            pressed = val != 0
+                            raw_pressed.update({bname: pressed})
+                            if pressed:
+                                hold_until.update({bname: now + MIN_HOLD})
+                                if st.get(bname) != 1:
+                                    st.update({bname: 1})
+                                    dirty = True
+                            else:
+                                want = 1 if now < hold_until.get(bname, 0.0) else 0
+                                if st.get(bname) != want:
+                                    st.update({bname: want})
+                                    dirty = True
+                    elif kind == 2 and not is_init:
+                        if num in (0, 1, 3, 4) and abs(val) < 5500:
+                            val = 0
+                        if num == 0:
+                            nv = round(max(-1.0, min(1.0, val / 32767.0)), 2)
+                            if st.get("lx") != nv: st.update({"lx": nv}); dirty = True
+                        elif num == 1:
+                            nv = round(max(-1.0, min(1.0, val / 32767.0)), 2)
+                            if st.get("ly") != nv: st.update({"ly": nv}); dirty = True
+                        elif num == 2:
+                            nv = round(max(0.0, min(1.0, (val + 32767) / 65534.0)), 2)
+                            if st.get("lt") != nv: st.update({"lt": nv}); dirty = True
+                        elif num == 3:
+                            nv = round(max(-1.0, min(1.0, val / 32767.0)), 2)
+                            if st.get("rx") != nv: st.update({"rx": nv}); dirty = True
+                        elif num == 4:
+                            nv = round(max(-1.0, min(1.0, val / 32767.0)), 2)
+                            if st.get("ry") != nv: st.update({"ry": nv}); dirty = True
+                        elif num == 5:
+                            nv = round(max(0.0, min(1.0, (val + 32767) / 65534.0)), 2)
+                            if st.get("rt") != nv: st.update({"rt": nv}); dirty = True
+                        elif num == 6:
+                            nv = -1 if val < -16000 else (1 if val > 16000 else 0)
+                            if st.get("dx") != nv: st.update({"dx": nv}); dirty = True
+                        elif num == 7:
+                            nv = -1 if val < -16000 else (1 if val > 16000 else 0)
+                            if st.get("dy") != nv: st.update({"dy": nv}); dirty = True
+
                 if dirty:
                     emit(st)
-                    last_heartbeat = now
-                elif now - last_heartbeat >= 2.0:
-                    last_heartbeat = now
-                    pct, charging = read_battery()
-                    st.update({"battery_pct": pct, "charging": charging})
-                    emit(st)
-
-                if not r:
-                    continue
-
-                data = os.read(fd, EVENT_SIZE)
-                if len(data) < EVENT_SIZE:
-                    break
-                _, val, etype, num = struct.unpack(EVENT_FORMAT, data)
-                is_init = (etype & 0x80) != 0
-                kind = etype & ~0x80
-
-                if kind == 1:
-                    bname = BTN_MAP.get(num)
-                    if bname is not None:
-                        pressed = (val != 0) and not is_init
-                        raw_pressed.update({bname: pressed})
-                        if pressed:
-                            hold_until.update({bname: now + MIN_HOLD})
-                            if st.get(bname) != 1:
-                                st.update({bname: 1})
-                                emit(st)
-                                last_heartbeat = now
-                elif kind == 2:
-                    axis_val = (-32767 if num in (2, 5) else 0) if is_init else val
-                    if num in (0, 1, 3, 4) and abs(axis_val) < 3500:
-                        axis_val = 0
-                    if num == 0:
-                        st.update({"lx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
-                    elif num == 1:
-                        st.update({"ly": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
-                    elif num == 2:
-                        st.update({"lt": round(max(0.0, min(1.0, (axis_val + 32767) / 65534.0)), 3)})
-                    elif num == 3:
-                        st.update({"rx": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
-                    elif num == 4:
-                        st.update({"ry": round(max(-1.0, min(1.0, axis_val / 32767.0)), 3)})
-                    elif num == 5:
-                        st.update({"rt": round(max(0.0, min(1.0, (axis_val + 32767) / 65534.0)), 3)})
-                    elif num == 6:
-                        st.update({"dx": -1 if axis_val < -16000 else (1 if axis_val > 16000 else 0)})
-                    elif num == 7:
-                        st.update({"dy": -1 if axis_val < -16000 else (1 if axis_val > 16000 else 0)})
-                    emit(st)
-                    last_heartbeat = now
         except OSError:
             pass
         finally:
@@ -199,7 +175,7 @@ def main():
                 os.close(fd)
             except OSError:
                 pass
-            emit(make_state(False))
+            emit(make_state(0))
             time.sleep(0.5)
 
 
