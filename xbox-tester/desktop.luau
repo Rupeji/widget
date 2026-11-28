@@ -1,8 +1,5 @@
 --!strict
 
-local VIEWBOX_W = 160.0
-local VIEWBOX_H = 115.0
-
 local state = {
 	connected = false,
 	device = "",
@@ -100,242 +97,280 @@ function render()
 	end
 
 	local width = tonumber(settings.get("width")) or 420
-	local scale = width / VIEWBOX_W
-	local height = math.floor(VIEWBOX_H * scale)
+	local s = width / 420.0
 	local accent = resolveAccentColor(tostring(settings.get("accent_color") or "primary"))
 	local showBg = settings.get("show_background") ~= false
 
-	local function px(vx: number): number
-		return math.floor(vx * scale + 0.5)
+	local function sz(v: number): number
+		return math.max(1, math.floor(v * s + 0.5))
 	end
 
-	local function py(vy: number): number
-		return math.floor(vy * scale + 0.5)
-	end
-
-	local overlays = {}
-
-	-- SVG base del mando (con prefijo file:// para QML/Noctalia)
-	table.insert(
-		overlays,
-		ui.image({
-			path = "file://" .. plugin.path .. "/assets/xbox_controller.svg",
-			width = width,
-			height = height,
-			x = 0,
-			y = 0,
-		})
-	)
-
-	-- Gatillos analógicos LT / RT (marco base + relleno proporcional)
-	for _, trig in ipairs({
-		{ x = 28, y = 4, w = 26, h = 8, val = state.lt },
-		{ x = 106, y = 4, w = 26, h = 8, val = state.rt },
-	}) do
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(trig.x),
-				y = py(trig.y),
-				width = px(trig.w),
-				height = py(trig.h),
-				radius = px(2.5),
-				borderWidth = 1,
-				borderColor = "outlineVariant",
-			})
-		)
-		if trig.val > 0.02 then
-			local fillW = math.max(px(2), px(trig.w) * trig.val)
+	-- Barra de gatillo analógico (LT o RT)
+	local function triggerBar(label: string, val: number)
+		local barW = sz(88)
+		local barH = sz(14)
+		local fillW = math.floor(barW * math.max(0.0, math.min(1.0, val)))
+		local children = {}
+		if fillW > 0 then
 			table.insert(
-				overlays,
+				children,
 				ui.box({
-					x = px(trig.x),
-					y = py(trig.y),
 					width = fillW,
-					height = py(trig.h),
-					radius = px(2.5),
+					height = barH,
+					radius = sz(4),
 					background = accent,
 				})
 			)
 		end
-	end
-
-	-- Bumpers LB / RB
-	table.insert(
-		overlays,
-		ui.box({
-			x = px(25),
-			y = py(14),
-			width = px(32),
-			height = py(6),
-			radius = px(3),
-			background = state.buttons.lb and accent or "transparent",
-			borderWidth = 1,
-			borderColor = state.buttons.lb and accent or "outlineVariant",
+		return ui.column({
+			gap = sz(3),
+			children = {
+				ui.text({
+					text = string.format("%s  %d%%", label, math.floor(val * 100 + 0.5)),
+					size = math.max(9, sz(10)),
+					color = val > 0.05 and accent or "onSurfaceVariant",
+				}),
+				ui.box({
+					width = barW,
+					height = barH,
+					radius = sz(4),
+					background = "surfaceContainerHighest",
+					borderWidth = 1,
+					borderColor = val > 0.05 and accent or "outlineVariant",
+					children = children,
+				}),
+			},
 		})
-	)
-	table.insert(
-		overlays,
-		ui.box({
-			x = px(103),
-			y = py(14),
-			width = px(32),
-			height = py(6),
-			radius = px(3),
-			background = state.buttons.rb and accent or "transparent",
+	end
+
+	-- Botón Bumper (LB / RB)
+	local function bumperBtn(label: string, active: boolean)
+		return ui.box({
+			width = sz(88),
+			height = sz(22),
+			radius = sz(6),
+			background = active and accent or "surfaceContainerHigh",
 			borderWidth = 1,
-			borderColor = state.buttons.rb and accent or "outlineVariant",
+			borderColor = active and accent or "outlineVariant",
+			padding = sz(2),
+			children = {
+				ui.text({
+					text = label,
+					size = math.max(10, sz(11)),
+					weight = "bold",
+					color = active and "onPrimary" or "onSurface",
+				}),
+			},
 		})
-	)
-
-	-- Botón Xbox, View y Menu
-	local systemButtons = {
-		{ active = state.buttons.xbox, cx = 80, cy = 26, r = 5.5 },
-		{ active = state.buttons.view, cx = 66, cy = 39, r = 3.2 },
-		{ active = state.buttons.menu, cx = 94, cy = 39, r = 3.2 },
-	}
-	for _, btn in ipairs(systemButtons) do
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(btn.cx - btn.r),
-				y = py(btn.cy - btn.r),
-				width = px(btn.r * 2),
-				height = py(btn.r * 2),
-				radius = px(btn.r),
-				background = btn.active and accent or "transparent",
-				borderWidth = 1,
-				borderColor = btn.active and accent or "outlineVariant",
-			})
-		)
 	end
 
-	-- Cruceta (D-Pad)
-	local dpadDirs = {
-		{ active = state.dy < 0, cx = 59, cy = 54.5 },
-		{ active = state.dy > 0, cx = 59, cy = 65.5 },
-		{ active = state.dx < 0, cx = 53.5, cy = 60 },
-		{ active = state.dx > 0, cx = 64.5, cy = 60 },
-	}
-	for _, dp in ipairs(dpadDirs) do
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(dp.cx - 2.3),
-				y = py(dp.cy - 2.3),
-				width = px(4.6),
-				height = py(4.6),
-				radius = px(1.2),
-				background = dp.active and accent or "transparent",
-				borderWidth = 1,
-				borderColor = dp.active and accent or "outlineVariant",
-			})
-		)
+	-- Botón redondo (A, B, X, Y, View, Menu, Xbox)
+	local function circleBtn(label: string, active: boolean, diameter: number)
+		return ui.box({
+			width = diameter,
+			height = diameter,
+			radius = math.floor(diameter / 2),
+			background = active and accent or "surfaceContainerHigh",
+			borderWidth = 1,
+			borderColor = active and accent or "outline",
+			children = {
+				ui.row({
+					width = diameter,
+					height = diameter,
+					justify = "center",
+					align = "center",
+					children = {
+						ui.text({
+							text = label,
+							size = math.max(9, math.floor(diameter * 0.44)),
+							weight = "bold",
+							color = active and "onPrimary" or "onSurface",
+						}),
+					},
+				}),
+			},
+		})
 	end
 
-	-- Botones frontales Y, X, B, A
-	local faceButtons = {
-		{ active = state.buttons.y, cx = 118, cy = 29, label = "Y" },
-		{ active = state.buttons.x, cx = 108.5, cy = 38.5, label = "X" },
-		{ active = state.buttons.b, cx = 127.5, cy = 38.5, label = "B" },
-		{ active = state.buttons.a, cx = 118, cy = 48, label = "A" },
-	}
-	for _, fb in ipairs(faceButtons) do
-		local r = 4.6
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(fb.cx - r),
-				y = py(fb.cy - r),
-				width = px(r * 2),
-				height = py(r * 2),
-				radius = px(r),
-				background = fb.active and accent or "transparent",
-				borderWidth = 1,
-				borderColor = fb.active and accent or "outline",
-			})
-		)
-		table.insert(
-			overlays,
-			ui.text({
-				text = fb.label,
-				x = px(fb.cx - 2.4),
-				y = py(fb.cy - 3.1),
-				size = math.max(9, math.floor(4.5 * scale)),
-				weight = "bold",
-				color = fb.active and "onPrimary" or "onSurface",
-			})
-		)
+	-- Stick analógico con indicador móvil
+	local function stickWidget(label: string, vx: number, vy: number, pressed: boolean)
+		local boxSize = sz(74)
+		local dotSize = sz(16)
+		local travel = math.floor((boxSize - dotSize) * 0.42)
+		local padLeft = math.floor((boxSize - dotSize) / 2 + vx * travel)
+		local padTop = math.floor((boxSize - dotSize) / 2 + vy * travel)
+		local moved = math.abs(vx) > 0.08 or math.abs(vy) > 0.08 or pressed
+
+		return ui.column({
+			gap = sz(4),
+			align = "center",
+			children = {
+				ui.box({
+					width = boxSize,
+					height = boxSize,
+					radius = math.floor(boxSize / 2),
+					background = "surfaceContainerHigh",
+					borderWidth = pressed and 2 or 1,
+					borderColor = pressed and accent or "outline",
+					padding = { left = math.max(0, padLeft), top = math.max(0, padTop) },
+					children = {
+						ui.box({
+							width = dotSize,
+							height = dotSize,
+							radius = math.floor(dotSize / 2),
+							background = moved and accent or "onSurface",
+						}),
+					},
+				}),
+				ui.text({
+					text = pressed and (label .. " (CLICK)") or label,
+					size = math.max(9, sz(10)),
+					color = pressed and accent or "onSurfaceVariant",
+				}),
+			},
+		})
 	end
 
-	-- Joysticks analógicos (LS / RS) + pulsación L3 / R3
-	local sticks = {
-		{ cx = 43, cy = 39, x = state.lx, y = state.ly, pressed = state.buttons.l3 },
-		{ cx = 99, cy = 60, x = state.rx, y = state.ry, pressed = state.buttons.r3 },
-	}
-	for _, st in ipairs(sticks) do
-		local ringR = 11.5
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(st.cx - ringR),
-				y = py(st.cy - ringR),
-				width = px(ringR * 2),
-				height = py(ringR * 2),
-				radius = px(ringR),
-				borderWidth = st.pressed and 2 or 1,
-				borderColor = st.pressed and accent or "outline",
+	-- Cruceta D-Pad
+	local function dpadWidget()
+		local cell = sz(22)
+		local function cellBox(txt: string, active: boolean)
+			return ui.box({
+				width = cell,
+				height = cell,
+				radius = sz(4),
+				background = active and accent or "surfaceContainerHigh",
+				borderWidth = 1,
+				borderColor = active and accent or "outlineVariant",
+				children = {
+					ui.row({
+						width = cell,
+						height = cell,
+						justify = "center",
+						align = "center",
+						children = {
+							ui.text({
+								text = txt,
+								size = math.max(9, sz(10)),
+								weight = "bold",
+								color = active and "onPrimary" or "onSurfaceVariant",
+							}),
+						},
+					}),
+				},
 			})
-		)
-		local maxOffset = 6.2
-		local dotR = 2.8
-		local dotX = st.cx + st.x * maxOffset
-		local dotY = st.cy + st.y * maxOffset
-		table.insert(
-			overlays,
-			ui.box({
-				x = px(dotX - dotR),
-				y = py(dotY - dotR),
-				width = px(dotR * 2),
-				height = py(dotR * 2),
-				radius = px(dotR),
-				background = (math.abs(st.x) > 0.08 or math.abs(st.y) > 0.08 or st.pressed) and accent or "onSurface",
-			})
-		)
+		end
+
+		local empty = ui.box({ width = cell, height = cell })
+
+		return ui.column({
+			gap = sz(2),
+			children = {
+				ui.row({ gap = sz(2), children = { empty, cellBox("▲", state.dy < 0), empty } }),
+				ui.row({
+					gap = sz(2),
+					children = {
+						cellBox("◀", state.dx < 0),
+						ui.box({
+							width = cell,
+							height = cell,
+							radius = sz(4),
+							background = "surfaceContainerHighest",
+						}),
+						cellBox("▶", state.dx > 0),
+					},
+				}),
+				ui.row({ gap = sz(2), children = { empty, cellBox("▼", state.dy > 0), empty } }),
+			},
+		})
+	end
+
+	-- Diamante de botones ABXY
+	local function abxyWidget()
+		local btnD = sz(28)
+		local spacer = ui.box({ width = btnD, height = btnD })
+		return ui.column({
+			gap = sz(2),
+			children = {
+				ui.row({ gap = sz(2), children = { spacer, circleBtn("Y", state.buttons.y, btnD), spacer } }),
+				ui.row({
+					gap = sz(2),
+					children = {
+						circleBtn("X", state.buttons.x, btnD),
+						spacer,
+						circleBtn("B", state.buttons.b, btnD),
+					},
+				}),
+				ui.row({ gap = sz(2), children = { spacer, circleBtn("A", state.buttons.a, btnD), spacer } }),
+			},
+		})
 	end
 
 	local statusText = state.connected and ("Xbox conectado (" .. state.device .. ")") or "Esperando mando Xbox..."
 
 	return ui.box({
-		padding = showBg and 14 or 0,
-		radius = showBg and 14 or 0,
+		padding = showBg and sz(16) or 0,
+		radius = showBg and sz(16) or 0,
 		background = showBg and "surfaceContainer" or "transparent",
 		borderWidth = showBg and 1 or 0,
 		borderColor = showBg and "outlineVariant" or "transparent",
 		children = {
 			ui.column({
-				gap = 6,
+				gap = sz(12),
 				children = {
+					-- Cabecera de estado
 					ui.row({
-						gap = 8,
+						gap = sz(8),
+						align = "center",
 						children = {
 							ui.box({
-								width = 8,
-								height = 8,
-								radius = 4,
+								width = sz(8),
+								height = sz(8),
+								radius = sz(4),
 								background = state.connected and accent or "outline",
 							}),
 							ui.text({
 								text = statusText,
-								size = 12,
+								size = math.max(11, sz(12)),
+								weight = "medium",
 								color = state.connected and "onSurface" or "onSurfaceVariant",
 							}),
 						},
 					}),
-					ui.box({
-						width = width,
-						height = height,
-						children = overlays,
+
+					-- Fila superior: Gatillos LT / RT + Botón Xbox
+					ui.row({
+						gap = sz(20),
+						align = "center",
+						children = {
+							triggerBar("LT", state.lt),
+							circleBtn("X", state.buttons.xbox, sz(32)),
+							triggerBar("RT", state.rt),
+						},
+					}),
+
+					-- Fila de Bumpers: LB + View / Menu + RB
+					ui.row({
+						gap = sz(12),
+						align = "center",
+						children = {
+							bumperBtn("LB", state.buttons.lb),
+							circleBtn("⧉", state.buttons.view, sz(24)),
+							circleBtn("☰", state.buttons.menu, sz(24)),
+							bumperBtn("RB", state.buttons.rb),
+						},
+					}),
+
+					-- Zona principal: Stick Izquierdo | Cruceta | Stick Derecho | ABXY
+					ui.row({
+						gap = sz(18),
+						align = "center",
+						children = {
+							stickWidget("LS", state.lx, state.ly, state.buttons.l3),
+							dpadWidget(),
+							stickWidget("RS", state.rx, state.ry, state.buttons.r3),
+							abxyWidget(),
+						},
 					}),
 				},
 			}),
