@@ -3,9 +3,11 @@ name = "Audio Molon"
 version = "1.0.0"
 author = "rupeji"
 license = "MIT"
-preview = "preview.png"
+icon = "activity"
 description = "Visualizador de espectro de audio en el escritorio impulsado por CAVA"
 plugin_api = 51
+tags = ["audio", "visualizer"]
+dependencies = ["cava"]
 
 [[desktop_widget]]
 id = "audio-molon"
