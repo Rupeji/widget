@@ -214,18 +214,36 @@ local function render()
   desktopWidget.render(ui.column({ key = "xbox-card", gap = 6, align = "center", padding = 4 }, children))
 end
 
-function update()
-  current_state = noctalia.state.get("xbox")
-  refresh_art()
-  render()
+local function shell_quote(value)
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
 end
 
-current_state = noctalia.state.get("xbox")
+local function start_reader()
+  local pdir = noctalia.pluginDir()
+  if not pdir then
+    return
+  end
+  local script = pdir .. "/code/xbox_daemon.py"
+  if not noctalia.fileExists(script) then
+    return
+  end
+  local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
+  noctalia.runStream(
+    "python3 -u " .. shell_quote(script) .. " " .. tostring(idx),
+    function(line)
+      if line == nil or line == "" then
+        return
+      end
+      local decoded = noctalia.json.decode(line)
+      if type(decoded) == "table" then
+        current_state = decoded
+        refresh_art()
+        render()
+      end
+    end
+  )
+end
+
 refresh_art()
-noctalia.setUpdateInterval(100)
-noctalia.state.watch("xbox", function(val)
-  current_state = val
-  refresh_art()
-  render()
-end)
 render()
+start_reader()
