@@ -75,25 +75,28 @@ end
 local function build_overlay(s)
   local accent = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5b041")
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
+  local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local parts = {}
   local function add(m)
     parts[#parts + 1] = m
   end
 
-  local btns = type(s.buttons) == "table" and s.buttons or {}
-
+  -- Gatillos LT / RT
   local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
   local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
   if lt > 0.02 then add(svg_rect(28.5, 3.5, 25 * lt, 7, 2.5, accent, 0.95)) end
   if rt > 0.02 then add(svg_rect(106.5, 3.5, 25 * rt, 7, 2.5, accent, 0.95)) end
 
-  if btns.lb then add('<path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
-  if btns.rb then add('<path d="M 137 22 C 133 14, 114 13, 102 15 L 104 22 C 115 20, 129 21, 137 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
+  -- Bumpers LB / RB
+  if s.btn_lb == true then add('<path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
+  if s.btn_rb == true then add('<path d="M 137 22 C 133 14, 114 13, 102 15 L 104 22 C 115 20, 129 21, 137 22 Z" fill="' .. accent .. '" opacity="0.9"/>') end
 
-  if btns.xbox then add(svg_circle(80, 27, 5.4, accent, 0.95)) end
-  if btns.view then add(svg_circle(65, 40, 3.1, accent, 0.95)) end
-  if btns.menu then add(svg_circle(95, 40, 3.1, accent, 0.95)) end
+  -- Botón Xbox, View y Menu
+  if s.btn_xbox == true then add(svg_circle(80, 27, 5.4, accent, 0.95)) end
+  if s.btn_view == true then add(svg_circle(65, 40, 3.1, accent, 0.95)) end
+  if s.btn_menu == true then add(svg_circle(95, 40, 3.1, accent, 0.95)) end
 
+  -- Cruceta D-Pad
   local dx = tonumber(s.dx) or 0
   local dy = tonumber(s.dy) or 0
   if dy < 0 then add(svg_rect(56.8, 52.3, 4.4, 5.8, 1.0, accent, 0.95)) end
@@ -101,11 +104,24 @@ local function build_overlay(s)
   if dx < 0 then add(svg_rect(50.3, 58.8, 5.8, 4.4, 1.0, accent, 0.95)) end
   if dx > 0 then add(svg_rect(61.9, 58.8, 5.8, 4.4, 1.0, accent, 0.95)) end
 
-  if btns.y then add(svg_circle(118, 30, 4.3, accent, 0.95)) end
-  if btns.x then add(svg_circle(108.5, 39.5, 4.3, accent, 0.95)) end
-  if btns.b then add(svg_circle(127.5, 39.5, 4.3, accent, 0.95)) end
-  if btns.a then add(svg_circle(118, 49, 4.3, accent, 0.95)) end
+  -- Botones frontales Y, X, B, A + etiquetas
+  local face = {
+    { on = s.btn_y == true, cx = 118, cy = 30, txt = "Y" },
+    { on = s.btn_x == true, cx = 108.5, cy = 39.5, txt = "X" },
+    { on = s.btn_b == true, cx = 127.5, cy = 39.5, txt = "B" },
+    { on = s.btn_a == true, cx = 118, cy = 49, txt = "A" },
+  }
+  for _, b in ipairs(face) do
+    if b.on then
+      add(svg_circle(b.cx, b.cy, 4.3, accent, 0.95))
+    end
+    add(string.format(
+      '<text x="%.2f" y="%.2f" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="%s">%s</text>',
+      b.cx, b.cy + 1.8, b.on and body or line, b.txt
+    ))
+  end
 
+  -- Joysticks LS / RS
   local function stick(cx, cy, vx, vy, pressed)
     local nx = math.max(-1, math.min(1, tonumber(vx) or 0))
     local ny = math.max(-1, math.min(1, tonumber(vy) or 0))
@@ -113,8 +129,8 @@ local function build_overlay(s)
     local moved = math.abs(nx) > 0.15 or math.abs(ny) > 0.15 or pressed
     add(svg_circle(cx + nx * 6.2, cy + ny * 6.2, 2.7, moved and accent or line, 0.95, line, 0.6))
   end
-  stick(43, 40, s.lx, s.ly, btns.l3)
-  stick(99, 61, s.rx, s.ry, btns.r3)
+  stick(43, 40, s.lx, s.ly, s.btn_l3 == true)
+  stick(99, 61, s.rx, s.ry, s.btn_r3 == true)
 
   return "<g>" .. table.concat(parts) .. "</g>"
 end
