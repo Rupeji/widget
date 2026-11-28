@@ -3,6 +3,8 @@
 local STALE_AFTER = 12
 local LIVE_SLOTS = 4
 local art_seq = 0
+local frame_id = 0
+local last_svg = ""
 local art_path = nil
 local current_state = nil
 
@@ -136,6 +138,12 @@ local function refresh_art()
   svg = string.gsub(svg, "__BODY__", body)
   svg = string.gsub(svg, "__OVERLAY__", overlay)
 
+  if svg == last_svg and art_path ~= nil then
+    return
+  end
+  last_svg = svg
+  frame_id = frame_id + 1
+
   local out = dir .. "/xbox-live-" .. tostring(art_seq) .. ".svg"
   art_seq = (art_seq + 1) % LIVE_SLOTS
   if noctalia.writeFile(out, svg) then
@@ -160,7 +168,7 @@ local function render()
   local children = {}
   if art_path then
     table.insert(children, ui.image({
-      key = "xbox-art",
+      key = "xbox-art-" .. tostring(frame_id),
       path = art_path,
       width = width,
       height = height,
