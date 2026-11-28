@@ -1,0 +1,7 @@
+{
+  "Ancho del mando (px)": "Ancho del mando (px)",
+  "Color activo (token o #RRGGBB)": "Color activo (token o #RRGGBB)",
+  "Mostrar tarjeta de fondo": "Mostrar tarjeta de fondo",
+  "Ocultar si no hay mando conectado": "Ocultar si no hay mando conectado",
+  "Índice de mando (/dev/input/jsN)": "Índice de mando (/dev/input/jsN)"
+}
