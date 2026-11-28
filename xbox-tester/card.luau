@@ -8,7 +8,7 @@ local last_svg = ""
 local art_path = nil
 local current_state = nil
 
-local SVG_TEMPLATE = [[<svg xmlns="http://w3.org" viewBox="0 0 160 120" fill="none">
+local SVG_TEMPLATE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" fill="none">
   <rect x="28" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <rect x="106" y="3" width="26" height="8" rx="3" fill="__BODY__" stroke="__COLOR__" stroke-width="2.2"/>
   <path d="M 23 22 C 27 14, 46 13, 58 15 L 56 22 C 45 20, 31 21, 23 22 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.6" stroke-linejoin="round"/>
