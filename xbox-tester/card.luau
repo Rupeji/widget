@@ -108,7 +108,7 @@ local function build_overlay(s)
     local nx = math.max(-1, math.min(1, tonumber(vx) or 0))
     local ny = math.max(-1, math.min(1, tonumber(vy) or 0))
     if pressed then add(svg_circle(cx, cy, 11.2, accent, 0.28)) end
-    local moved = math.abs(nx) > 0.06 or math.abs(ny) > 0.06 or pressed
+    local moved = math.abs(nx) > 0.15 or math.abs(ny) > 0.15 or pressed
     add(svg_circle(cx + nx * 6.2, cy + ny * 6.2, 2.7, moved and accent or line, 0.95, line, 0.6))
   end
   stick(43, 40, s.lx, s.ly, btns.l3)
