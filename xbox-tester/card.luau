@@ -71,7 +71,7 @@ local function svg_rect(x, y, w, h, rx, fill, opacity)
   )
 end
 local function build_overlay(s)
-  local accent = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#4a9eff")
+  local accent = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5b041"")
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local parts = {}
   local function add(m)
