@@ -31,11 +31,14 @@ local function resolve_color(value, fallback)
   if value == nil or value == "" then
     return fallback
   end
-  if string.sub(value, 1, 1) == "#" then
-    return value
+  if string.sub(tostring(value), 1, 1) == "#" then
+    return tostring(value)
   end
   if type(noctalia.getColor) == "function" then
-    return noctalia.getColor(value) or fallback
+    local c = noctalia.getColor(tostring(value))
+    if type(c) == "string" and string.sub(c, 1, 1) == "#" then
+      return c
+    end
   end
   return fallback
 end
