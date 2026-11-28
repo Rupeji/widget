@@ -1,0 +1,7 @@
+{
+  "Ancho del mando (px)": "Controller width (px)",
+  "Color activo (token o #RRGGBB)": "Active color (token or #RRGGBB)",
+  "Mostrar tarjeta de fondo": "Show background card",
+  "Ocultar si no hay mando conectado": "Hide when no controller is connected",
+  "Índice de mando (/dev/input/jsN)": "Controller index (/dev/input/jsN)"
+}
