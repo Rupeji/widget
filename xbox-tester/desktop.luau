@@ -1,530 +1,230 @@
 --!strict
 
--- ── Estado del mando ─────────────────────────────────────────────────────────
 local state = {
 	connected = false,
-	device = "",
-	buttons = {
-		a = false,
-		b = false,
-		x = false,
-		y = false,
-		lb = false,
-		rb = false,
-		view = false,
-		menu = false,
-		xbox = false,
-		l3 = false,
-		r3 = false,
-	},
-	lx = 0.0,
-	ly = 0.0,
-	rx = 0.0,
-	ry = 0.0,
-	lt = 0.0,
-	rt = 0.0,
-	dx = 0,
-	dy = 0,
+	a = false, b = false, x = false, y = false,
+	lb = false, rb = false, view = false, menu = false,
+	xbox = false, l3 = false, r3 = false,
+	lx = 0.0, ly = 0.0, rx = 0.0, ry = 0.0,
+	lt = 0.0, rt = 0.0, dx = 0, dy = 0,
 }
 
-local isVisible = true
-local lastDeviceIndex = tonumber(noctalia.getConfig("device_index")) or 0
-
--- ── Script lector en Python (usa /dev/input/jsN del kernel Linux) ────────────
 local READER_SCRIPT = [[
-import glob
-import json
-import os
-import struct
-import sys
-import time
+import glob, os, struct, sys, time
 
-JS_EVENT_BUTTON = 0x01
-JS_EVENT_AXIS = 0x02
-JS_EVENT_INIT = 0x80
 EVENT_FORMAT = "IhBB"
 EVENT_SIZE = struct.calcsize(EVENT_FORMAT)
+st = [0]*11 + [0.0]*6 + [0, 0]
 
-BUTTON_NAMES = {
-    0: "a",
-    1: "b",
-    2: "x",
-    3: "y",
-    4: "lb",
-    5: "rb",
-    6: "view",
-    7: "menu",
-    8: "xbox",
-    9: "l3",
-    10: "r3",
-}
+def find_dev(idx):
+    p = f"/dev/input/js{idx}"
+    if os.path.exists(p): return p
+    devs = sorted(glob.glob("/dev/input/js*"))
+    return devs.pop(0) if devs else None
 
-
-def find_device(preferred_index):
-    preferred = f"/dev/input/js{preferred_index}"
-    if os.path.exists(preferred):
-        return preferred
-    devices = sorted(glob.glob("/dev/input/js*"))
-    return devices[0] if devices else None
-
-
-def emit(st):
-    sys.stdout.write(json.dumps(st, separators=(",", ":")) + "\n")
+def emit(conn):
+    vals = [str(int(conn))] + [str(v) for v in st]
+    sys.stdout.write("XB:" + ";".join(vals) + "\n")
     sys.stdout.flush()
 
+pref = int(sys.argv.pop(1)) if len(sys.argv) > 1 else 0
+emit(False)
 
-def new_state(connected, device=""):
-    return {
-        "connected": connected,
-        "device": device,
-        "buttons": {name: False for name in BUTTON_NAMES.values()},
-        "lx": 0.0,
-        "ly": 0.0,
-        "rx": 0.0,
-        "ry": 0.0,
-        "lt": 0.0,
-        "rt": 0.0,
-        "dx": 0,
-        "dy": 0,
-    }
-
-
-def main():
-    preferred = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-    emit(new_state(False))
-
-    while True:
-        dev_path = find_device(preferred)
-        if not dev_path:
-            time.sleep(1.0)
-            continue
-
-        try:
-            fd = os.open(dev_path, os.O_RDONLY)
-        except OSError:
-            time.sleep(1.0)
-            continue
-
-        st = new_state(True, os.path.basename(dev_path))
-        emit(st)
-
-        try:
-            while True:
-                data = os.read(fd, EVENT_SIZE)
-                if len(data) < EVENT_SIZE:
-                    break
-                _, value, ev_type, number = struct.unpack(EVENT_FORMAT, data)
-                kind = ev_type & ~JS_EVENT_INIT
-                dirty = False
-
-                if kind == JS_EVENT_BUTTON:
-                    name = BUTTON_NAMES.get(number)
-                    if name is not None:
-                        pressed = value != 0
-                        if st["buttons"][name] != pressed:
-                            st["buttons"][name] = pressed
-                            dirty = True
-                elif kind == JS_EVENT_AXIS:
-                    if number == 0:
-                        st["lx"] = round(max(-1.0, min(1.0, value / 32767.0)), 3)
-                        dirty = True
-                    elif number == 1:
-                        st["ly"] = round(max(-1.0, min(1.0, value / 32767.0)), 3)
-                        dirty = True
-                    elif number == 2:
-                        st["lt"] = round(max(0.0, min(1.0, (value + 32767) / 65534.0)), 3)
-                        dirty = True
-                    elif number == 3:
-                        st["rx"] = round(max(-1.0, min(1.0, value / 32767.0)), 3)
-                        dirty = True
-                    elif number == 4:
-                        st["ry"] = round(max(-1.0, min(1.0, value / 32767.0)), 3)
-                        dirty = True
-                    elif number == 5:
-                        st["rt"] = round(max(0.0, min(1.0, (value + 32767) / 65534.0)), 3)
-                        dirty = True
-                    elif number == 6:
-                        st["dx"] = -1 if value < -16000 else (1 if value > 16000 else 0)
-                        dirty = True
-                    elif number == 7:
-                        st["dy"] = -1 if value < -16000 else (1 if value > 16000 else 0)
-                        dirty = True
-
-                if dirty:
-                    emit(st)
-        except OSError:
-            pass
-        finally:
-            try:
-                os.close(fd)
-            except OSError:
-                pass
-            emit(new_state(False))
-            time.sleep(0.5)
-
-
-if __name__ == "__main__":
-    main()
+while True:
+    dev = find_dev(pref)
+    if not dev:
+        time.sleep(1.0)
+        continue
+    try:
+        fd = os.open(dev, os.O_RDONLY)
+    except OSError:
+        time.sleep(1.0)
+        continue
+    emit(True)
+    try:
+        while True:
+            data = os.read(fd, EVENT_SIZE)
+            if len(data) < EVENT_SIZE: break
+            _, val, etype, num = struct.unpack(EVENT_FORMAT, data)
+            kind = etype & ~0x80
+            if kind == 1 and 0 <= num <= 10:
+                st[num] = 1 if val != 0 else 0
+                emit(True)
+            elif kind == 2:
+                if num == 0: st[11] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
+                elif num == 1: st[12] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
+                elif num == 2: st[13] = round(max(0.0, min(1.0, (val + 32767) / 65534.0)), 3)
+                elif num == 3: st[14] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
+                elif num == 4: st[15] = round(max(-1.0, min(1.0, val / 32767.0)), 3)
+                elif num == 5: st[16] = round(max(0.0, min(1.0, (val + 32767) / 65534.0)), 3)
+                elif num == 6: st[17] = -1 if val < -16000 else (1 if val > 16000 else 0)
+                elif num == 7: st[18] = -1 if val < -16000 else (1 if val > 16000 else 0)
+                emit(True)
+    except OSError:
+        pass
+    finally:
+        try: os.close(fd)
+        except OSError: pass
+        st = [0]*11 + [0.0]*6 + [0, 0]
+        emit(False)
+        time.sleep(0.5)
 ]]
--- ── Construcción de la interfaz ──────────────────────────────────────────────
+
 local function buildUi(): UiNode
 	local totalWidth = math.max(260, tonumber(noctalia.getConfig("width")) or 420)
 	local s = totalWidth / 420.0
 	local accent = tostring(noctalia.getConfig("color") or "primary")
-	if accent == "" then
-		accent = "primary"
-	end
-
-	local showBgCfg = noctalia.getConfig("show_background")
-	local showBg = (showBgCfg == nil or showBgCfg == true)
+	if accent == "" then accent = "primary" end
 
 	local function sz(v: number): number
 		return math.max(1, math.floor(v * s + 0.5))
 	end
 
-	-- Barra analógica de gatillo (LT / RT)
-	local function triggerWidget(key: string, label: string, val: number): UiNode
-		local barW = sz(110)
-		local barH = sz(12)
-		local clamped = math.clamp(val, 0, 1)
-		local fillW = math.floor(barW * clamped)
-		local pct = math.floor(clamped * 100 + 0.5)
+	local function btnBox(key: string, w: number, h: number, r: number, active: boolean): UiNode
+		return ui.box({
+			key = key,
+			width = w,
+			height = h,
+			radius = r,
+			fill = active and accent or "surfaceContainerHighest",
+		})
+	end
 
-		local trackChildren: { UiNode } = {}
-		if fillW > 0 then
-			table.insert(trackChildren, ui.box({
-				key = key .. "_fill",
-				width = fillW,
-				height = barH,
-				fill = accent,
-				radius = sz(4),
-			}))
+	local function trigBar(key: string, val: number): UiNode
+		local w = sz(110)
+		local h = sz(12)
+		local fw = math.floor(w * math.clamp(val, 0, 1))
+		local inner: { UiNode } = {}
+		if fw > 0 then
+			table.insert(inner, ui.box({ key = key .. "_f", width = fw, height = h, radius = sz(4), fill = accent }))
 		end
-
-		return ui.column({
-			key = key,
-			gap = sz(4),
-		}, {
-			ui.text({
-				text = string.format("%s  %d%%", label, pct),
-				size = math.max(10, sz(11)),
-				color = clamped > 0.05 and accent or "onSurfaceVariant",
-			}),
-			ui.row({
-				width = barW,
-				height = barH,
-				fill = "surfaceContainerHighest",
-				radius = sz(4),
-			}, trackChildren),
-		})
+		table.insert(inner, ui.spacer({ flexGrow = 1 }))
+		return ui.row({ key = key, width = w, height = h, radius = sz(4), fill = "surfaceContainerHighest" }, inner)
 	end
 
-	-- Bumper (LB / RB)
-	local function bumperWidget(key: string, label: string, active: boolean): UiNode
+	local function stickPad(key: string, vx: number, vy: number, pressed: boolean): UiNode
+		local boxS = sz(72)
+		local dotS = sz(16)
+		local travel = math.floor((boxS - dotS) * 0.42)
+		local leftS = math.max(0, math.floor((boxS - dotS) / 2 + vx * travel))
+		local topS = math.max(0, math.floor((boxS - dotS) / 2 + vy * travel))
+		local active = math.abs(vx) > 0.08 or math.abs(vy) > 0.08 or pressed
+
 		return ui.box({
 			key = key,
-			width = sz(110),
-			height = sz(24),
-			fill = active and accent or "surfaceContainerHigh",
-			radius = sz(6),
-			padding = sz(4),
+			width = boxS,
+			height = boxS,
+			radius = math.floor(boxS / 2),
+			fill = pressed and "secondaryContainer" or "surfaceContainerHighest",
 		}, {
-			ui.text({
-				text = label,
-				size = math.max(10, sz(11)),
-				weight = "bold",
-				color = active and "onPrimary" or "onSurface",
-			}),
-		})
-	end
-
-	-- Botón circular (A, B, X, Y, View, Menu, Xbox)
-	local function circleBtn(key: string, label: string, active: boolean, diameter: number): UiNode
-		return ui.box({
-			key = key,
-			width = diameter,
-			height = diameter,
-			fill = active and accent or "surfaceContainerHigh",
-			radius = math.floor(diameter / 2),
-		}, {
-			ui.row({
-				width = diameter,
-				height = diameter,
-				justify = "center",
-				align = "center",
-			}, {
-				ui.text({
-					text = label,
-					size = math.max(9, math.floor(diameter * 0.44)),
-					weight = "bold",
-					color = active and "onPrimary" or "onSurface",
-				}),
-			}),
-		})
-	end
-
-	-- Stick analógico con punto móvil + L3/R3
-	local function stickWidget(key: string, label: string, vx: number, vy: number, pressed: boolean): UiNode
-		local boxSize = sz(74)
-		local dotSize = sz(16)
-		local travel = math.floor((boxSize - dotSize) * 0.42)
-		local leftSpace = math.max(0, math.floor((boxSize - dotSize) / 2 + vx * travel))
-		local topSpace = math.max(0, math.floor((boxSize - dotSize) / 2 + vy * travel))
-		local moved = math.abs(vx) > 0.08 or math.abs(vy) > 0.08 or pressed
-
-		return ui.column({
-			key = key,
-			gap = sz(4),
-			align = "center",
-		}, {
-			ui.box({
-				width = boxSize,
-				height = boxSize,
-				fill = pressed and "surfaceContainerHighest" or "surfaceContainerHigh",
-				radius = math.floor(boxSize / 2),
-			}, {
-				ui.column({
-					width = boxSize,
-					height = boxSize,
-				}, {
-					ui.box({ height = topSpace }),
-					ui.row({}, {
-						ui.box({ width = leftSpace }),
-						ui.box({
-							width = dotSize,
-							height = dotSize,
-							fill = moved and accent or "onSurface",
-							radius = math.floor(dotSize / 2),
-						}),
+			ui.column({ width = boxS, height = boxS }, {
+				ui.box({ height = topS }),
+				ui.row({}, {
+					ui.box({ width = leftS }),
+					ui.box({
+						width = dotS,
+						height = dotS,
+						radius = math.floor(dotS / 2),
+						fill = active and accent or "onSurface",
 					}),
 				}),
 			}),
-			ui.text({
-				text = pressed and (label .. " ●") or label,
-				size = math.max(9, sz(10)),
-				color = pressed and accent or "onSurfaceVariant",
-			}),
 		})
 	end
 
-	-- Cruceta (D-Pad)
-	local function dpadWidget(): UiNode
-		local cell = sz(22)
-		local function cellBox(k: string, txt: string, active: boolean): UiNode
-			return ui.box({
-				key = k,
-				width = cell,
-				height = cell,
-				fill = active and accent or "surfaceContainerHigh",
-				radius = sz(4),
-			}, {
-				ui.row({
-					width = cell,
-					height = cell,
-					justify = "center",
-					align = "center",
-				}, {
-					ui.text({
-						text = txt,
-						size = math.max(9, sz(10)),
-						weight = "bold",
-						color = active and "onPrimary" or "onSurfaceVariant",
-					}),
-				}),
-			})
-		end
-
-		return ui.column({
-			key = "dpad",
-			gap = sz(2),
-		}, {
-			ui.row({ gap = sz(2) }, {
-				ui.box({ width = cell, height = cell }),
-				cellBox("dp_u", "▲", state.dy < 0),
-				ui.box({ width = cell, height = cell }),
-			}),
-			ui.row({ gap = sz(2) }, {
-				cellBox("dp_l", "◀", state.dx < 0),
-				ui.box({ width = cell, height = cell, fill = "surfaceContainerHighest", radius = sz(4) }),
-				cellBox("dp_r", "▶", state.dx > 0),
-			}),
-			ui.row({ gap = sz(2) }, {
-				ui.box({ width = cell, height = cell }),
-				cellBox("dp_d", "▼", state.dy > 0),
-				ui.box({ width = cell, height = cell }),
-			}),
-		})
-	end
-
-	-- Diamante de botones ABXY
-	local function abxyWidget(): UiNode
-		local btnD = sz(28)
-		return ui.column({
-			key = "abxy",
-			gap = sz(2),
-		}, {
-			ui.row({ gap = sz(2) }, {
-				ui.box({ width = btnD, height = btnD }),
-				circleBtn("btn_y", "Y", state.buttons.y, btnD),
-				ui.box({ width = btnD, height = btnD }),
-			}),
-			ui.row({ gap = sz(2) }, {
-				circleBtn("btn_x", "X", state.buttons.x, btnD),
-				ui.box({ width = btnD, height = btnD }),
-				circleBtn("btn_b", "B", state.buttons.b, btnD),
-			}),
-			ui.row({ gap = sz(2) }, {
-				ui.box({ width = btnD, height = btnD }),
-				circleBtn("btn_a", "A", state.buttons.a, btnD),
-				ui.box({ width = btnD, height = btnD }),
-			}),
-		})
-	end
-
-	local statusText = if state.connected
-		then ("Xbox conectado (" .. state.device .. ")")
-		else "Esperando mando Xbox..."
+	local cell = sz(20)
+	local bD = sz(26)
+	local bR = math.floor(bD / 2)
 
 	return ui.box({
 		width = totalWidth,
-		padding = showBg and sz(16) or 0,
-		fill = showBg and "surfaceContainer" or "transparent",
-		radius = showBg and sz(16) or 0,
+		padding = sz(16),
+		radius = sz(16),
+		fill = "surfaceContainer",
 	}, {
-		ui.column({
-			gap = sz(12),
-		}, {
-			-- Cabecera de estado
-			ui.row({
-				gap = sz(8),
-				align = "center",
-			}, {
-				ui.box({
-					width = sz(8),
-					height = sz(8),
-					fill = state.connected and accent or "outline",
-					radius = sz(4),
-				}),
-				ui.text({
-					text = statusText,
-					size = math.max(11, sz(12)),
-					color = state.connected and "onSurface" or "onSurfaceVariant",
-				}),
+		ui.column({ gap = sz(12) }, {
+			-- Estado conexión (barra superior fina)
+			ui.box({
+				width = sz(40),
+				height = sz(6),
+				radius = sz(3),
+				fill = state.connected and accent or "outline",
 			}),
-
-			-- Gatillos LT / Botón Xbox / Gatillo RT
-			ui.row({
-				gap = sz(16),
-				align = "center",
-			}, {
-				triggerWidget("lt", "LT", state.lt),
+			-- Gatillos LT / Xbox / RT
+			ui.row({ gap = sz(12) }, {
+				trigBar("lt", state.lt),
 				ui.spacer({ flexGrow = 1 }),
-				circleBtn("btn_xbox", "X", state.buttons.xbox, sz(32)),
+				btnBox("xb", sz(30), sz(30), sz(15), state.xbox),
 				ui.spacer({ flexGrow = 1 }),
-				triggerWidget("rt", "RT", state.rt),
+				trigBar("rt", state.rt),
 			}),
-
 			-- Bumpers LB / View / Menu / RB
-			ui.row({
-				gap = sz(10),
-				align = "center",
-			}, {
-				bumperWidget("lb", "LB", state.buttons.lb),
+			ui.row({ gap = sz(10) }, {
+				btnBox("lb", sz(110), sz(20), sz(6), state.lb),
 				ui.spacer({ flexGrow = 1 }),
-				circleBtn("btn_view", "⧉", state.buttons.view, sz(24)),
-				circleBtn("btn_menu", "☰", state.buttons.menu, sz(24)),
+				btnBox("vw", sz(22), sz(22), sz(11), state.view),
+				btnBox("mn", sz(22), sz(22), sz(11), state.menu),
 				ui.spacer({ flexGrow = 1 }),
-				bumperWidget("rb", "RB", state.buttons.rb),
+				btnBox("rb", sz(110), sz(20), sz(6), state.rb),
 			}),
-
-			-- Sticks, Cruceta y Botones ABXY
-			ui.row({
-				gap = sz(12),
-				align = "center",
-			}, {
-				stickWidget("ls", "LS", state.lx, state.ly, state.buttons.l3),
+			-- Sticks + Cruceta + ABXY
+			ui.row({ gap = sz(10) }, {
+				stickPad("ls", state.lx, state.ly, state.l3),
 				ui.spacer({ flexGrow = 1 }),
-				dpadWidget(),
+				ui.column({ gap = sz(2) }, {
+					ui.row({ gap = sz(2) }, { ui.box({ width = cell, height = cell }), btnBox("du", cell, cell, sz(4), state.dy < 0), ui.box({ width = cell, height = cell }) }),
+					ui.row({ gap = sz(2) }, { btnBox("dl", cell, cell, sz(4), state.dx < 0), btnBox("dc", cell, cell, sz(4), false), btnBox("dr", cell, cell, sz(4), state.dx > 0) }),
+					ui.row({ gap = sz(2) }, { ui.box({ width = cell, height = cell }), btnBox("dd", cell, cell, sz(4), state.dy > 0), ui.box({ width = cell, height = cell }) }),
+				}),
 				ui.spacer({ flexGrow = 1 }),
-				stickWidget("rs", "RS", state.rx, state.ry, state.buttons.r3),
+				stickPad("rs", state.rx, state.ry, state.r3),
 				ui.spacer({ flexGrow = 1 }),
-				abxyWidget(),
+				ui.column({ gap = sz(2) }, {
+					ui.row({ gap = sz(2) }, { ui.box({ width = bD, height = bD }), btnBox("by", bD, bD, bR, state.y), ui.box({ width = bD, height = bD }) }),
+					ui.row({ gap = sz(2) }, { btnBox("bx", bD, bD, bR, state.x), ui.box({ width = bD, height = bD }), btnBox("bb", bD, bD, bR, state.b) }),
+					ui.row({ gap = sz(2) }, { ui.box({ width = bD, height = bD }), btnBox("ba", bD, bD, bR, state.a), ui.box({ width = bD, height = bD }) }),
+				}),
 			}),
 		}),
 	})
 end
 
--- ── Arranque y lectura en tiempo real ────────────────────────────────────────
 desktopWidget.render(buildUi())
 
-local dataDir, dirErr = noctalia.pluginDataDir()
-if not dataDir then
-	noctalia.notifyError("Xbox Tester", "Error pluginDataDir: " .. tostring(dirErr))
-	return
-end
-
-local scriptPath = dataDir .. "/reader.py"
-
-local function startReader()
+local dataDir = noctalia.pluginDataDir()
+if dataDir then
+	local scriptPath = dataDir .. "/reader.py"
 	local devIdx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
-	lastDeviceIndex = devIdx
-
-	local ok, writeErr = noctalia.writeFile(scriptPath, READER_SCRIPT)
-	if not ok then
-		noctalia.notifyError("Xbox Tester", "Error writeFile: " .. tostring(writeErr))
-		return
-	end
-
-	local started = noctalia.runStream(string.format("python3 -u %q %d 2>&1", scriptPath, devIdx), function(line: string)
-		local currentIdx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
-		if currentIdx ~= lastDeviceIndex then
-			noctalia.runAsync({ "pkill", "-f", "xbox-tester/reader.py" })
-			startReader()
-			return
-		end
-
-		if string.sub(line, 1, 1) == "{" then
-			local okJson, decoded = pcall(noctalia.jsonDecode, line)
-			if not okJson then
-				okJson, decoded = pcall(json.decode, line)
+	noctalia.writeFile(scriptPath, READER_SCRIPT)
+	noctalia.runStream(string.format("python3 -u %q %d 2>&1", scriptPath, devIdx), function(line: string)
+		if string.sub(line, 1, 3) == "XB:" then
+			local parts: { string } = {}
+			for p in string.gmatch(string.sub(line, 4), "([^;]+)") do
+				table.insert(parts, p)
 			end
-			if okJson and type(decoded) == "table" then
-				state.connected = decoded.connected == true
-				state.device = tostring(decoded.device or "")
-				if type(decoded.buttons) == "table" then
-					for k, _ in pairs(state.buttons) do
-						state.buttons[k] = decoded.buttons[k] == true
-					end
-				end
-				state.lx = tonumber(decoded.lx) or 0.0
-				state.ly = tonumber(decoded.ly) or 0.0
-				state.rx = tonumber(decoded.rx) or 0.0
-				state.ry = tonumber(decoded.ry) or 0.0
-				state.lt = tonumber(decoded.lt) or 0.0
-				state.rt = tonumber(decoded.rt) or 0.0
-				state.dx = tonumber(decoded.dx) or 0
-				state.dy = tonumber(decoded.dy) or 0
-
-				local hideDisconnected = noctalia.getConfig("hide_when_disconnected") == true
-				if hideDisconnected and not state.connected then
-					if isVisible then
-						isVisible = false
-						desktopWidget.setVisible(false)
-					end
-					return
-				elseif not isVisible then
-					isVisible = true
-					desktopWidget.setVisible(true)
-				end
-
+			if #parts >= 20 then
+				state.connected = parts[1] == "1"
+				state.a = parts[2] == "1"
+				state.b = parts[3] == "1"
+				state.x = parts[4] == "1"
+				state.y = parts[5] == "1"
+				state.lb = parts[6] == "1"
+				state.rb = parts[7] == "1"
+				state.view = parts[8] == "1"
+				state.menu = parts[9] == "1"
+				state.xbox = parts[10] == "1"
+				state.l3 = parts[11] == "1"
+				state.r3 = parts[12] == "1"
+				state.lx = tonumber(parts[13]) or 0.0
+				state.ly = tonumber(parts[14]) or 0.0
+				state.rx = tonumber(parts[15]) or 0.0
+				state.ry = tonumber(parts[16]) or 0.0
+				state.lt = tonumber(parts[17]) or 0.0
+				state.rt = tonumber(parts[18]) or 0.0
+				state.dx = tonumber(parts[19]) or 0
+				state.dy = tonumber(parts[20]) or 0
 				desktopWidget.render(buildUi())
 			end
 		end
 	end)
-
-	if not started then
-		noctalia.notifyError("Xbox Tester", "No se pudo arrancar reader.py")
-	end
 end
-
-startReader()
