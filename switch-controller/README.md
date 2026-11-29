@@ -1,16 +1,16 @@
-# Xbox Controller
+# Nintendo Switch Controller
 
-Visualizador en tiempo real para mandos de **Switch** en el escritorio de **Noctalia Shell** (API 51+).
+Visualizador en tiempo real y monitor de batería para mandos de **Nintendo Switch** en el escritorio de **Noctalia Shell** (API 51+).
 
 ![Vista previa de Nintendo Switch Controller](preview.png)
 
 ## Características
 
-- **Visualización en vivo**: Ilumina al instante los botones frontales (`A`, `B`, `X`, `Y`), `LB`/`RB`, `View`, `Menu`, botón `Xbox`, cruceta y pulsaciones de sticks (`L3`/`R3`).
-- **Gatillos analógicos (`LT`/`RT`)**: Barras superiores proporcionales que reflejan la presión exacta.
-- **Joysticks (`LS`/`RS`)**: Indicadores circulares que siguen la posición X/Y en tiempo real.
-- **Sin dependencias externas**: Lee directamente la interfaz estándar `/dev/input/js*` del kernel Linux mediante `python3`, compatible con mandos Xbox Series X|S, Xbox One, Xbox 360 y genéricos XInput (`xpad`, `xone`, `xpadneo`).
-- **Integrado con Noctalia**: Se adapta automáticamente a los colores de tu tema (`primary`, `surfaceContainer`, etc.) y permite activar o desactivar el relleno interior del mando.
+- **Visualización en vivo**: Ilumina al instante los botones frontales de Nintendo (`X`, `Y`, `A`, `B`), `L`/`R`, gatillos `ZL`/`ZR`, `-` (Minus), `+` (Plus), `Captura`, `Home`, cruceta direccional y pulsaciones de sticks (`L3`/`R3`).
+- **Joysticks (`LS`/`RS`)**: Indicadores circulares que siguen la posición X/Y en tiempo real con zona muerta configurable.
+- **Nivel de batería en vivo**: Muestra el porcentaje de carga y el estado de carga (`⚡`) tanto por Bluetooth como por cable USB mediante `/sys/class/power_supply/`.
+- **Sin dependencias externas**: Lee directamente la interfaz estándar `/dev/input/js*` del kernel Linux mediante `python3` (`hid-nintendo`), filtrando automáticamente mandos Nintendo Switch Pro y Joy-Con.
+- **Integrado con Noctalia**: Se adapta automáticamente a los colores de tu tema (`primary`, `surfaceContainer`, etc.) y permite activar o desactivar el relleno interior y el sombreado de las empuñaduras.
 
 ## Requisitos
 
