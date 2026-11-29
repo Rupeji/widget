@@ -1,20 +1,22 @@
 {
   "settings": {
-    "show_date": { "label": "Show date" },
-    "show_time": { "label": "Show time" },
-    "use_24h": { "label": "24-hour format" },
-    "show_seconds": { "label": "Show seconds" },
-    "language": {
-      "label": "Language",
-      "options": {
-        "en": "English",
-        "es": "Spanish"
-      }
-    },
-    "scale": { "label": "Clock scale (%)" },
-    "day_color": { "label": "Weekday colour" },
-    "date_color": { "label": "Date colour" },
-    "time_color": { "label": "Time colour" },
-    "text_shadow": { "label": "Text shadow" }
+    "english_language": { "label": "English language" },
+    "show_day": { "label": "Show Day" },
+    "day_font_size": { "label": "Day Font Size" },
+    "day_letter_spacing": { "label": "Day Letter Spacing" },
+    "day_font_color": { "label": "Day Color" },
+    "show_date": { "label": "Show Date" },
+    "date_font_size": { "label": "Date Font Size" },
+    "date_letter_spacing": { "label": "Date Letter Spacing" },
+    "date_format": { "label": "Date Format (%d %B %Y / %d %b %Y)" },
+    "date_font_color": { "label": "Date Color" },
+    "show_time": { "label": "Show Time" },
+    "time_font_size": { "label": "Time Font Size" },
+    "time_letter_spacing": { "label": "Time Letter Spacing" },
+    "use_24_hour_format": { "label": "24-Hour Format" },
+    "show_seconds": { "label": "Show Seconds" },
+    "time_character": { "label": "Time Character" },
+    "time_font_color": { "label": "Time Color" },
+    "text_shadow": { "label": "Text Shadow" }
   }
 }
