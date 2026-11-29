@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "use_24h": { "label": "24-hour format" },
+    "show_seconds": { "label": "Show seconds" },
+    "uppercase_english": { "label": "English day & month names (Mond style)" },
+    "scale": { "label": "Clock scale (%)" },
+    "day_color": { "label": "Weekday colour" },
+    "date_color": { "label": "Date colour" },
+    "time_color": { "label": "Time colour" },
+    "text_shadow": { "label": "Text shadow" }
+  }
+}
