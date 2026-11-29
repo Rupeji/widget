@@ -1,11 +1,11 @@
-id = "rupeji/xbox-tester"
-name = "Xbox Tester"
+id = "rupeji/xbox-controller"
+name = "Xbox Controller"
 version = "1.0.0"
 plugin_api = 51
 author = "rupeji"
 license = "MIT"
 icon = "device-gamepad-2"
-description = "Visualizador en vivo, batería y estado de conexión para mandos Xbox."
+description = "Visualizador en vivo y estado de conexión para mandos de Xbox."
 tags = ["gamepad", "xbox", "gaming", "visualizer"]
 dependencies = ["python3"]
 
