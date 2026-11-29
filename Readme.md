@@ -81,6 +81,40 @@ Visualizador en tiempo real para mandos de **Xbox** en el escritorio de **Noctal
 
 ---
 
+## 🎮 Switch Controller
+
+Visualizador en tiempo real y monitor de batería para mandos de **Nintendo Switch** en el escritorio de **Noctalia Shell** (API 51+).
+
+![Vista previa de Nintendo Switch Controller](switch-controller/preview.png)
+
+### ✨ Características
+
+- **Visualización en vivo**: Ilumina al instante los botones frontales de Nintendo (`X`, `Y`, `A`, `B`), `L`/`R`, gatillos `ZL`/`ZR`, `-`, `+`, `Captura`, `Home`, cruceta direccional y pulsaciones de sticks (`L3`/`R3`).
+- **Joysticks (`LS`/`RS`)**: Puntos circulares que siguen la posición X/Y en tiempo real.
+- **Monitor de batería integrado**: Muestra el nivel de carga y el estado de carga (`⚡`) en la barra de estado.
+- **Sin dependencias externas**: Lee directamente `/dev/input/js*` mediante `python3` (`hid-nintendo`), compatible con Switch Pro Controller y Joy-Con.
+- **Totalmente personalizable**: Permite activar o desactivar el relleno interior del mando, el panel detallado de botones/ejes y adaptar todos los colores al tema de Noctalia.
+- **Multi-idioma**: Disponible en Español e Inglés.
+
+### 📋 Requisitos
+
+- **Noctalia Shell** (API 51 o superior)
+- **Python 3** (`python3`, incluido por defecto en Linux)
+
+### ⚙️ Opciones de configuración
+
+| Opción | Descripción | Por defecto |
+| :--- | :--- | :--- |
+| **Índice de mando** | Dispositivo de entrada (`/dev/input/jsN`) | `0` |
+| **Ancho del mando (px)** | Tamaño horizontal de la ilustración del mando | `260` |
+| **Rellenar interior del mando** | Activa o desactiva el fondo interior y agarres oscuros del mando | `true` |
+| **Color de línea del mando** | Color del contorno y detalles (`#RRGGBB` o rol) | `#e8ebef` |
+| **Color de relleno del mando** | Color del interior del mando cuando el relleno está activo | `#2c3035` |
+| **Color de botones activos** | Rol del tema (`primary`) o código `#RRGGBB` al pulsar | `primary` |
+| **Mostrar panel de botones y ejes** | Muestra píldoras de `ZL`/`L`/`X`/`Y`/`A`/`B`/`R`/`ZR` y coordenadas `LS`/`RS` | `true` |
+| **Mostrar batería** | Muestra el nivel y estado de carga de la batería del mando | `true` |
+| **Mostrar estado de conexión** | Muestra el indicador y nombre del mando conectado | `true` |
+
 ## 📄 Licencia
 
 Distribuido bajo la licencia **MIT**.
