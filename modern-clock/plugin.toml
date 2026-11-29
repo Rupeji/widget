@@ -5,79 +5,129 @@ plugin_api = 51
 author = "rupeji"
 license = "MIT"
 icon = "clock"
-description = "Reloj minimalista de escritorio inspirado en Mond (KDE Modern Clock) con tipografía Anurati y Quicksand."
+description = "Reloj minimalista de escritorio inspirado en Mond (KDE Modern Clock)."
 tags = ["clock", "date", "mond", "aesthetic", "visualizer"]
 
 [[desktop_widget]]
 id = "card"
 entry = "card.luau"
 
-[[setting]]
-key = "show_date"
-type = "bool"
-label_key = "settings.show_date.label"
-default = true
+  [[desktop_widget.setting]]
+  key = "english_language"
+  type = "bool"
+  label_key = "settings.english_language.label"
+  default = true
 
-[[setting]]
-key = "show_time"
-type = "bool"
-label_key = "settings.show_time.label"
-default = true
+  [[desktop_widget.setting]]
+  key = "show_day"
+  type = "bool"
+  label_key = "settings.show_day.label"
+  default = true
 
-[[setting]]
-key = "use_24h"
-type = "bool"
-label_key = "settings.use_24h.label"
-default = false
+  [[desktop_widget.setting]]
+  key = "day_font_size"
+  type = "int"
+  label_key = "settings.day_font_size.label"
+  default = 72
+  min = 16
+  max = 200
 
-[[setting]]
-key = "show_seconds"
-type = "bool"
-label_key = "settings.show_seconds.label"
-default = false
+  [[desktop_widget.setting]]
+  key = "day_letter_spacing"
+  type = "int"
+  label_key = "settings.day_letter_spacing.label"
+  default = 2
+  min = 0
+  max = 10
 
-[[setting]]
-key = "language"
-type = "select"
-label_key = "settings.language.label"
-default = "en"
+  [[desktop_widget.setting]]
+  key = "day_font_color"
+  type = "color"
+  label_key = "settings.day_font_color.label"
+  default = "#FFFFFF"
 
-  [[setting.option]]
-  value = "en"
-  label_key = "settings.language.options.en"
+  [[desktop_widget.setting]]
+  key = "show_date"
+  type = "bool"
+  label_key = "settings.show_date.label"
+  default = true
 
-  [[setting.option]]
-  value = "es"
-  label_key = "settings.language.options.es"
+  [[desktop_widget.setting]]
+  key = "date_font_size"
+  type = "int"
+  label_key = "settings.date_font_size.label"
+  default = 19
+  min = 8
+  max = 100
 
-[[setting]]
-key = "scale"
-type = "int"
-label_key = "settings.scale.label"
-default = 100
-min = 60
-max = 200
+  [[desktop_widget.setting]]
+  key = "date_letter_spacing"
+  type = "int"
+  label_key = "settings.date_letter_spacing.label"
+  default = 1
+  min = 0
+  max = 10
 
-[[setting]]
-key = "day_color"
-type = "color"
-label_key = "settings.day_color.label"
-default = "#ffffff"
+  [[desktop_widget.setting]]
+  key = "date_format"
+  type = "string"
+  label_key = "settings.date_format.label"
+  default = "%d %B %Y"
 
-[[setting]]
-key = "date_color"
-type = "color"
-label_key = "settings.date_color.label"
-default = "#ffffff"
+  [[desktop_widget.setting]]
+  key = "date_font_color"
+  type = "color"
+  label_key = "settings.date_font_color.label"
+  default = "#FFFFFF"
 
-[[setting]]
-key = "time_color"
-type = "color"
-label_key = "settings.time_color.label"
-default = "#ffffff"
+  [[desktop_widget.setting]]
+  key = "show_time"
+  type = "bool"
+  label_key = "settings.show_time.label"
+  default = true
 
-[[setting]]
-key = "text_shadow"
-type = "bool"
-label_key = "settings.text_shadow.label"
-default = true
+  [[desktop_widget.setting]]
+  key = "time_font_size"
+  type = "int"
+  label_key = "settings.time_font_size.label"
+  default = 19
+  min = 8
+  max = 100
+
+  [[desktop_widget.setting]]
+  key = "time_letter_spacing"
+  type = "int"
+  label_key = "settings.time_letter_spacing.label"
+  default = 0
+  min = 0
+  max = 10
+
+  [[desktop_widget.setting]]
+  key = "use_24_hour_format"
+  type = "bool"
+  label_key = "settings.use_24_hour_format.label"
+  default = false
+
+  [[desktop_widget.setting]]
+  key = "show_seconds"
+  type = "bool"
+  label_key = "settings.show_seconds.label"
+  default = false
+
+  [[desktop_widget.setting]]
+  key = "time_character"
+  type = "string"
+  label_key = "settings.time_character.label"
+  default = "-"
+
+  [[desktop_widget.setting]]
+  key = "time_font_color"
+  type = "color"
+  label_key = "settings.time_font_color.label"
+  default = "#FFFFFF"
+
+  [[desktop_widget.setting]]
+  key = "text_shadow"
+  type = "bool"
+  label_key = "settings.text_shadow.label"
+  default = true
