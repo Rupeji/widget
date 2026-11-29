@@ -1,8 +1,8 @@
 # Xbox Controller
 
-Visualizador en tiempo real para mandos de **Xbox** en el escritorio de **Noctalia Shell** (API 51+).
+Visualizador en tiempo real para mandos de **Switch** en el escritorio de **Noctalia Shell** (API 51+).
 
-![Vista previa de Xbox Controller](preview.png)
+![Vista previa de Nintendo Switch Controller](preview.png)
 
 ## Características
 
