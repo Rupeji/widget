@@ -78,7 +78,7 @@ local function ensure_base_art()
   local sig = line .. "|" .. body .. "|" .. acc
   if body_art_path ~= nil and last_art_sig == sig then return end
 
-  local  = string.gsub(SVG_BASE, "__COLOR__", line)
+  local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
   svg_base = string.gsub(svg_base, "__BODY__", body)
 
   local svg_lb = string.gsub(SVG_LB, "__ACCENT__", acc)
