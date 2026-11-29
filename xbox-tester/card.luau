@@ -8,6 +8,8 @@ local current_state = nil
 
 -- Nuevo diseño de mando (viewBox 128x128: espacio superior para LT/RT verticales formando T invertida con LB/RB curvos)
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path d="M 26.5 17.5 H 35.5 V 34.5 Q 31 33.4 26.5 34.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 92.5 17.5 H 101.5 V 34.5 Q 97 33.4 92.5 34.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
     <path d="M 19 26 C 24 20, 34 18, 42 20 L 47 23 L 81 23 L 86 20 C 94 18, 104 20, 109 26 L 111 33 C 117 40, 126 67, 126 89 C 126 102, 121 108, 116 109 C 113 110, 111 108, 109 106 L 95 91 C 92 88, 89 87, 85 87 L 43 87 C 39 87, 36 88, 33 91 L 19 106 C 17 108, 15 110, 12 109 C 7 108, 2 102, 2 89 C 2 67, 11 40, 17 33 Z" fill="__BODY__"/>
     <path fill="__COLOR__" d="M98,52a5,5,0,1,0,5,5A5,5,0,0,0,98,52Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,98,60Z"/>
@@ -28,8 +30,18 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
     <text x="107" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">B</text>
     <text x="98" y="58.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">A</text>
   </g>
-  <rect x="26.0" y="20" width="10" height="17" fill="__BODY__"/>
-  <rect x="92.0" y="20" width="10" height="17" fill="__BODY__"/>
+</svg>]]
+
+local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <g transform="translate(0, 13)">
+    <path fill="__ACCENT__" d="M 19.5 27.5 C 24 21, 35 19, 43.8 22.8 L 40.3 27.8 C 33 24.5, 24.5 26, 20.2 30.2 Z"/>
+  </g>
+</svg>]]
+
+local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <g transform="translate(0, 13)">
+    <path fill="__ACCENT__" d="M 84.2 22.8 C 93 19, 104 21, 108.5 27.5 L 107.8 30.2 C 103.5 26, 95 24.5, 87.7 27.8 Z"/>
+  </g>
 </svg>]]
 
 local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
@@ -85,9 +97,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v7-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v7-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v7-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v8-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v8-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v8-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -186,11 +198,11 @@ local function render()
     }))
   end
 
-  local lt_left = px(26.0)
-  local rt_left = px(92.0)
-  local trig_top = px(20.0)
-  local trig_w = px(10.0)
-  local trig_h = math.max(1, px(37.5) - trig_top)
+  local lt_left = px(27.6)
+  local rt_left = px(93.6)
+  local trig_top = px(18.6)
+  local trig_w = px(6.8)
+  local trig_h = math.max(1, px(33.4) - trig_top)
 
   if connected then
     -- 1. Relleno curvo exacto dentro del hombro LB / RB
@@ -245,9 +257,7 @@ local function render()
   end
 
   -- 4. Bordes de los gatillos verticales LT y RT
-  local bw = math.max(1, px(1.3))
-  table.insert(layers, placed_box("bd_lt", lt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
-  table.insert(layers, placed_box("bd_rt", rt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
+
 
   local function pill(k, txt, on)
     return ui.row({
