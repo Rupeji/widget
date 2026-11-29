@@ -46,6 +46,40 @@ Visualizador de espectro de audio en tiempo real para el escritorio de **Noctali
 
 ---
 
+## 🕒 Modern Clock
+
+Reloj minimalista de escritorio para **Noctalia Shell** (API 51+), inspirado en **Mond** y `kde_modernclock`.
+
+![Vista previa de Modern Clock](modern-clock/preview.png)
+
+### ✨ Características
+
+- **Tipografía estilo Mond**: Día de la semana en **Anurati** y fecha/hora en **Quicksand**.
+- **Elementos independientes**: Toggles para mostrar u ocultar día, fecha y hora por separado.
+- **Idioma Inglés / Español**: Cambia entre inglés y español desde los ajustes del widget.
+- **Personalización total**: Formato 12h/24h, segundos opcionales, formato de fecha configurable, tamaños de fuente, espaciado de letras y colores individuales.
+
+### 📋 Requisitos
+
+- **Noctalia Shell** (API 51 o superior)
+
+### ⚙️ Opciones de configuración
+
+| Opción | Descripción | Por defecto |
+| :--- | :--- | :--- |
+| **Idioma en español** | Muestra días y meses en español (desactivado = inglés) | `false` |
+| **Mostrar día / fecha / hora** | Toggles independientes para cada bloque | `true` |
+| **Tamaño de fuente (Día / Fecha / Hora)** | Tamaño en píxeles de cada línea | `72` / `19` / `19` |
+| **Espaciado entre letras** | Separación entre caracteres de cada bloque | `2` / `1` / `0` |
+| **Formato de fecha** | Patrón `strftime` (`%d %B %Y`, `%d %b %Y`, etc.) | `%d %B %Y` |
+| **Formato 24 horas** | Cambia entre formato 12h (AM/PM) y 24h | `false` |
+| **Mostrar segundos** | Añade los segundos al reloj | `false` |
+| **Carácter envolvente de hora** | Símbolo a ambos lados de la hora | `-` |
+| **Colores (Día / Fecha / Hora)** | Color independiente para cada texto | `#FFFFFF` |
+| **Sombra en el texto** | Activa o desactiva la sombra para mejorar lectura sobre fondos claros | `true` |
+
+---
+
 ## 🎮 Xbox Controller
 
 Visualizador en tiempo real para mandos de **Xbox** en el escritorio de **Noctalia Shell** (API 51+).
