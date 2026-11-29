@@ -7,16 +7,21 @@ local last_art_sig = nil
 local current_state = nil
 
 -- Nuevo diseño de mando (viewBox 128x128: espacio superior para LT/RT verticales formando T invertida con LB/RB curvos)
-local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 26.5 17.5 H 35.5 V 34.5 Q 31 33.4 26.5 34.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M 92.5 17.5 H 101.5 V 34.5 Q 97 33.4 92.5 34.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+local SVG_BASE = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <clipPath id="shell-clip">
+      <path d="M 19 39 C 24 33, 34 31, 42 33 L 47 36 L 81 36 L 86 33 C 94 31, 104 33, 109 39 L 111 46 C 117 53, 126 80, 126 102 C 126 115, 121 121, 116 122 C 113 123, 111 121, 109 119 L 95 104 C 92 101, 89 100, 85 100 L 43 100 C 39 100, 36 101, 33 104 L 19 119 C 17 121, 15 123, 12 122 C 7 121, 2 115, 2 102 C 2 80, 11 53, 17 46 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M 26.5 17.5 H 35.5 V 36.5 Q 31 34.8 26.5 36.8 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 92.5 17.5 H 101.5 V 36.8 Q 97 34.8 92.5 36.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
-    <path d="M 19 26 C 24 20, 34 18, 42 20 L 47 23 L 81 23 L 86 20 C 94 18, 104 20, 109 26 L 111 33 C 117 40, 126 67, 126 89 C 126 102, 121 108, 116 109 C 113 110, 111 108, 109 106 L 95 91 C 92 88, 89 87, 85 87 L 43 87 C 39 87, 36 88, 33 91 L 19 106 C 17 108, 15 110, 12 109 C 7 108, 2 102, 2 89 C 2 67, 11 40, 17 33 Z" fill="__BODY__"/>
+    <path d="M 20 27 C 25 21, 34 19, 42 21 L 47 24 L 81 24 L 86 21 C 94 19, 103 21, 108 27 L 110 34 C 116 41, 125 67, 125 89 C 125 101, 120 107, 115 108 C 112 109, 110 107, 108 105 L 95 90 C 92 87, 89 86, 85 86 L 43 86 C 39 86, 36 87, 33 90 L 20 105 C 18 107, 16 109, 13 108 C 8 107, 3 101, 3 89 C 3 67, 12 41, 18 34 Z" fill="__BODY__"/>
     <path fill="__COLOR__" d="M98,52a5,5,0,1,0,5,5A5,5,0,0,0,98,52Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,98,60Z"/>
     <path fill="__COLOR__" d="M89,52a5,5,0,1,0-5-5A5,5,0,0,0,89,52Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,89,44Z"/>
     <path fill="__COLOR__" d="M107,42a5,5,0,1,0,5,5A5,5,0,0,0,107,42Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,107,50Z"/>
     <path fill="__COLOR__" d="M98,42a5,5,0,1,0-5-5A5,5,0,0,0,98,42Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,98,34Z"/>
-    <path fill="__COLOR__" stroke="__BODY__" stroke-width="1.8" stroke-linejoin="round" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
+    <path fill="__COLOR__" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
     <path fill="__COLOR__" d="M64,38a6,6,0,1,0-6-6A6,6,0,0,0,64,38Zm0-10a4,4,0,1,1-4,4A4,4,0,0,1,64,28Z"/>
     <path fill="__COLOR__" d="M73,52a4,4,0,1,0-4-4A4,4,0,0,0,73,52Zm0-6a2,2,0,1,1-2,2A2,2,0,0,1,73,46Z"/>
     <path fill="__COLOR__" d="M55,44a4,4,0,1,0,4,4A4,4,0,0,0,55,44Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,55,50Z"/>
@@ -32,29 +37,18 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
   </g>
 </svg>]]
 
-local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_LB = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 19.5 27.5 C 24 21, 35 19, 43.8 22.8 L 40.3 27.8 C 33 24.5, 24.5 26, 20.2 30.2 Z"/>
   </g>
 </svg>]]
 
-local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_RB = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 84.2 22.8 C 93 19, 104 21, 108.5 27.5 L 107.8 30.2 C 103.5 26, 95 24.5, 87.7 27.8 Z"/>
   </g>
 </svg>]]
 
-local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48Z"/>
-  </g>
-</svg>]]
-
-local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M86.89,21.79A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79Z"/>
-  </g>
-</svg>]]
 local function valid_hex(c)
   return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
     or string.match(tostring(c), "^#%x%x%x$") ~= nil
@@ -85,7 +79,8 @@ local function ensure_base_art()
   local dir = noctalia.pluginDataDir()
   if not dir then return end
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
-  local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
+  local fill_on = bool_cfg("show_body_fill", true)
+  local body = fill_on and svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035") or "none"
   local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
   local sig = line .. "|" .. body .. "|" .. acc
   if body_art_path ~= nil and last_art_sig == sig then return end
@@ -97,9 +92,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v8-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v8-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v8-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v9-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v9-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v9-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -198,14 +193,33 @@ local function render()
     }))
   end
 
-  local lt_left = px(27.6)
-  local rt_left = px(93.6)
-  local trig_top = px(18.6)
-  local trig_w = px(6.8)
-  local trig_h = math.max(1, px(33.4) - trig_top)
+  local lt_left = px(27.5)
+  local rt_left = px(93.5)
+  local trig_top = px(18.5)
+  local trig_w = px(7.0)
+  local trig_h = math.max(1, px(35.8) - trig_top)
 
   if connected then
-    -- 1. Relleno curvo exacto dentro del hombro LB / RB
+    -- 1. Relleno analógico LT / RT (va debajo del contorno blanco del hombro para que su base siga la curva exacta)
+    local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
+    if b_lt then table.insert(layers, b_lt) end
+
+    local b_rt = placed_trigger("ov_rt", rt_left, trig_top, trig_w, trig_h, rt, accent)
+    if b_rt then table.insert(layers, b_rt) end
+  end
+
+  if body_art_path then
+    table.insert(layers, ui.image({
+      key = "xbox-art",
+      path = body_art_path,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+
+  if connected then
+    -- 2. Relleno curvo exacto dentro del hombro LB / RB
     if is_on(s.btn_lb) and lb_art_path then
       table.insert(layers, ui.image({
         key = "ov_lb_svg",
