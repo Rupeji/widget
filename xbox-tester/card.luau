@@ -5,7 +5,7 @@ local last_art_sig = nil
 local current_state = nil
 
 -- Capa base: cuerpo del mando y fondo oscuro de los 4 rectángulos superiores
-local SVG_BASE = [[<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
   <rect x="28" y="18" width="26" height="5.5" fill="__BODY__"/>
   <rect x="106" y="18" width="26" height="5.5" fill="__BODY__"/>
   <rect x="37" y="3" width="8" height="20.5" fill="__BODY__"/>
