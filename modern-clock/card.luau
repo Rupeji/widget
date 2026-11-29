@@ -31,20 +31,22 @@ local function space_chars(str, spaces)
   return table.concat(out, pad)
 end
 
+local function try_load_font(candidates)
+  if type(noctalia.loadFont) ~= "function" then return nil end
+  for _, rel in ipairs(candidates) do
+    local fam = noctalia.loadFont(rel)
+    if type(fam) == "string" and fam ~= "" then
+      return fam
+    end
+  end
+  return nil
+end
+
 local function ensure_fonts()
   if fonts_loaded then return end
   fonts_loaded = true
-  if type(noctalia.loadFont) ~= "function" then return end
-
-  local f1 = noctalia.loadFont("assets/Anurati-Regular.otf")
-  if type(f1) == "string" and f1 ~= "" then
-    day_font_family = f1
-  end
-
-  local f2 = noctalia.loadFont("assets/Quicksand-Regular.ttf")
-  if type(f2) == "string" and f2 ~= "" then
-    body_font_family = f2
-  end
+  day_font_family = try_load_font({ "assets/Anurati.otf", "assets/Anurati-Regular.otf" })
+  body_font_family = try_load_font({ "assets/Quicksand.ttf", "assets/Quicksand-Regular.ttf" })
 end
 
 local function render()
@@ -99,7 +101,6 @@ local function render()
     key = "mond-day",
     text = day_text,
     fontSize = math.floor(42 * mult + 0.5),
-    fontWeight = "normal",
     color = day_color,
     textAlign = "center",
     shadow = shadow,
