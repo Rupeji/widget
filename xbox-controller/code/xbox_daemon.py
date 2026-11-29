@@ -17,9 +17,9 @@ BTN_MAP = {
     8: "btn_xbox", 9: "btn_l3", 10: "btn_r3",
 }
 
-EXCLUDED_VENDORS = {"057e", "054c"}
-EXCLUDED_KEYWORDS = ("nintendo", "switch", "joy-con", "pro controller", "dualshock", "dualsense", "playstation")
-XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "37d7", "1bad", "0738"}
+EXCLUDED_VENDORS = {"057e", "054c", "37d7"}
+EXCLUDED_KEYWORDS = ("nintendo", "switch", "joy-con", "pro controller", "dualshock", "dualsense", "playstation", "flydigi")
+XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "1bad", "0738"}
 XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft")
 
 
@@ -61,6 +61,40 @@ def get_device_label(js_path: str) -> str:
     return raw if raw else js_name
 
 
+def read_battery(js_path: str):
+    js_name = os.path.basename(js_path)
+    uniq = read_sysfs(f"/sys/class/input/{js_name}/device/uniq").lower()
+    best_cap = -1
+    charging = 0
+
+    for ps in sorted(glob.glob("/sys/class/power_supply/*")):
+        ps_name = os.path.basename(ps).lower()
+        model = read_sysfs(f"{ps}/model_name").lower()
+        mfg = read_sysfs(f"{ps}/manufacturer").lower()
+        scope = read_sysfs(f"{ps}/scope").lower()
+
+        if scope and scope != "device":
+            continue
+
+        matched = False
+        if uniq and uniq in ps_name:
+            matched = True
+        elif any(tag in ps_name or tag in model or tag in mfg for tag in ("xbox", "xone", "gip", "microsoft")):
+            matched = True
+
+        if not matched:
+            continue
+
+        cap_str = read_sysfs(f"{ps}/capacity")
+        if cap_str.isdigit():
+            best_cap = max(0, min(100, int(cap_str)))
+            status = read_sysfs(f"{ps}/status").lower()
+            charging = 1 if status == "charging" else 0
+            break
+
+    return best_cap, charging
+
+
 def find_device(preferred_index: int):
     if preferred_index > 0:
         preferred = f"/dev/input/js{preferred_index}"
@@ -72,10 +106,12 @@ def find_device(preferred_index: int):
     return None
 
 
-def make_state(connected: int, device: str = ""):
+def make_state(connected: int, device: str = "", battery: int = -1, charging: int = 0):
     st = {
         "connected": connected,
         "device": device,
+        "battery": battery,
+        "charging": charging,
         "lx": 0.0, "ly": 0.0,
         "rx": 0.0, "ry": 0.0,
         "lt": 0.0, "rt": 0.0,
@@ -107,9 +143,11 @@ def main():
             time.sleep(1.0)
             continue
 
-        st = make_state(1, get_device_label(dev))
+        bat, chg = read_battery(dev)
+        st = make_state(1, get_device_label(dev), bat, chg)
         raw_pressed = {k: False for k in BTN_MAP.values()}
         hold_until = {k: 0.0 for k in BTN_MAP.values()}
+        last_bat_check = time.time()
         emit(st)
 
         try:
@@ -122,6 +160,13 @@ def main():
                     break
 
                 dirty = False
+                if now - last_bat_check >= 15.0:
+                    last_bat_check = now
+                    nbat, nchg = read_battery(dev)
+                    if st.get("battery") != nbat or st.get("charging") != nchg:
+                        st.update({"battery": nbat, "charging": nchg})
+                        dirty = True
+
                 for k in BTN_MAP.values():
                     if hold_until.get(k, 0.0) > 0.0 and now >= hold_until.get(k, 0.0):
                         hold_until.update({k: 0.0})
