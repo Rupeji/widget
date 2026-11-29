@@ -10,24 +10,25 @@ local last_art_sig = nil
 local current_state = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 24.5 16.5 H 35.5 V 31.8 Q 30 30.8 24.5 32.6 Z" fill="__BODY__"/>
-  <path d="M 92.5 16.5 H 103.5 V 32.6 Q 98 30.8 92.5 31.8 Z" fill="__BODY__"/>
+  <path d="M 32.5 11.5 H 42.5 V 20.8 Q 37.5 19.6 32.5 21.4 Z" fill="__BODY__"/>
+  <path d="M 85.5 11.5 H 95.5 V 21.4 Q 90.5 19.6 85.5 20.8 Z" fill="__BODY__"/>
   <g transform="translate(0, 12)">
-    <path d="M 17 31.5 V 28.5 C 17 23.5, 25 19.5, 36.5 19.5 H 91.5 C 103 19.5, 111 23.5, 111 28.5 V 31.5 C 117.5 40, 125 65, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 65, 10.5 40, 17 31.5 Z" fill="__BODY__"/>
-    <path d="M 10.2 44.5 L 29.5 64.5 L 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 71, 6.2 56, 10.2 44.5 Z" fill="__GRIP__"/>
-    <path d="M 117.8 44.5 L 98.5 64.5 L 93.5 85.5 L 104 98.5 C 106.5 101.5, 109.5 104.2, 113.5 103.5 C 119.5 102.5, 125 96.5, 125 84.5 C 125 71, 121.8 56, 117.8 44.5 Z" fill="__GRIP__"/>
+    <path d="M 16.5 27.5 C 16.5 21.5, 25 18.5, 37.5 18.5 H 44.5 L 43.5 25.5 H 84.5 L 83.5 18.5 H 90.5 C 103 18.5, 111.5 21.5, 111.5 27.5 V 32.5 L 16.5 32.5 Z" fill="__BODY__"/>
+    <path d="M 16.5 27.5 C 23 25.5, 34 25.0, 43.5 25.0 H 84.5 C 94 25.0, 105 25.5, 111.5 27.5 L 112 31.5 C 118.5 40, 125 65, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 65, 9.5 40, 16 31.5 Z" fill="__BODY__"/>
+    <path d="M 9.8 45.5 L 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 71, 6.0 56.5, 9.8 45.5 Z" fill="__GRIP__"/>
+    <path d="M 118.2 45.5 L 93.5 85.5 L 104 98.5 C 106.5 101.5, 109.5 104.2, 113.5 103.5 C 119.5 102.5, 125 96.5, 125 84.5 C 125 71, 122.0 56.5, 118.2 45.5 Z" fill="__GRIP__"/>
   </g>
 </svg>]]
 
 local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 24.5 16.5 H 35.5 V 31.8 Q 30 30.8 24.5 32.6 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M 92.5 16.5 H 103.5 V 32.6 Q 98 30.8 92.5 31.8 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 32.5 11.5 H 42.5 V 20.8 Q 37.5 19.6 32.5 21.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 85.5 11.5 H 95.5 V 21.4 Q 90.5 19.6 85.5 20.8 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 12)">
-    <path d="M 17 31.5 V 28.5 C 17 23.5, 25 19.5, 36.5 19.5 H 91.5 C 103 19.5, 111 23.5, 111 28.5 V 31.5 C 117.5 40, 125 65, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 65, 10.5 40, 17 31.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-    <path d="M 16.8 32.0 C 23 25.5, 33.5 23.8, 44.5 27.5 L 46.5 19.8" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 111.2 32.0 C 105 25.5, 94.5 23.8, 83.5 27.5 L 81.5 19.8" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 10.2 44.5 L 29.5 64.5 L 34.5 85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 117.8 44.5 L 98.5 64.5 L 93.5 85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 16.2 31.0 C 16.2 22.5, 24.5 18.5, 37.5 18.5 H 44.5 L 43.5 25.0" stroke="__COLOR__" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 111.8 31.0 C 111.8 22.5, 103.5 18.5, 90.5 18.5 H 83.5 L 84.5 25.0" stroke="__COLOR__" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 16.5 27.5 C 23 25.5, 34 25.0, 43.5 25.0 H 84.5 C 94 25.0, 105 25.5, 111.5 27.5 L 112 31.5 C 118.5 40, 125 65, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 65, 9.5 40, 16 31.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+    <line x1="9.8" y1="45.5" x2="34.5" y2="85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
+    <line x1="118.2" y1="45.5" x2="93.5" y2="85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
     <circle cx="51.5" cy="34.5" r="2.7" stroke="__COLOR__" stroke-width="1.8"/>
     <circle cx="76.5" cy="34.5" r="2.7" stroke="__COLOR__" stroke-width="1.8"/>
     <rect x="53.8" y="42.5" width="5.0" height="5.0" rx="0.9" stroke="__COLOR__" stroke-width="1.8"/>
@@ -50,22 +51,22 @@ local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128
 
 local SVG_L = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
-    <path fill="__ACCENT__" d="M 17 31.5 V 28.5 C 17 23.5, 25 19.5, 36.5 19.5 H 46.5 L 44.5 27.5 C 33.5 23.8, 23 25.5, 16.8 32.0 Z"/>
+    <path fill="__ACCENT__" d="M 16.2 31.0 C 16.2 22.5, 24.5 18.5, 37.5 18.5 H 44.5 L 43.5 25.0 C 34 25.0, 23 25.5, 16.5 27.5 Z"/>
   </g>
 </svg>]]
 
 local SVG_R = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
-    <path fill="__ACCENT__" d="M 111 31.5 V 28.5 C 111 23.5, 103 19.5, 91.5 19.5 H 81.5 L 83.5 27.5 C 94.5 23.8, 105 25.5, 111.2 32.0 Z"/>
+    <path fill="__ACCENT__" d="M 111.8 31.0 C 111.8 22.5, 103.5 18.5, 90.5 18.5 H 83.5 L 84.5 25.0 C 94 25.0, 105 25.5, 111.5 27.5 Z"/>
   </g>
 </svg>]]
 
 local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path fill="__ACCENT__" d="M 24.5 16.5 H 35.5 V 31.8 Q 30 30.8 24.5 32.6 Z"/>
+  <path fill="__ACCENT__" d="M 32.5 11.5 H 42.5 V 20.8 Q 37.5 19.6 32.5 21.4 Z"/>
 </svg>]]
 
 local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path fill="__ACCENT__" d="M 92.5 16.5 H 103.5 V 32.6 Q 98 30.8 92.5 31.8 Z"/>
+  <path fill="__ACCENT__" d="M 85.5 11.5 H 95.5 V 21.4 Q 90.5 19.6 85.5 20.8 Z"/>
 </svg>]]
 local function valid_hex(c)
   return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
@@ -125,12 +126,12 @@ local function ensure_base_art()
   local svg_zr = string.gsub(SVG_ZR, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/switch-pro-base-v2-" .. safe_sig .. ".svg"
-  local out_lines = dir .. "/switch-pro-lines-v2-" .. safe_sig .. ".svg"
-  local out_l = dir .. "/switch-pro-l-v2-" .. safe_sig .. ".svg"
-  local out_r = dir .. "/switch-pro-r-v2-" .. safe_sig .. ".svg"
-  local out_zl = dir .. "/switch-pro-zl-v2-" .. safe_sig .. ".svg"
-  local out_zr = dir .. "/switch-pro-zr-v2-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/switch-pro-base-v4-" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/switch-pro-lines-v4-" .. safe_sig .. ".svg"
+  local out_l = dir .. "/switch-pro-l-v4-" .. safe_sig .. ".svg"
+  local out_r = dir .. "/switch-pro-r-v4-" .. safe_sig .. ".svg"
+  local out_zl = dir .. "/switch-pro-zl-v4-" .. safe_sig .. ".svg"
+  local out_zr = dir .. "/switch-pro-zr-v4-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base)
     and noctalia.writeFile(out_lines, svg_lines)
