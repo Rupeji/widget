@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "device_index": { "label": "Controller index (/dev/input/jsN)" },
+    "width": { "label": "Controller width (px)" },
+    "show_body_fill": { "label": "Fill controller interior" },
+    "illustration_color": { "label": "Controller line colour" },
+    "controller_body_color": { "label": "Controller body colour" },
+    "input_highlight_color": { "label": "Active input colour" },
+    "show_details": { "label": "Show buttons & axes panel" },
+    "show_battery": { "label": "Show battery" },
+    "show_status": { "label": "Show connection status" }
+  },
+  "status": {
+    "connected": "Connected",
+    "charging": "Charging",
+    "waiting": "Waiting for Switch controller..."
+  }
+}

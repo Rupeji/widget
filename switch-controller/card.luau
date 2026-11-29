@@ -1,0 +1,395 @@
+--!nonstrict
+
+local body_art_path = nil
+local lines_art_path = nil
+local l_art_path = nil
+local r_art_path = nil
+local zl_art_path = nil
+local zr_art_path = nil
+local last_art_sig = nil
+local current_state = nil
+
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path d="M 25.5 16.5 H 35.5 V 32.4 Q 30.5 31.9 25.5 33.2 Z" fill="__BODY__"/>
+  <path d="M 92.5 16.5 H 102.5 V 33.2 Q 97.5 31.9 92.5 32.4 Z" fill="__BODY__"/>
+  <g transform="translate(0, 13)">
+    <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" fill="__BODY__"/>
+  </g>
+</svg>]]
+
+local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path d="M 25.5 16.5 H 35.5 V 32.4 Q 30.5 31.9 25.5 33.2 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 92.5 16.5 H 102.5 V 33.2 Q 97.5 31.9 92.5 32.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <g transform="translate(0, 13)">
+    <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M 15.8 33.2 C 21.5 26.5, 32.5 24.5, 43.2 31.2 L 47.0 25.5" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 112.2 33.2 C 106.5 26.5, 95.5 24.5, 84.8 31.2 L 81.0 25.5" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 43.2 31.2 L 48.5 39.5 H 79.5 L 84.8 31.2" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="52" cy="33.0" r="2.7" stroke="__COLOR__" stroke-width="1.8"/>
+    <circle cx="76" cy="33.0" r="2.7" stroke="__COLOR__" stroke-width="1.8"/>
+    <rect x="55.8" y="42.5" width="4.8" height="4.8" rx="0.8" stroke="__COLOR__" stroke-width="1.7"/>
+    <circle cx="69.8" cy="44.9" r="2.7" stroke="__COLOR__" stroke-width="1.7"/>
+    <circle cx="29" cy="47" r="10.8" stroke="__COLOR__" stroke-width="2.1"/>
+    <circle cx="29" cy="47" r="6.8" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="81" cy="69" r="10.8" stroke="__COLOR__" stroke-width="2.1"/>
+    <circle cx="81" cy="69" r="6.8" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
+    <path d="M 45 59 H 49 V 65 H 55 V 69 H 49 V 75 H 45 V 69 H 39 V 65 H 45 Z" stroke="__COLOR__" stroke-width="2.0" stroke-linejoin="round"/>
+    <circle cx="98" cy="37" r="4.1" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="89" cy="47" r="4.1" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="107" cy="47" r="4.1" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="98" cy="57" r="4.1" stroke="__COLOR__" stroke-width="2.0"/>
+    <text x="98" y="38.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">X</text>
+    <text x="89" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">Y</text>
+    <text x="107" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">A</text>
+    <text x="98" y="58.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">B</text>
+  </g>
+</svg>]]
+
+local SVG_L = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <g transform="translate(0, 13)">
+    <path fill="__ACCENT__" d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47.0 25.5 L 43.2 31.2 C 32.5 24.5, 21.5 26.5, 15.8 33.2 Z"/>
+  </g>
+</svg>]]
+
+local SVG_R = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <g transform="translate(0, 13)">
+    <path fill="__ACCENT__" d="M 112 32.5 V 29.5 C 112 25.5, 105.5 21, 96 19.5 C 90.5 18.8, 86.5 20, 83.5 23 L 81.0 25.5 L 84.8 31.2 C 95.5 24.5, 106.5 26.5, 112.2 33.2 Z"/>
+  </g>
+</svg>]]
+
+local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path fill="__ACCENT__" d="M 25.5 16.5 H 35.5 V 32.4 Q 30.5 31.9 25.5 33.2 Z"/>
+</svg>]]
+
+local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path fill="__ACCENT__" d="M 92.5 16.5 H 102.5 V 33.2 Q 97.5 31.9 92.5 32.4 Z"/>
+</svg>]]
+local function valid_hex(c)
+  return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
+    or string.match(tostring(c), "^#%x%x%x$") ~= nil
+end
+
+local function svg_hex(value, fallback)
+  if value == nil or value == "" then return fallback end
+  local s = tostring(value)
+  if valid_hex(s) then return s end
+  if type(noctalia.getColor) == "function" then
+    local c = noctalia.getColor(s)
+    if valid_hex(c) then return c end
+  end
+  return fallback
+end
+
+local function is_on(v)
+  return v == true or tonumber(v) == 1
+end
+
+local function bool_cfg(key, default_val)
+  local v = noctalia.getConfig(key)
+  if v == nil then return default_val end
+  return v == true or tostring(v) == "true" or tonumber(v) == 1
+end
+
+local function ensure_base_art()
+  local dir = noctalia.pluginDataDir()
+  if not dir then return end
+  local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
+  local fill_on = bool_cfg("show_body_fill", true)
+  local raw_body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
+  local body = fill_on and raw_body or "none"
+  local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
+  local sig = line .. "|" .. body .. "|" .. acc
+  if body_art_path ~= nil and last_art_sig == sig then return end
+
+  local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
+  svg_base = string.gsub(svg_base, "__BODY__", body)
+
+  local svg_lines = string.gsub(SVG_LINES, "__COLOR__", line)
+  local svg_l = string.gsub(SVG_L, "__ACCENT__", acc)
+  local svg_r = string.gsub(SVG_R, "__ACCENT__", acc)
+  local svg_zl = string.gsub(SVG_ZL, "__ACCENT__", acc)
+  local svg_zr = string.gsub(SVG_ZR, "__ACCENT__", acc)
+
+  local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
+  local out_base = dir .. "/switch-pro-base-" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/switch-pro-lines-" .. safe_sig .. ".svg"
+  local out_l = dir .. "/switch-pro-l-" .. safe_sig .. ".svg"
+  local out_r = dir .. "/switch-pro-r-" .. safe_sig .. ".svg"
+  local out_zl = dir .. "/switch-pro-zl-" .. safe_sig .. ".svg"
+  local out_zr = dir .. "/switch-pro-zr-" .. safe_sig .. ".svg"
+
+  if noctalia.writeFile(out_base, svg_base)
+    and noctalia.writeFile(out_lines, svg_lines)
+    and noctalia.writeFile(out_l, svg_l)
+    and noctalia.writeFile(out_r, svg_r)
+    and noctalia.writeFile(out_zl, svg_zl)
+    and noctalia.writeFile(out_zr, svg_zr) then
+    if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
+    if lines_art_path and lines_art_path ~= out_lines then noctalia.removeFile(lines_art_path) end
+    if l_art_path and l_art_path ~= out_l then noctalia.removeFile(l_art_path) end
+    if r_art_path and r_art_path ~= out_r then noctalia.removeFile(r_art_path) end
+    if zl_art_path and zl_art_path ~= out_zl then noctalia.removeFile(zl_art_path) end
+    if zr_art_path and zr_art_path ~= out_zr then noctalia.removeFile(zr_art_path) end
+    body_art_path = out_base
+    lines_art_path = out_lines
+    l_art_path = out_l
+    r_art_path = out_r
+    zl_art_path = out_zl
+    zr_art_path = out_zr
+    last_art_sig = sig
+  end
+end
+
+local function render()
+  ensure_base_art()
+
+  local s = type(current_state) == "table" and current_state or {}
+  local connected = is_on(s.connected)
+  local show_details = bool_cfg("show_details", true)
+  local show_status = bool_cfg("show_status", true)
+
+  local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
+  local scale = width / 128.0
+  local height = math.floor(128 * scale + 0.5)
+
+  local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
+  if accent == "" then accent = "primary" end
+
+  local function px(v) return math.floor(v * scale + 0.5) end
+
+  local function overlay_dot(k, cx, cy, r, color)
+    local d = math.max(3, px(r * 2))
+    local left = math.max(0, px(cx - r))
+    local top = math.max(0, px(cy - r))
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = top }),
+      ui.row({ key = k .. "_row", width = width, height = d, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
+        ui.box({ key = k .. "_dot", width = d, height = d, radius = math.floor(d / 2), fill = color }),
+      }),
+    })
+  end
+
+  local function overlay_rect(k, x1, y1, x2, y2, color)
+    local left = math.max(0, px(x1))
+    local top = math.max(0, px(y1))
+    local w = math.max(2, px(x2) - left)
+    local h = math.max(2, px(y2) - top)
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = top }),
+      ui.row({ key = k .. "_row", width = width, height = h, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
+        ui.box({ key = k .. "_rect", width = w, height = h, radius = 0, fill = color }),
+      }),
+    })
+  end
+  local lx = tonumber(s.lx) or 0.0
+  local ly = tonumber(s.ly) or 0.0
+  local rx = tonumber(s.rx) or 0.0
+  local ry = tonumber(s.ry) or 0.0
+  local dx = tonumber(s.dx) or 0
+  local dy = tonumber(s.dy) or 0
+
+  local layers = {}
+
+  -- 1. Fondo del cuerpo del mando
+  if body_art_path then
+    table.insert(layers, ui.image({
+      key = "switch-art-bg",
+      path = body_art_path,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+
+  if connected then
+    -- 2. Rellenos activos ZL / ZR, L / R y brazos rectangulares de la cruceta (debajo del contorno blanco)
+    if is_on(s.btn_zl) and zl_art_path then
+      table.insert(layers, ui.image({
+        key = "ov_zl_svg",
+        path = zl_art_path,
+        width = width,
+        height = height,
+        fit = "contain",
+      }))
+    end
+    if is_on(s.btn_zr) and zr_art_path then
+      table.insert(layers, ui.image({
+        key = "ov_zr_svg",
+        path = zr_art_path,
+        width = width,
+        height = height,
+        fit = "contain",
+      }))
+    end
+    if is_on(s.btn_l) and l_art_path then
+      table.insert(layers, ui.image({
+        key = "ov_l_svg",
+        path = l_art_path,
+        width = width,
+        height = height,
+        fit = "contain",
+      }))
+    end
+    if is_on(s.btn_r) and r_art_path then
+      table.insert(layers, ui.image({
+        key = "ov_r_svg",
+        path = r_art_path,
+        width = width,
+        height = height,
+        fit = "contain",
+      }))
+    end
+
+    -- Cruceta D-Pad: rectángulos exactos en cada brazo dejando libre el centro (45..49, 78..82)
+    if dy < 0 then table.insert(layers, overlay_rect("ov_du", 45, 72, 49, 78, accent)) end
+    if dy > 0 then table.insert(layers, overlay_rect("ov_dd", 45, 82, 49, 88, accent)) end
+    if dx < 0 then table.insert(layers, overlay_rect("ov_dl", 39, 78, 45, 82, accent)) end
+    if dx > 0 then table.insert(layers, overlay_rect("ov_dr", 49, 78, 55, 82, accent)) end
+  end
+
+  -- 3. Contorno y detalles blancos por encima de todos los rellenos
+  if lines_art_path then
+    table.insert(layers, ui.image({
+      key = "switch-art-lines",
+      path = lines_art_path,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+
+  if connected then
+    -- 4. Botones centrales (+13 en Y): Minus (52, 46), Plus (76, 46), Captura (58.2, 57.9), Home (69.8, 57.9)
+    if is_on(s.btn_minus) then table.insert(layers, overlay_dot("ov_mn", 52, 46, 2.2, accent)) end
+    if is_on(s.btn_plus) then table.insert(layers, overlay_dot("ov_pl", 76, 46, 2.2, accent)) end
+    if is_on(s.btn_capture) then table.insert(layers, overlay_rect("ov_cap", 56.4, 56.1, 60.0, 59.7, accent)) end
+    if is_on(s.btn_home) then table.insert(layers, overlay_dot("ov_hm", 69.8, 57.9, 2.2, accent)) end
+
+    -- 5. Botones frontales Nintendo (+13 en Y): X (98,50), Y (89,60), A (107,60), B (98,70)
+    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 98, 50, 3.3, accent)) end
+    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 89, 60, 3.3, accent)) end
+    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 107, 60, 3.3, accent)) end
+    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 98, 70, 3.3, accent)) end
+
+    -- 6. Joysticks (+13 en Y): LS (29, 60) y RS (81, 82)
+    local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
+    local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
+    table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 60 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_rs", 81 + rx * 6.5, 82 + ry * 6.5, is_on(s.btn_r3) and 4.8 or 3.0, r_moved and accent or "on_surface"))
+  end
+
+  local function pill(k, txt, on)
+    return ui.row({
+      key = k,
+      padding = 4,
+      radius = 6,
+      fill = on and accent or "surface_container_high",
+      border = on and accent or "outline_variant",
+      borderWidth = 1,
+      justify = "center",
+      align = "center",
+    }, {
+      ui.label({
+        text = txt,
+        fontSize = 11,
+        fontWeight = "bold",
+        color = on and "on_primary" or "on_surface",
+      }),
+    })
+  end
+
+  local children = {
+    ui.column({ key = "switch-stack", width = width, height = height, gap = -height }, layers),
+  }
+
+  if connected and show_details then
+    table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
+      pill("p_zl", "ZL", is_on(s.btn_zl)),
+      pill("p_l", "L", is_on(s.btn_l)),
+      pill("p_x", "X", is_on(s.btn_x)),
+      pill("p_y", "Y", is_on(s.btn_y)),
+      pill("p_a", "A", is_on(s.btn_a)),
+      pill("p_b", "B", is_on(s.btn_b)),
+      pill("p_r", "R", is_on(s.btn_r)),
+      pill("p_zr", "ZR", is_on(s.btn_zr)),
+    }))
+
+    table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, {
+      pill("p_du", "▲", dy < 0),
+      pill("p_dd", "▼", dy > 0),
+      pill("p_dl", "◀", dx < 0),
+      pill("p_dr", "▶", dx > 0),
+      pill("p_mn", "−", is_on(s.btn_minus)),
+      pill("p_cap", "▣", is_on(s.btn_capture)),
+      pill("p_hm", "⌂", is_on(s.btn_home)),
+      pill("p_pl", "+", is_on(s.btn_plus)),
+      pill("p_l3", "L3", is_on(s.btn_l3)),
+      pill("p_r3", "R3", is_on(s.btn_r3)),
+    }))
+
+    table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
+      ui.label({
+        text = string.format("LS: %.2f, %.2f", lx, ly),
+        fontSize = 11,
+        color = (math.abs(lx) > 0.15 or math.abs(ly) > 0.15) and accent or "on_surface_variant",
+      }),
+      ui.label({
+        text = string.format("RS: %.2f, %.2f", rx, ry),
+        fontSize = 11,
+        color = (math.abs(rx) > 0.15 or math.abs(ry) > 0.15) and accent or "on_surface_variant",
+      }),
+    }))
+  end
+
+  if show_status then
+    local show_battery = bool_cfg("show_battery", true)
+    local status_str = noctalia.tr("status.waiting")
+    if connected then
+      status_str = noctalia.tr("status.connected")
+      if type(s.device) == "string" and s.device ~= "" then
+        status_str = status_str .. " (" .. s.device .. ")"
+      end
+      local bat = tonumber(s.battery) or -1
+      if show_battery and bat >= 0 then
+        local chg_tag = is_on(s.charging) and " ⚡" or ""
+        status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
+      end
+    end
+
+    table.insert(children, ui.row({ key = "st-row", gap = 6, align = "center", justify = "center" }, {
+      ui.box({ key = "st-dot", width = 8, height = 8, radius = 4, fill = connected and "primary" or "outline" }),
+      ui.label({ key = "st-label", text = status_str, fontSize = 12, color = connected and "on_surface" or "on_surface_variant" }),
+    }))
+  end
+
+  desktopWidget.render(ui.column({ key = "switch-card", gap = 6, align = "center", padding = 6 }, children))
+end
+
+local function shell_quote(value)
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local function start_reader()
+  local pdir = noctalia.pluginDir()
+  if not pdir then return end
+  local script = pdir .. "/code/switch_daemon.py"
+  if not noctalia.fileExists(script) then return end
+  local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
+  noctalia.runStream(
+    "python3 -u " .. shell_quote(script) .. " " .. tostring(idx),
+    function(line)
+      if line == nil or line == "" then return end
+      local decoded = noctalia.json.decode(line)
+      if type(decoded) == "table" then
+        current_state = decoded
+        render()
+      end
+    end
+  )
+end
+
+ensure_base_art()
+render()
+start_reader()
