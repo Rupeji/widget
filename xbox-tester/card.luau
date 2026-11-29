@@ -1,16 +1,25 @@
 --!nonstrict
 
 local body_art_path = nil
+local lines_art_path = nil
 local lb_art_path = nil
 local rb_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 26.5 16.5 H 35.5 V 33.1 Q 31 32.3 26.5 33.7 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M 92.5 16.5 H 101.5 V 33.7 Q 97 32.3 92.5 33.1 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
-    <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" fill="__BODY__"/>
+  </g>
+</svg>]]
+
+local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <g transform="translate(0, 13)">
+    <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
     <path d="M 15.8 33.2 C 21.5 26.5, 32 24.5, 41.5 28.8 L 44.5 23.2" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 112.2 33.2 C 106.5 26.5, 96 24.5, 86.5 28.8 L 83.5 23.2" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 41.5 28.8 L 49.5 38.2 C 51 39.8, 52.8 40.5, 55 40.5 H 73 C 75.2 40.5, 77 39.8, 78.5 38.2 L 86.5 28.8" stroke="__COLOR__" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -84,19 +93,23 @@ local function ensure_base_art()
   local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
   svg_base = string.gsub(svg_base, "__BODY__", body)
 
+  local svg_lines = string.gsub(SVG_LINES, "__COLOR__", line)
   local svg_lb = string.gsub(SVG_LB, "__ACCENT__", acc)
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v15-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v15-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v15-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v16-" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/xbox-noun-lines-v16-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v16-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v16-" .. safe_sig .. ".svg"
 
-  if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
+  if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lines, svg_lines) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
+    if lines_art_path and lines_art_path ~= out_lines then noctalia.removeFile(lines_art_path) end
     if lb_art_path and lb_art_path ~= out_lb then noctalia.removeFile(lb_art_path) end
     if rb_art_path and rb_art_path ~= out_rb then noctalia.removeFile(rb_art_path) end
     body_art_path = out_base
+    lines_art_path = out_lines
     lb_art_path = out_lb
     rb_art_path = out_rb
     last_art_sig = sig
@@ -156,15 +169,16 @@ local function render()
   local dy = tonumber(s.dy) or 0
 
   local layers = {}
-  local lt_left = px(27.5)
-  local rt_left = px(93.5)
-  local trig_top = px(17.5)
-  local trig_w = px(7.0)
-  local trig_h = math.max(1, px(32.0) - trig_top)
+  local lt_left = px(27.2)
+  local rt_left = px(93.2)
+  local trig_top = px(16.8)
+  local trig_w = px(7.6)
+  local trig_h = math.max(1, px(32.4) - trig_top)
 
+  -- 1. Fondo del cuerpo del mando
   if body_art_path then
     table.insert(layers, ui.image({
-      key = "xbox-art",
+      key = "xbox-art-bg",
       path = body_art_path,
       width = width,
       height = height,
@@ -173,14 +187,13 @@ local function render()
   end
 
   if connected then
-    -- 1. Relleno analógico LT / RT (suelo en 32.0: visible desde el 1% y sin asomar picos por debajo)
+    -- 2. Rellenos activos LT / RT y LB / RB (van debajo de las líneas blancas para no pisar ni un píxel de borde)
     local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
     if b_lt then table.insert(layers, b_lt) end
 
     local b_rt = placed_trigger("ov_rt", rt_left, trig_top, trig_w, trig_h, rt, accent)
     if b_rt then table.insert(layers, b_rt) end
 
-    -- 2. Relleno curvo exacto dentro del hombro LB / RB
     if is_on(s.btn_lb) and lb_art_path then
       table.insert(layers, ui.image({
         key = "ov_lb_svg",
@@ -199,25 +212,38 @@ local function render()
         fit = "contain",
       }))
     end
+  end
 
-    -- 3. Botones centrales (+13 en Y): Xbox (64, 46.0), View (55, 62), Menu (73, 62)
+  -- 3. Contorno y detalles blancos por encima de los rellenos
+  if lines_art_path then
+    table.insert(layers, ui.image({
+      key = "xbox-art-lines",
+      path = lines_art_path,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+
+  if connected then
+    -- 4. Botones centrales (+13 en Y): Xbox (64, 46.0), View (55, 62), Menu (73, 62)
     if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 64, 46.0, 3.7, accent)) end
     if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 55, 62, 2.2, accent)) end
     if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 73, 62, 2.2, accent)) end
 
-    -- 4. Cruceta D-Pad centrada en (47, 80)
+    -- 5. Cruceta D-Pad centrada en (47, 80)
     if dy < 0 then table.insert(layers, overlay_dot("ov_du", 47, 74, 2.0, accent)) end
     if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 47, 86, 2.0, accent)) end
     if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 41, 80, 2.0, accent)) end
     if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 53, 80, 2.0, accent)) end
 
-    -- 5. Botones frontales (+13 en Y): Y (98,50), X (89,60), B (107,60), A (98,70)
+    -- 6. Botones frontales (+13 en Y): Y (98,50), X (89,60), B (107,60), A (98,70)
     if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 98, 50, 3.3, accent)) end
     if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 89, 60, 3.3, accent)) end
     if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 107, 60, 3.3, accent)) end
     if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 98, 70, 3.3, accent)) end
 
-    -- 6. Joysticks (+13 en Y): LS (29, 60) y RS (81, 82)
+    -- 7. Joysticks (+13 en Y): LS (29, 60) y RS (81, 82)
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
     table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 60 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
