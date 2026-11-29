@@ -4,12 +4,15 @@ local body_art_path = nil
 local lines_art_path = nil
 local lb_art_path = nil
 local rb_art_path = nil
+local lt_art_path = nil
+local rt_art_path = nil
 local last_art_sig = nil
+local last_trig_sig = nil
 local current_state = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" fill="__BODY__"/>
+  <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" fill="__BODY__"/>
   <g transform="translate(0, 13)">
     <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" fill="__BODY__"/>
   </g>
@@ -20,8 +23,8 @@ local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128
   <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
     <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-    <path d="M 15.8 33.2 C 21.5 26.5, 32 24.5, 41.5 28.8 L 44.5 23.2" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 112.2 33.2 C 106.5 26.5, 96 24.5, 86.5 28.8 L 83.5 23.2" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 15.8 33.2 C 21.5 26.5, 32 24.5, 41.5 28.8 L 44.8 33.0" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 112.2 33.2 C 106.5 26.5, 96 24.5, 86.5 28.8 L 83.2 33.0" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 41.5 28.8 L 49.5 38.2 C 51 39.8, 52.8 40.5, 55 40.5 H 73 C 75.2 40.5, 77 39.8, 78.5 38.2 L 86.5 28.8" stroke="__COLOR__" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="64" cy="33.0" r="4.3" stroke="__COLOR__" stroke-width="2.0"/>
     <circle cx="55" cy="49" r="2.8" stroke="__COLOR__" stroke-width="1.9"/>
@@ -44,13 +47,13 @@ local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128
 
 local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23.2 L 41.5 28.8 C 32 24.5, 21.5 26.5, 15.8 33.2 Z"/>
+    <path fill="__ACCENT__" d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 L 44.8 33.0 L 41.5 28.8 C 32 24.5, 21.5 26.5, 15.8 33.2 Z"/>
   </g>
 </svg>]]
 
 local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M 112 32.5 V 29.5 C 112 25.5, 105.5 21, 96 19.5 C 90.5 18.8, 86.5 20, 83.5 23.2 L 86.5 28.8 C 96 24.5, 106.5 26.5, 112.2 33.2 Z"/>
+    <path fill="__ACCENT__" d="M 112 32.5 V 29.5 C 112 25.5, 105.5 21, 96 19.5 C 90.5 18.8, 86.5 20, 83.5 23 L 81 25.5 L 83.2 33.0 L 86.5 28.8 C 96 24.5, 106.5 26.5, 112.2 33.2 Z"/>
   </g>
 </svg>]]
 local function valid_hex(c)
@@ -98,10 +101,10 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v16-" .. safe_sig .. ".svg"
-  local out_lines = dir .. "/xbox-noun-lines-v16-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v16-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v16-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v17-" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/xbox-noun-lines-v17-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v17-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v17-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lines, svg_lines) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -114,6 +117,59 @@ local function ensure_base_art()
     rb_art_path = out_rb
     last_art_sig = sig
   end
+end
+
+local function ensure_trigger_art(lt, rt, acc)
+  local dir = noctalia.pluginDataDir()
+  if not dir then return end
+  local lt_pct = math.floor(lt * 100 + 0.5)
+  local rt_pct = math.floor(rt * 100 + 0.5)
+  local sig = tostring(lt_pct) .. "|" .. tostring(rt_pct) .. "|" .. acc
+  if last_trig_sig == sig then return end
+
+  local clean_acc = string.gsub(acc, "#", "")
+
+  if lt_pct > 0 then
+    local h = 14.3 * (lt_pct / 100.0)
+    local top_l = 32.1 - h
+    local top_r = 31.3 - h
+    local svg_lt = string.format(
+      [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none"><path fill="%s" d="M 27.5 %.2f Q 31 %.2f 34.5 %.2f V 31.3 Q 31 30.8 27.5 32.1 Z"/></svg>]],
+      acc, top_l, (top_l + top_r) * 0.5 - 0.3, top_r
+    )
+    local out_lt = dir .. "/xbox-lt-" .. clean_acc .. "-" .. tostring(lt_pct) .. ".svg"
+    if noctalia.writeFile(out_lt, svg_lt) then
+      if lt_art_path and lt_art_path ~= out_lt then noctalia.removeFile(lt_art_path) end
+      lt_art_path = out_lt
+    end
+  else
+    if lt_art_path then
+      noctalia.removeFile(lt_art_path)
+      lt_art_path = nil
+    end
+  end
+
+  if rt_pct > 0 then
+    local h = 14.3 * (rt_pct / 100.0)
+    local top_l = 31.3 - h
+    local top_r = 32.1 - h
+    local svg_rt = string.format(
+      [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none"><path fill="%s" d="M 93.5 %.2f Q 97 %.2f 100.5 %.2f V 32.1 Q 97 30.8 93.5 31.3 Z"/></svg>]],
+      acc, top_l, (top_l + top_r) * 0.5 - 0.3, top_r
+    )
+    local out_rt = dir .. "/xbox-rt-" .. clean_acc .. "-" .. tostring(rt_pct) .. ".svg"
+    if noctalia.writeFile(out_rt, svg_rt) then
+      if rt_art_path and rt_art_path ~= out_rt then noctalia.removeFile(rt_art_path) end
+      rt_art_path = out_rt
+    end
+  else
+    if rt_art_path then
+      noctalia.removeFile(rt_art_path)
+      rt_art_path = nil
+    end
+  end
+
+  last_trig_sig = sig
 end
 
 local function render()
@@ -130,6 +186,7 @@ local function render()
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then accent = "primary" end
+  local acc_hex = svg_hex(accent, "#f5a97f")
 
   local function px(v) return math.floor(v * scale + 0.5) end
 
@@ -145,20 +202,6 @@ local function render()
       }),
     })
   end
-
-  local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
-    local fill_h = math.floor(max_h_px * ratio + 0.5)
-    if fill_h < 1 then return nil end
-    return ui.column({ key = k, width = width, height = height, align = "start" }, {
-      ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
-      ui.row({ key = k .. "_row", width = width, height = max_h_px, align = "start" }, {
-        ui.box({ key = k .. "_sp_h", width = math.max(0, left_px), height = 1 }),
-        ui.column({ key = k .. "_col", width = w_px, height = max_h_px, justify = "end", align = "start" }, {
-          ui.box({ key = k .. "_fill", width = w_px, height = fill_h, radius = 0, fill = fill_c }),
-        }),
-      }),
-    })
-  end
   local lx = tonumber(s.lx) or 0.0
   local ly = tonumber(s.ly) or 0.0
   local rx = tonumber(s.rx) or 0.0
@@ -168,12 +211,11 @@ local function render()
   local dx = tonumber(s.dx) or 0
   local dy = tonumber(s.dy) or 0
 
+  if connected then
+    ensure_trigger_art(lt, rt, acc_hex)
+  end
+
   local layers = {}
-  local lt_left = px(27.2)
-  local rt_left = px(93.2)
-  local trig_top = px(16.8)
-  local trig_w = px(7.6)
-  local trig_h = math.max(1, px(32.4) - trig_top)
 
   -- 1. Fondo del cuerpo del mando
   if body_art_path then
@@ -187,13 +229,25 @@ local function render()
   end
 
   if connected then
-    -- 2. Rellenos activos LT / RT y LB / RB (van debajo de las líneas blancas para no pisar ni un píxel de borde)
-    local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
-    if b_lt then table.insert(layers, b_lt) end
-
-    local b_rt = placed_trigger("ov_rt", rt_left, trig_top, trig_w, trig_h, rt, accent)
-    if b_rt then table.insert(layers, b_rt) end
-
+    -- 2. Rellenos activos LT / RT (curvos en su base y visibles desde el 1%) y LB / RB
+    if lt > 0.005 and lt_art_path then
+      table.insert(layers, ui.image({
+        key = "ov_lt_svg",
+        path = lt_art_path,
+        width = width,
+        height = height,
+        fit = "contain",
+      }))
+    end
+    if rt > 0.005 and rt_art_path then
+      table.insert(layers, ui.image({
+        key = "ov_rt_svg",
+        path = rt_art_path,
+        width = width,
+        height = height,
+        fit = "contain",
+      }))
+    end
     if is_on(s.btn_lb) and lb_art_path then
       table.insert(layers, ui.image({
         key = "ov_lb_svg",
@@ -214,7 +268,7 @@ local function render()
     end
   end
 
-  -- 3. Contorno y detalles blancos por encima de los rellenos
+  -- 3. Contorno y detalles blancos por encima de todos los rellenos
   if lines_art_path then
     table.insert(layers, ui.image({
       key = "xbox-art-lines",
