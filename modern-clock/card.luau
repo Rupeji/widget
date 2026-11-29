@@ -52,17 +52,20 @@ end
 local function render()
   ensure_fonts()
 
-  local use_24h = bool_cfg("use_24h", true)
+  local show_date = bool_cfg("show_date", true)
+  local show_time = bool_cfg("show_time", true)
+  local use_24h = bool_cfg("use_24h", false)
   local show_seconds = bool_cfg("show_seconds", false)
-  local use_en = bool_cfg("uppercase_english", true)
+  local lang = tostring(noctalia.getConfig("language") or "en")
+  local use_es = (lang == "es")
   local shadow = bool_cfg("text_shadow", true)
 
   local scale_pct = math.max(60, math.min(200, tonumber(noctalia.getConfig("scale")) or 100))
   local mult = scale_pct / 100.0
 
-  local day_color = color_cfg("day_color", "on_surface")
-  local date_color = color_cfg("date_color", "primary")
-  local time_color = color_cfg("time_color", "on_surface")
+  local day_color = color_cfg("day_color", "#ffffff")
+  local date_color = color_cfg("date_color", "#ffffff")
+  local time_color = color_cfg("time_color", "#ffffff")
 
   local now = os.date("*t")
   local wday = now.wday or 1
@@ -73,34 +76,34 @@ local function render()
   local min = now.min or 0
   local sec = now.sec or 0
 
-  local day_raw = use_en and DAYS_EN[wday] or DAYS_ES[wday]
-  local month_raw = use_en and MONTHS_EN[month] or MONTHS_ES[month]
+  local day_raw = use_es and DAYS_ES[wday] or DAYS_EN[wday]
+  local month_raw = use_es and MONTHS_ES[month] or MONTHS_EN[month]
 
-  local day_text = space_chars(day_raw, 2)
-  local date_text = string.format("%d  %s ,  %d", day_num, space_chars(month_raw, 1), year)
+  local day_text = space_chars(day_raw, 1)
+  local date_text = string.format("%02d  %s  %d", day_num, month_raw, year)
 
   local time_text
   if use_24h then
     if show_seconds then
-      time_text = string.format("- %02d : %02d : %02d -", hour, min, sec)
+      time_text = string.format("- %02d:%02d:%02d -", hour, min, sec)
     else
-      time_text = string.format("- %02d : %02d -", hour, min)
+      time_text = string.format("- %02d:%02d -", hour, min)
     end
   else
     local suffix = hour >= 12 and "PM" or "AM"
     local h12 = hour % 12
     if h12 == 0 then h12 = 12 end
     if show_seconds then
-      time_text = string.format("- %02d : %02d : %02d %s -", h12, min, sec, suffix)
+      time_text = string.format("- %02d:%02d:%02d %s -", h12, min, sec, suffix)
     else
-      time_text = string.format("- %02d : %02d %s -", h12, min, suffix)
+      time_text = string.format("- %02d:%02d %s -", h12, min, suffix)
     end
   end
 
   local day_props = {
     key = "mond-day",
     text = day_text,
-    fontSize = math.floor(42 * mult + 0.5),
+    fontSize = math.floor(46 * mult + 0.5),
     color = day_color,
     textAlign = "center",
     shadow = shadow,
@@ -109,30 +112,40 @@ local function render()
     day_props.fontFamily = day_font_family
   end
 
-  local date_props = {
-    key = "mond-date",
-    text = date_text,
-    fontSize = math.floor(14 * mult + 0.5),
-    fontWeight = "medium",
-    color = date_color,
-    textAlign = "center",
-    shadow = shadow,
+  local children = {
+    ui.label(day_props),
   }
-  if body_font_family then
-    date_props.fontFamily = body_font_family
+
+  if show_date then
+    local date_props = {
+      key = "mond-date",
+      text = date_text,
+      fontSize = math.floor(15 * mult + 0.5),
+      fontWeight = "medium",
+      color = date_color,
+      textAlign = "center",
+      shadow = shadow,
+    }
+    if body_font_family then
+      date_props.fontFamily = body_font_family
+    end
+    table.insert(children, ui.label(date_props))
   end
 
-  local time_props = {
-    key = "mond-time",
-    text = time_text,
-    fontSize = math.floor(18 * mult + 0.5),
-    fontWeight = "normal",
-    color = time_color,
-    textAlign = "center",
-    shadow = shadow,
-  }
-  if body_font_family then
-    time_props.fontFamily = body_font_family
+  if show_time then
+    local time_props = {
+      key = "mond-time",
+      text = time_text,
+      fontSize = math.floor(16 * mult + 0.5),
+      fontWeight = "normal",
+      color = time_color,
+      textAlign = "center",
+      shadow = shadow,
+    }
+    if body_font_family then
+      time_props.fontFamily = body_font_family
+    end
+    table.insert(children, ui.label(time_props))
   end
 
   desktopWidget.render(ui.column({
@@ -141,11 +154,7 @@ local function render()
     padding = math.floor(12 * mult + 0.5),
     align = "center",
     justify = "center",
-  }, {
-    ui.label(day_props),
-    ui.label(date_props),
-    ui.label(time_props),
-  }))
+  }, children))
 end
 
 function update()
