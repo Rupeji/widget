@@ -5,7 +5,7 @@ local last_art_sig = nil
 local current_state = nil
 
 -- Capa base: cuerpo del mando y fondo oscuro de los 4 rectángulos superiores
-local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
+local SVG_BASE = [[<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">
   <rect x="28" y="18" width="26" height="5.5" fill="__BODY__"/>
   <rect x="106" y="18" width="26" height="5.5" fill="__BODY__"/>
   <rect x="37" y="3" width="8" height="20.5" fill="__BODY__"/>
@@ -102,23 +102,26 @@ local function render()
     local d = math.max(3, px(r * 2))
     local left = math.max(0, px(cx - r))
     local top = math.max(0, px(cy - r))
-    return ui.column({ key = k, width = width, height = height }, {
-      ui.box({ height = top }),
-      ui.row({}, {
-        ui.box({ width = left }),
-        ui.box({ width = d, height = d, radius = math.floor(d / 2), fill = color }),
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = top }),
+      ui.row({ key = k .. "_row", width = width, height = d, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
+        ui.box({ key = k .. "_dot", width = d, height = d, radius = math.floor(d / 2), fill = color }),
       }),
     })
   end
 
   local function placed_box(k, left_px, top_px, w_px, h_px, fill_c, border_c, bw)
-    return ui.column({ key = k, width = width, height = height }, {
-      ui.box({ height = math.max(0, top_px) }),
-      ui.row({}, {
-        ui.box({ width = math.max(0, left_px) }),
+    local w = math.max(1, w_px)
+    local h = math.max(1, h_px)
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
+      ui.row({ key = k .. "_row", width = width, height = h, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = math.max(0, left_px), height = 1 }),
         ui.box({
-          width = math.max(1, w_px),
-          height = math.max(1, h_px),
+          key = k .. "_box",
+          width = w,
+          height = h,
           radius = 0,
           fill = fill_c,
           border = border_c,
@@ -132,12 +135,12 @@ local function render()
   local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
     local fill_h = math.floor(max_h_px * ratio + 0.5)
     if fill_h < 1 then return nil end
-    return ui.column({ key = k, width = width, height = height }, {
-      ui.box({ height = math.max(0, top_px) }),
-      ui.row({}, {
-        ui.box({ width = math.max(0, left_px) }),
-        ui.column({ width = w_px, height = max_h_px, justify = "end" }, {
-          ui.box({ width = w_px, height = fill_h, radius = 0, fill = fill_c }),
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
+      ui.row({ key = k .. "_row", width = width, height = max_h_px, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = math.max(0, left_px), height = 1 }),
+        ui.column({ key = k .. "_col", width = w_px, height = max_h_px, justify = "end", align = "start" }, {
+          ui.box({ key = k .. "_fill", width = w_px, height = fill_h, radius = 0, fill = fill_c }),
         }),
       }),
     })
@@ -239,7 +242,7 @@ local function render()
   end
 
   local children = {
-    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height }, layers),
+    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height, align = "start" }, layers),
   }
 
   if connected and show_details then
