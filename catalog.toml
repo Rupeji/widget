@@ -21,3 +21,15 @@ description = "Visualizador y tester en tiempo real para mandos de Xbox en el es
 plugin_api = 51
 tags = ["gamepad", "xbox", "input", "visualizer"]
 dependencies = ["python3"]
+
+[[plugin]]
+id = "rupeji/switch-controller"
+name = "Switch Controller"
+version = "1.0.0"
+author = "rupeji"
+license = "MIT"
+icon = "device-nintendo"
+description = "Visualizador en vivo, batería y estado de conexión para mandos de Nintendo Switch"
+plugin_api = 51
+tags = ["gamepad", "nintendo", "switch", "input", "visualizer"]
+dependencies = ["python3"]
