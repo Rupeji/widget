@@ -7,7 +7,7 @@ local last_art_sig = nil
 local current_state = nil
 
 -- Nuevo diseño de mando (viewBox 128x128: espacio superior para LT/RT verticales formando T invertida con LB/RB curvos)
-local SVG_BASE = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
     <clipPath id="shell-clip">
       <path d="M 19 39 C 24 33, 34 31, 42 33 L 47 36 L 81 36 L 86 33 C 94 31, 104 33, 109 39 L 111 46 C 117 53, 126 80, 126 102 C 126 115, 121 121, 116 122 C 113 123, 111 121, 109 119 L 95 104 C 92 101, 89 100, 85 100 L 43 100 C 39 100, 36 101, 33 104 L 19 119 C 17 121, 15 123, 12 122 C 7 121, 2 115, 2 102 C 2 80, 11 53, 17 46 Z"/>
@@ -37,13 +37,13 @@ local SVG_BASE = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   </g>
 </svg>]]
 
-local SVG_LB = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 19.5 27.5 C 24 21, 35 19, 43.8 22.8 L 40.3 27.8 C 33 24.5, 24.5 26, 20.2 30.2 Z"/>
   </g>
 </svg>]]
 
-local SVG_RB = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 84.2 22.8 C 93 19, 104 21, 108.5 27.5 L 107.8 30.2 C 103.5 26, 95 24.5, 87.7 27.8 Z"/>
   </g>
