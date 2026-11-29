@@ -5,30 +5,31 @@ local last_art_sig = nil
 local current_state = nil
 
 -- ViewBox 160x130:
---   Gatillos verticales LT (x=37) y RT (x=115) arriba
---   Bumpers horizontales LB (x=28) y RB (x=106) justo debajo
+--   Forma de T invertida (⊥) tocando el hombro del mando:
+--   - Vertical LT/RT: x=37 / 115, y=3..18
+--   - Horizontal LB/RB: x=28 / 106, y=18..23 (tocando el mando en y=24)
 local SVG_STATIC = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
-  <rect x="37" y="2" width="8" height="14" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="115" y="2" width="8" height="14" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="28" y="18" width="26" height="5" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="106" y="18" width="26" height="5" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <path d="M 58 26 C 72 27, 88 27, 102 26 C 118 25, 132 29, 139 41 C 146 53, 152 80, 151 100 C 150 114, 142 121, 133 120 C 124 119, 117 107, 110 94 C 104 85, 94 82, 80 82 C 66 82, 56 85, 50 94 C 43 107, 36 119, 27 120 C 18 121, 10 114, 9 100 C 8 80, 14 53, 21 41 C 28 29, 42 25, 58 26 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="3.2" stroke-linejoin="round"/>
-  <circle cx="80" cy="37" r="5.8" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="65" cy="50" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
-  <circle cx="95" cy="50" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
-  <circle cx="43" cy="50" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
-  <circle cx="43" cy="50" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
-  <path d="M 56.5 62 H 61.5 V 68.5 H 68 V 73.5 H 61.5 V 80 H 56.5 V 73.5 H 50 V 68.5 H 56.5 Z" stroke="__COLOR__" stroke-width="2.2" stroke-linejoin="round"/>
-  <circle cx="99" cy="71" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
-  <circle cx="99" cy="71" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
-  <circle cx="118" cy="40" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="108.5" cy="49.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="127.5" cy="49.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="118" cy="59" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <text x="118" y="41.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">Y</text>
-  <text x="108.5" y="51.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
-  <text x="127.5" y="51.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
-  <text x="118" y="60.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
+  <rect x="37" y="3" width="8" height="15" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <rect x="115" y="3" width="8" height="15" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <rect x="28" y="18" width="26" height="5.5" rx="2.0" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <rect x="106" y="18" width="26" height="5.5" rx="2.0" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <path d="M 58 25 C 72 26, 88 26, 102 25 C 118 24, 132 28, 139 40 C 146 52, 152 79, 151 99 C 150 113, 142 120, 133 119 C 124 118, 117 106, 110 93 C 104 84, 94 81, 80 81 C 66 81, 56 84, 50 93 C 43 106, 36 118, 27 119 C 18 120, 10 113, 9 99 C 8 79, 14 52, 21 40 C 28 28, 42 24, 58 25 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="80" cy="36" r="5.8" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="65" cy="49" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
+  <circle cx="95" cy="49" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
+  <circle cx="43" cy="49" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
+  <circle cx="43" cy="49" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
+  <path d="M 56.5 61 H 61.5 V 67.5 H 68 V 72.5 H 61.5 V 79 H 56.5 V 72.5 H 50 V 67.5 H 56.5 Z" stroke="__COLOR__" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="99" cy="70" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
+  <circle cx="99" cy="70" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
+  <circle cx="118" cy="39" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="108.5" cy="48.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="127.5" cy="48.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="118" cy="58" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <text x="118" y="40.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">Y</text>
+  <text x="108.5" y="50.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
+  <text x="127.5" y="50.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
+  <text x="118" y="59.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
 </svg>]]
 
 local function valid_hex(c)
@@ -69,7 +70,7 @@ local function ensure_art()
   svg = string.gsub(svg, "__BODY__", body)
 
   local safe_sig = string.gsub(line .. "_" .. body, "#", "")
-  local out = dir .. "/xbox-v2-" .. safe_sig .. ".svg"
+  local out = dir .. "/xbox-v3-" .. safe_sig .. ".svg"
   if noctalia.writeFile(out, svg) then
     if art_path and art_path ~= out then
       noctalia.removeFile(art_path)
@@ -110,12 +111,12 @@ local function render()
   end
 
   local function overlay_bar(k, x, y, w, h, color)
-    if w <= 0.4 or h <= 0.4 then return nil end
+    if w <= 0.2 or h <= 0.2 then return nil end
     return ui.column({ key = k, width = width, height = height }, {
       ui.box({ height = math.max(0, px(y)) }),
       ui.row({}, {
         ui.box({ width = math.max(0, px(x)) }),
-        ui.box({ width = math.max(2, px(w)), height = math.max(2, px(h)), radius = px(1.8), fill = color }),
+        ui.box({ width = math.max(1, px(w)), height = math.max(1, px(h)), radius = px(1.2), fill = color }),
       }),
     })
   end
@@ -140,38 +141,38 @@ local function render()
   end
 
   if connected then
-    -- Gatillos verticales LT / RT (crecen de abajo hacia arriba)
-    local lt_h = 12.8 * lt
-    local b_lt = overlay_bar("ov_lt", 37.6, 2.6 + (12.8 - lt_h), 6.8, lt_h, accent)
+    -- Gatillos verticales LT / RT (nacen pegados al borde superior de LB/RB en y=17.2 y suben hasta y=3.8)
+    local lt_h = 13.4 * lt
+    local b_lt = overlay_bar("ov_lt", 37.8, 17.2 - lt_h, 6.4, lt_h, accent)
     if b_lt then table.insert(layers, b_lt) end
 
-    local rt_h = 12.8 * rt
-    local b_rt = overlay_bar("ov_rt", 115.6, 2.6 + (12.8 - rt_h), 6.8, rt_h, accent)
+    local rt_h = 13.4 * rt
+    local b_rt = overlay_bar("ov_rt", 115.8, 17.2 - rt_h, 6.4, rt_h, accent)
     if b_rt then table.insert(layers, b_rt) end
 
-    -- Bumpers horizontales LB / RB (justo debajo de los gatillos)
-    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.6, 18.6, 24.8, 3.8, accent)) end
-    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.6, 18.6, 24.8, 3.8, accent)) end
+    -- Bumpers horizontales LB / RB (base de la T invertida tocando el mando)
+    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.8, 18.8, 24.4, 3.9, accent)) end
+    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.8, 18.8, 24.4, 3.9, accent)) end
 
     -- Botones centrales y frontales
-    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 37, 5.2, accent)) end
-    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 50, 3.0, accent)) end
-    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 50, 3.0, accent)) end
+    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 36, 5.2, accent)) end
+    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 49, 3.0, accent)) end
+    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 49, 3.0, accent)) end
 
-    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 59, 65, 2.2, accent)) end
-    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 59, 77, 2.2, accent)) end
-    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 53, 71, 2.2, accent)) end
-    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 65, 71, 2.2, accent)) end
+    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 59, 64, 2.2, accent)) end
+    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 59, 76, 2.2, accent)) end
+    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 53, 70, 2.2, accent)) end
+    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 65, 70, 2.2, accent)) end
 
-    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 118, 40, 4.3, accent)) end
-    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 108.5, 49.5, 4.3, accent)) end
-    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 127.5, 49.5, 4.3, accent)) end
-    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 118, 59, 4.3, accent)) end
+    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 118, 39, 4.3, accent)) end
+    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 108.5, 48.5, 4.3, accent)) end
+    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 127.5, 48.5, 4.3, accent)) end
+    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 118, 58, 4.3, accent)) end
 
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
-    table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 50 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
-    table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 71 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 49 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 70 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
   end
 
   local function pill(k, txt, on)
