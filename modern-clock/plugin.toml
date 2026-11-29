@@ -13,10 +13,22 @@ id = "card"
 entry = "card.luau"
 
   [[desktop_widget.setting]]
+  key = "show_date"
+  type = "bool"
+  label_key = "settings.show_date.label"
+  default = true
+
+  [[desktop_widget.setting]]
+  key = "show_time"
+  type = "bool"
+  label_key = "settings.show_time.label"
+  default = true
+
+  [[desktop_widget.setting]]
   key = "use_24h"
   type = "bool"
   label_key = "settings.use_24h.label"
-  default = true
+  default = false
 
   [[desktop_widget.setting]]
   key = "show_seconds"
@@ -25,10 +37,12 @@ entry = "card.luau"
   default = false
 
   [[desktop_widget.setting]]
-  key = "uppercase_english"
-  type = "bool"
-  label_key = "settings.uppercase_english.label"
-  default = true
+  key = "language"
+  type = "select"
+  label_key = "settings.language.label"
+  options = ["en", "es"]
+  option_keys = ["settings.language.options.en", "settings.language.options.es"]
+  default = "en"
 
   [[desktop_widget.setting]]
   key = "scale"
@@ -42,19 +56,19 @@ entry = "card.luau"
   key = "day_color"
   type = "color"
   label_key = "settings.day_color.label"
-  default = "on_surface"
+  default = "#ffffff"
 
   [[desktop_widget.setting]]
   key = "date_color"
   type = "color"
   label_key = "settings.date_color.label"
-  default = "primary"
+  default = "#ffffff"
 
   [[desktop_widget.setting]]
   key = "time_color"
   type = "color"
   label_key = "settings.time_color.label"
-  default = "on_surface"
+  default = "#ffffff"
 
   [[desktop_widget.setting]]
   key = "text_shadow"
