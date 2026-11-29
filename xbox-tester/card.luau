@@ -1,18 +1,16 @@
 --!nonstrict
 
-local art_path = nil
+local body_art_path = nil
+local frame_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
--- ViewBox 160x130:
---   Forma de T invertida (⊥) tocando el hombro del mando:
---   - Vertical LT/RT: x=37 / 115, y=3..18
---   - Horizontal LB/RB: x=28 / 106, y=18..23 (tocando el mando en y=24)
-local SVG_STATIC = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
-  <rect x="37" y="3" width="8" height="15" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="115" y="3" width="8" height="15" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="28" y="18" width="26" height="5.5" rx="2.0" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="106" y="18" width="26" height="5.5" rx="2.0" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+-- Capa base: fondo del mando y de los dos rectángulos superpuestos (LT/RT vertical hasta y=23.5 y LB/RB horizontal y=18..23.5)
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
+  <rect x="28" y="18" width="26" height="5.5" fill="__BODY__"/>
+  <rect x="106" y="18" width="26" height="5.5" fill="__BODY__"/>
+  <rect x="37" y="3" width="8" height="20.5" fill="__BODY__"/>
+  <rect x="115" y="3" width="8" height="20.5" fill="__BODY__"/>
   <path d="M 58 25 C 72 26, 88 26, 102 25 C 118 24, 132 28, 139 40 C 146 52, 152 79, 151 99 C 150 113, 142 120, 133 119 C 124 118, 117 106, 110 93 C 104 84, 94 81, 80 81 C 66 81, 56 84, 50 93 C 43 106, 36 118, 27 119 C 18 120, 10 113, 9 99 C 8 79, 14 52, 21 40 C 28 28, 42 24, 58 25 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="3.2" stroke-linejoin="round"/>
   <circle cx="80" cy="36" r="5.8" stroke="__COLOR__" stroke-width="2.2"/>
   <circle cx="65" cy="49" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
@@ -30,6 +28,14 @@ local SVG_STATIC = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 13
   <text x="108.5" y="50.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
   <text x="127.5" y="50.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
   <text x="118" y="59.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
+</svg>]]
+
+-- Capa superior: bordes completos de ambos rectángulos (se dibujan encima de los rellenos activos)
+local SVG_FRAMES = [[<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">
+  <rect x="28" y="18" width="26" height="5.5" stroke="__COLOR__" stroke-width="1.8"/>
+  <rect x="106" y="18" width="26" height="5.5" stroke="__COLOR__" stroke-width="1.8"/>
+  <rect x="37" y="3" width="8" height="20.5" stroke="__COLOR__" stroke-width="1.8"/>
+  <rect x="115" y="3" width="8" height="20.5" stroke="__COLOR__" stroke-width="1.8"/>
 </svg>]]
 
 local function valid_hex(c)
@@ -64,18 +70,26 @@ local function ensure_art()
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local sig = line .. "|" .. body
-  if art_path ~= nil and last_art_sig == sig then return end
+  if body_art_path ~= nil and frame_art_path ~= nil and last_art_sig == sig then return end
 
-  local svg = string.gsub(SVG_STATIC, "__COLOR__", line)
-  svg = string.gsub(svg, "__BODY__", body)
+  local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
+  svg_base = string.gsub(svg_base, "__BODY__", body)
+
+  local svg_frames = string.gsub(SVG_FRAMES, "__COLOR__", line)
 
   local safe_sig = string.gsub(line .. "_" .. body, "#", "")
-  local out = dir .. "/xbox-v3-" .. safe_sig .. ".svg"
-  if noctalia.writeFile(out, svg) then
-    if art_path and art_path ~= out then
-      noctalia.removeFile(art_path)
+  local out_base = dir .. "/xbox-base-v5-" .. safe_sig .. ".svg"
+  local out_frames = dir .. "/xbox-frames-v5-" .. safe_sig .. ".svg"
+
+  if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_frames, svg_frames) then
+    if body_art_path and body_art_path ~= out_base then
+      noctalia.removeFile(body_art_path)
     end
-    art_path = out
+    if frame_art_path and frame_art_path ~= out_frames then
+      noctalia.removeFile(frame_art_path)
+    end
+    body_art_path = out_base
+    frame_art_path = out_frames
     last_art_sig = sig
   end
 end
@@ -116,7 +130,7 @@ local function render()
       ui.box({ height = math.max(0, px(y)) }),
       ui.row({}, {
         ui.box({ width = math.max(0, px(x)) }),
-        ui.box({ width = math.max(1, px(w)), height = math.max(1, px(h)), radius = px(1.2), fill = color }),
+        ui.box({ width = math.max(1, px(w)), height = math.max(1, px(h)), radius = 0, fill = color }),
       }),
     })
   end
@@ -130,10 +144,10 @@ local function render()
   local dy = tonumber(s.dy) or 0
 
   local layers = {}
-  if art_path then
+  if body_art_path then
     table.insert(layers, ui.image({
       key = "xbox-art",
-      path = art_path,
+      path = body_art_path,
       width = width,
       height = height,
       fit = "contain",
@@ -141,20 +155,20 @@ local function render()
   end
 
   if connected then
-    -- Gatillos verticales LT / RT (nacen pegados al borde superior de LB/RB en y=17.2 y suben hasta y=3.8)
-    local lt_h = 13.4 * lt
-    local b_lt = overlay_bar("ov_lt", 37.8, 17.2 - lt_h, 6.4, lt_h, accent)
+    -- 1. Primero los bumpers horizontales LB / RB (y=18..23.5)
+    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.0, 18.0, 26.0, 5.5, accent)) end
+    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.0, 18.0, 26.0, 5.5, accent)) end
+
+    -- 2. Encima, los gatillos verticales LT / RT (nacen en y=23.5 tocando el mando y suben hasta y=3.0)
+    local lt_h = 20.5 * lt
+    local b_lt = overlay_bar("ov_lt", 37.0, 23.5 - lt_h, 8.0, lt_h, accent)
     if b_lt then table.insert(layers, b_lt) end
 
-    local rt_h = 13.4 * rt
-    local b_rt = overlay_bar("ov_rt", 115.8, 17.2 - rt_h, 6.4, rt_h, accent)
+    local rt_h = 20.5 * rt
+    local b_rt = overlay_bar("ov_rt", 115.0, 23.5 - rt_h, 8.0, rt_h, accent)
     if b_rt then table.insert(layers, b_rt) end
 
-    -- Bumpers horizontales LB / RB (base de la T invertida tocando el mando)
-    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.8, 18.8, 24.4, 3.9, accent)) end
-    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.8, 18.8, 24.4, 3.9, accent)) end
-
-    -- Botones centrales y frontales
+    -- 3. Botones centrales y frontales
     if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 36, 5.2, accent)) end
     if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 49, 3.0, accent)) end
     if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 49, 3.0, accent)) end
@@ -173,6 +187,17 @@ local function render()
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
     table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 49 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
     table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 70 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
+  end
+
+  -- 4. Encima de todo: los contornos completos de los dos rectángulos (LT/RT y LB/RB)
+  if frame_art_path then
+    table.insert(layers, ui.image({
+      key = "xbox-frames",
+      path = frame_art_path,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
   end
 
   local function pill(k, txt, on)
