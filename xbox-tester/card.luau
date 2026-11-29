@@ -14,7 +14,7 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
     <path fill="__COLOR__" d="M89,52a5,5,0,1,0-5-5A5,5,0,0,0,89,52Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,89,44Z"/>
     <path fill="__COLOR__" d="M107,42a5,5,0,1,0,5,5A5,5,0,0,0,107,42Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,107,50Z"/>
     <path fill="__COLOR__" d="M98,42a5,5,0,1,0-5-5A5,5,0,0,0,98,42Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,98,34Z"/>
-    <path fill="__COLOR__" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
+    <path fill="__COLOR__" stroke="__BODY__" stroke-width="1.8" stroke-linejoin="round" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
     <path fill="__COLOR__" d="M64,38a6,6,0,1,0-6-6A6,6,0,0,0,64,38Zm0-10a4,4,0,1,1-4,4A4,4,0,0,1,64,28Z"/>
     <path fill="__COLOR__" d="M73,52a4,4,0,1,0-4-4A4,4,0,0,0,73,52Zm0-6a2,2,0,1,1-2,2A2,2,0,0,1,73,46Z"/>
     <path fill="__COLOR__" d="M55,44a4,4,0,1,0,4,4A4,4,0,0,0,55,44Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,55,50Z"/>
@@ -85,9 +85,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v6-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v6-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v6-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v7-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v7-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v7-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -245,7 +245,7 @@ local function render()
   end
 
   -- 4. Bordes de los gatillos verticales LT y RT
-  local bw = math.max(2, px(2.3))
+  local bw = math.max(1, px(1.3))
   table.insert(layers, placed_box("bd_lt", lt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
   table.insert(layers, placed_box("bd_rt", rt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
 
@@ -275,10 +275,14 @@ local function render()
 
   if connected and show_details then
     table.insert(children, ui.row({ key = "trigs", gap = 6, align = "center", justify = "center" }, {
-      ui.label({ width = 52, align = "left", text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
+      ui.row({ key = "lt_lbl_box", width = 52, justify = "start", align = "center" }, {
+        ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
+      }),
       ui.progress({ width = math.floor(width * 0.25), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
       ui.progress({ width = math.floor(width * 0.25), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
-      ui.label({ width = 52, align = "right", text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
+      ui.row({ key = "rt_lbl_box", width = 52, justify = "end", align = "center" }, {
+        ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
+      }),
     }))
 
     table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
