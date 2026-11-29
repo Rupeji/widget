@@ -242,7 +242,7 @@ local function render()
   end
 
   local children = {
-    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height, align = "start" }, layers),
+    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height }, layers),
   }
 
   if connected and show_details then
