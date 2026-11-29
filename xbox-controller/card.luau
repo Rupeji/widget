@@ -336,11 +336,17 @@ local function render()
   end
 
   if show_status then
+    local show_battery = bool_cfg("show_battery", true)
     local status_str = noctalia.tr("status.waiting")
     if connected then
       status_str = noctalia.tr("status.connected")
       if type(s.device) == "string" and s.device ~= "" then
         status_str = status_str .. " (" .. s.device .. ")"
+      end
+      local bat = tonumber(s.battery) or -1
+      if show_battery and bat >= 0 then
+        local chg_tag = is_on(s.charging) and " ⚡" or ""
+        status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
       end
     end
 
