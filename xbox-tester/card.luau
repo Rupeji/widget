@@ -28,8 +28,8 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
     <text x="107" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">B</text>
     <text x="98" y="58.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">A</text>
   </g>
-  <rect x="27.5" y="20" width="7" height="17" fill="__BODY__"/>
-  <rect x="93.5" y="20" width="7" height="17" fill="__BODY__"/>
+  <rect x="26.0" y="20" width="10" height="17" fill="__BODY__"/>
+  <rect x="92.0" y="20" width="10" height="17" fill="__BODY__"/>
 </svg>]]
 
 local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
@@ -85,9 +85,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v5-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v5-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v5-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v6-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v6-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v6-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -186,10 +186,10 @@ local function render()
     }))
   end
 
-  local lt_left = px(27.5)
-  local rt_left = px(93.5)
+  local lt_left = px(26.0)
+  local rt_left = px(92.0)
   local trig_top = px(20.0)
-  local trig_w = px(7.0)
+  local trig_w = px(10.0)
   local trig_h = math.max(1, px(37.5) - trig_top)
 
   if connected then
@@ -274,11 +274,11 @@ local function render()
   }
 
   if connected and show_details then
-    table.insert(children, ui.row({ key = "trigs", gap = 8, align = "center" }, {
-      ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
-      ui.progress({ width = math.floor(width * 0.28), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
-      ui.progress({ width = math.floor(width * 0.28), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
-      ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
+    table.insert(children, ui.row({ key = "trigs", gap = 6, align = "center", justify = "center" }, {
+      ui.label({ width = 52, align = "left", text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
+      ui.progress({ width = math.floor(width * 0.25), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
+      ui.progress({ width = math.floor(width * 0.25), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
+      ui.label({ width = 52, align = "right", text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
     }))
 
     table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
