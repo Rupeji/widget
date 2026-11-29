@@ -81,7 +81,7 @@ desktopWidget.render(buildUi())
 
 local dataDir, dirErr = noctalia.pluginDataDir()
 if not dataDir then
-	noctalia.notifyError("Audio Molon", "Error pluginDataDir: " .. tostring(dirErr))
+	noctalia.notifyError("Cool Audio Visualizer", "Error pluginDataDir: " .. tostring(dirErr))
 	return
 end
 
@@ -112,14 +112,14 @@ bar_delimiter = 59
 
 	local ok, writeErr = noctalia.writeFile(configPath, cfg)
 	if not ok then
-		noctalia.notifyError("Audio Molon", "Error writeFile: " .. tostring(writeErr))
+		noctalia.notifyError("Cool Audio Visualizer", "Error writeFile: " .. tostring(writeErr))
 		return
 	end
 
 	local started = noctalia.runStream(string.format("cava -p %q 2>&1", configPath), function(line: string)
 		local currentSens = tonumber(noctalia.getConfig("sensitivity")) or 100
 		if currentSens ~= lastSensitivity then
-			noctalia.runAsync({ "pkill", "-f", "audio-molon/cava.conf" })
+			noctalia.runAsync({ "pkill", "-f", "cool-audio-visualizer/cava.conf" })
 			startCava()
 			return
 		end
@@ -169,7 +169,7 @@ bar_delimiter = 59
 	end)
 
 	if not started then
-		noctalia.notifyError("Audio Molon", "No se pudo arrancar cava")
+		noctalia.notifyError("Cool Audio Visualizer", "No se pudo arrancar cava")
 	end
 end
 
