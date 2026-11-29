@@ -17,7 +17,7 @@ version = "1.0.0"
 author = "rupeji"
 license = "MIT"
 icon = "clock"
-description = "Reloj minimalista de escritorio inspirado en Mond (KDE Modern Clock) con tipografía Anurati y Quicksand"
+description = "Reloj minimalista de escritorio inspirado en Mond (KDE Modern Clock)"
 plugin_api = 51
 tags = ["clock", "date", "mond", "aesthetic", "visualizer"]
 
