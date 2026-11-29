@@ -22,6 +22,14 @@ BTN_MAP = {
 NINTENDO_VENDORS = {"057e"}
 NINTENDO_KEYWORDS = ("nintendo", "pro controller", "joy-con", "switch")
 
+LEVEL_MAP = {
+    "full": 100,
+    "high": 85,
+    "normal": 65,
+    "low": 25,
+    "critical": 10,
+}
+
 
 def read_sysfs(path: str) -> str:
     try:
@@ -34,16 +42,6 @@ def read_sysfs(path: str) -> str:
 def is_switch_gamepad(js_path: str) -> bool:
     js_name = os.path.basename(js_path)
     base = f"/sys/class/input/{js_name}/device"
-    cap_key = f"{base}/capabilities/key"
-    try:
-        words = [int(w, 16) for w in read_sysfs(cap_key).split()]
-        word_idx = 304 // 64
-        bit_idx = 304 % 64
-        if len(words) <= word_idx or (words[len(words) - 1 - word_idx] & (1 << bit_idx)) == 0:
-            return False
-    except ValueError:
-        return False
-
     vendor = read_sysfs(f"{base}/id/vendor").lower()
     name = read_sysfs(f"{base}/name").lower()
     return vendor in NINTENDO_VENDORS or any(kw in name for kw in NINTENDO_KEYWORDS)
@@ -53,15 +51,6 @@ def get_device_label(js_path: str) -> str:
     js_name = os.path.basename(js_path)
     raw = read_sysfs(f"/sys/class/input/{js_name}/device/name")
     return raw if raw else js_name
-
-
-LEVEL_MAP = {
-    "full": 100,
-    "high": 85,
-    "normal": 65,
-    "low": 25,
-    "critical": 10,
-}
 
 
 def read_battery(js_path: str):
