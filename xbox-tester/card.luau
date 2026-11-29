@@ -8,28 +8,28 @@ local current_state = nil
 --   Fila 1 (y=2,  h=7): LT (x=28) y RT (x=106)
 --   Fila 2 (y=12, h=6): LB (x=28) y RB (x=106)
 --   Cuerpo del mando desplazado +6px en Y para dejar espacio limpio arriba
-local SVG_STATIC = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 126" fill="none">
-  <rect x="28" y="2" width="26" height="7" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="106" y="2" width="26" height="7" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="28" y="12" width="26" height="6" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <rect x="106" y="12" width="26" height="6" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
-  <path d="M 58 22 C 72 23, 88 23, 102 22 C 118 21, 132 25, 139 37 C 146 49, 152 76, 151 96 C 150 110, 142 117, 133 116 C 124 115, 117 103, 110 90 C 104 81, 94 78, 80 78 C 66 78, 56 81, 50 90 C 43 103, 36 115, 27 116 C 18 117, 10 110, 9 96 C 8 76, 14 49, 21 37 C 28 25, 42 21, 58 22 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="3.2" stroke-linejoin="round"/>
-  <circle cx="80" cy="33" r="5.8" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="65" cy="46" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
-  <circle cx="95" cy="46" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
-  <circle cx="43" cy="46" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
-  <circle cx="43" cy="46" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
-  <path d="M 56.5 58 H 61.5 V 64.5 H 68 V 69.5 H 61.5 V 76 H 56.5 V 69.5 H 50 V 64.5 H 56.5 Z" stroke="__COLOR__" stroke-width="2.2" stroke-linejoin="round"/>
-  <circle cx="99" cy="67" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
-  <circle cx="99" cy="67" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
-  <circle cx="118" cy="36" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="108.5" cy="45.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="127.5" cy="45.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="118" cy="55" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <text x="118" y="37.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">Y</text>
-  <text x="108.5" y="47.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
-  <text x="127.5" y="47.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
-  <text x="118" y="56.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
+local SVG_STATIC = [[<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">
+  <rect x="37" y="2" width="8" height="14" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <rect x="115" y="2" width="8" height="14" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <rect x="28" y="18" width="26" height="5" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <rect x="106" y="18" width="26" height="5" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
+  <path d="M 58 26 C 72 27, 88 27, 102 26 C 118 25, 132 29, 139 41 C 146 53, 152 80, 151 100 C 150 114, 142 121, 133 120 C 124 119, 117 107, 110 94 C 104 85, 94 82, 80 82 C 66 82, 56 85, 50 94 C 43 107, 36 119, 27 120 C 18 121, 10 114, 9 100 C 8 80, 14 53, 21 41 C 28 29, 42 25, 58 26 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="80" cy="37" r="5.8" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="65" cy="50" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
+  <circle cx="95" cy="50" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
+  <circle cx="43" cy="50" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
+  <circle cx="43" cy="50" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
+  <path d="M 56.5 62 H 61.5 V 68.5 H 68 V 73.5 H 61.5 V 80 H 56.5 V 73.5 H 50 V 68.5 H 56.5 Z" stroke="__COLOR__" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="99" cy="71" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
+  <circle cx="99" cy="71" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
+  <circle cx="118" cy="40" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="108.5" cy="49.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="127.5" cy="49.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <circle cx="118" cy="59" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
+  <text x="118" y="41.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">Y</text>
+  <text x="108.5" y="51.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
+  <text x="127.5" y="51.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
+  <text x="118" y="60.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
 </svg>]]
 
 local function valid_hex(c)
