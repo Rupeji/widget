@@ -7,16 +7,16 @@ local last_art_sig = nil
 local current_state = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 26.5 17.0 H 35.5 V 33.7 Q 31 32.8 26.5 34.1 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M 92.5 17.0 H 101.5 V 34.1 Q 97 32.8 92.5 33.7 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 26.5 16.5 H 35.5 V 33.1 Q 31 32.3 26.5 33.7 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 92.5 16.5 H 101.5 V 33.7 Q 97 32.3 92.5 33.1 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
-    <path d="M 19.5 27 C 24.5 21, 34 19, 42 21 L 47 24 L 81 24 L 86 21 C 94 19, 103.5 21, 108.5 27 L 111 34 C 117 41.5, 126 67.5, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67.5, 11 41.5, 17 34 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-    <path d="M 16.5 33.2 C 23 26.2, 33 24.8, 41.2 28.8 L 44.2 22.3" stroke="__COLOR__" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 111.5 33.2 C 105 26.2, 95 24.8, 86.8 28.8 L 83.8 22.3" stroke="__COLOR__" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 43.5 24.5 L 50.5 35.2 C 52 36.8, 53.8 37.5, 56 37.5 H 72 C 74.2 37.5, 76 36.8, 77.5 35.2 L 84.5 24.5" stroke="__COLOR__" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="64" cy="29.5" r="4.2" stroke="__COLOR__" stroke-width="2.0"/>
-    <circle cx="55" cy="48" r="2.8" stroke="__COLOR__" stroke-width="1.9"/>
-    <circle cx="73" cy="48" r="2.8" stroke="__COLOR__" stroke-width="1.9"/>
+    <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M 15.8 33.2 C 21.5 26.5, 32 24.5, 41.5 28.8 L 44.5 23.2" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 112.2 33.2 C 106.5 26.5, 96 24.5, 86.5 28.8 L 83.5 23.2" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 41.5 28.8 L 49.5 38.2 C 51 39.8, 52.8 40.5, 55 40.5 H 73 C 75.2 40.5, 77 39.8, 78.5 38.2 L 86.5 28.8" stroke="__COLOR__" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="64" cy="33.0" r="4.3" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="55" cy="49" r="2.8" stroke="__COLOR__" stroke-width="1.9"/>
+    <circle cx="73" cy="49" r="2.8" stroke="__COLOR__" stroke-width="1.9"/>
     <circle cx="29" cy="47" r="10.8" stroke="__COLOR__" stroke-width="2.1"/>
     <circle cx="29" cy="47" r="6.8" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
     <circle cx="81" cy="69" r="10.8" stroke="__COLOR__" stroke-width="2.1"/>
@@ -35,13 +35,13 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
 
 local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M 19.5 27 C 24.5 21, 34 19, 42 21 L 44.2 22.3 L 41.2 28.8 C 33 24.8, 23 26.2, 16.5 33.2 L 17 34 Z"/>
+    <path fill="__ACCENT__" d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23.2 L 41.5 28.8 C 32 24.5, 21.5 26.5, 15.8 33.2 Z"/>
   </g>
 </svg>]]
 
 local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M 108.5 27 C 103.5 21, 94 19, 86 21 L 83.8 22.3 L 86.8 28.8 C 95 24.8, 105 26.2, 111.5 33.2 L 111 34 Z"/>
+    <path fill="__ACCENT__" d="M 112 32.5 V 29.5 C 112 25.5, 105.5 21, 96 19.5 C 90.5 18.8, 86.5 20, 83.5 23.2 L 86.5 28.8 C 96 24.5, 106.5 26.5, 112.2 33.2 Z"/>
   </g>
 </svg>]]
 local function valid_hex(c)
@@ -88,9 +88,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v14-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v14-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v14-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v15-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v15-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v15-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -158,9 +158,9 @@ local function render()
   local layers = {}
   local lt_left = px(27.5)
   local rt_left = px(93.5)
-  local trig_top = px(18.0)
+  local trig_top = px(17.5)
   local trig_w = px(7.0)
-  local trig_h = math.max(1, px(32.6) - trig_top)
+  local trig_h = math.max(1, px(32.0) - trig_top)
 
   if body_art_path then
     table.insert(layers, ui.image({
@@ -173,7 +173,7 @@ local function render()
   end
 
   if connected then
-    -- 1. Relleno analógico LT / RT (por encima del fondo __BODY__, sin invadir la línea blanca)
+    -- 1. Relleno analógico LT / RT (suelo en 32.0: visible desde el 1% y sin asomar picos por debajo)
     local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
     if b_lt then table.insert(layers, b_lt) end
 
@@ -200,10 +200,10 @@ local function render()
       }))
     end
 
-    -- 3. Botones centrales (+13 en Y): Xbox (64, 42.5), View (55, 61), Menu (73, 61)
-    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 64, 42.5, 3.6, accent)) end
-    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 55, 61, 2.2, accent)) end
-    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 73, 61, 2.2, accent)) end
+    -- 3. Botones centrales (+13 en Y): Xbox (64, 46.0), View (55, 62), Menu (73, 62)
+    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 64, 46.0, 3.7, accent)) end
+    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 55, 62, 2.2, accent)) end
+    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 73, 62, 2.2, accent)) end
 
     -- 4. Cruceta D-Pad centrada en (47, 80)
     if dy < 0 then table.insert(layers, overlay_dot("ov_du", 47, 74, 2.0, accent)) end
