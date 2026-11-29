@@ -13,10 +13,10 @@ id = "card"
 entry = "card.luau"
 
   [[desktop_widget.setting]]
-  key = "english_language"
+  key = "spanish_language"
   type = "bool"
-  label_key = "settings.english_language.label"
-  default = true
+  label_key = "settings.spanish_language.label"
+  default = false
 
   [[desktop_widget.setting]]
   key = "show_day"
