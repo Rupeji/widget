@@ -10,7 +10,7 @@ Colección de widgets de escritorio en tiempo real para **Noctalia Shell** (API 
 
 ---
 
-## 🎵 Audio Molon
+## 🎵 Cool Audio Visualizer
 
 Visualizador de espectro de audio en tiempo real para el escritorio de **Noctalia Shell** (API 51+), impulsado por **CAVA**.
 
