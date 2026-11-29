@@ -146,6 +146,20 @@ local function render()
     })
   end
 
+  local function overlay_rect(k, x1, y1, x2, y2, color)
+    local left = math.max(0, px(x1))
+    local top = math.max(0, px(y1))
+    local w = math.max(2, px(x2) - left)
+    local h = math.max(2, px(y2) - top)
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = top }),
+      ui.row({ key = k .. "_row", width = width, height = h, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
+        ui.box({ key = k .. "_rect", width = w, height = h, radius = 0, fill = color }),
+      }),
+    })
+  end
+
   local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
     local fill_h = math.floor(max_h_px * ratio + 0.5)
     if fill_h < 1 then return nil end
@@ -187,7 +201,7 @@ local function render()
   end
 
   if connected then
-    -- 2. Rellenos activos LT / RT y LB / RB
+    -- 2. Rellenos activos LT / RT, LB / RB y brazos rectangulares de la cruceta (debajo del contorno blanco)
     local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
     if b_lt then table.insert(layers, b_lt) end
 
@@ -212,6 +226,12 @@ local function render()
         fit = "contain",
       }))
     end
+
+    -- Cruceta D-Pad: rectángulos exactos en cada brazo dejando libre el centro (45..49, 78..82)
+    if dy < 0 then table.insert(layers, overlay_rect("ov_du", 45, 72, 49, 78, accent)) end
+    if dy > 0 then table.insert(layers, overlay_rect("ov_dd", 45, 82, 49, 88, accent)) end
+    if dx < 0 then table.insert(layers, overlay_rect("ov_dl", 39, 78, 45, 82, accent)) end
+    if dx > 0 then table.insert(layers, overlay_rect("ov_dr", 49, 78, 55, 82, accent)) end
   end
 
   -- 3. Contorno y detalles blancos por encima de todos los rellenos
@@ -231,19 +251,13 @@ local function render()
     if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 55, 62, 2.2, accent)) end
     if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 73, 62, 2.2, accent)) end
 
-    -- 5. Cruceta D-Pad centrada en (47, 80)
-    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 47, 74, 2.0, accent)) end
-    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 47, 86, 2.0, accent)) end
-    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 41, 80, 2.0, accent)) end
-    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 53, 80, 2.0, accent)) end
-
-    -- 6. Botones frontales (+13 en Y): Y (98,50), X (89,60), B (107,60), A (98,70)
+    -- 5. Botones frontales (+13 en Y): Y (98,50), X (89,60), B (107,60), A (98,70)
     if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 98, 50, 3.3, accent)) end
     if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 89, 60, 3.3, accent)) end
     if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 107, 60, 3.3, accent)) end
     if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 98, 70, 3.3, accent)) end
 
-    -- 7. Joysticks (+13 en Y): LS (29, 60) y RS (81, 82)
+    -- 6. Joysticks (+13 en Y): LS (29, 60) y RS (81, 82)
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
     table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 60 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
