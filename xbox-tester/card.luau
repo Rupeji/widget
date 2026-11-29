@@ -4,29 +4,26 @@ local body_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
--- Capa base: cuerpo del mando y fondo oscuro de los 4 rectángulos superiores
-local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
-  <rect x="28" y="18" width="26" height="5.5" fill="__BODY__"/>
-  <rect x="106" y="18" width="26" height="5.5" fill="__BODY__"/>
-  <rect x="37" y="3" width="8" height="20.5" fill="__BODY__"/>
-  <rect x="115" y="3" width="8" height="20.5" fill="__BODY__"/>
-  <path d="M 58 25 C 72 26, 88 26, 102 25 C 118 24, 132 28, 139 40 C 146 52, 152 79, 151 99 C 150 113, 142 120, 133 119 C 124 118, 117 106, 110 93 C 104 84, 94 81, 80 81 C 66 81, 56 84, 50 93 C 43 106, 36 118, 27 119 C 18 120, 10 113, 9 99 C 8 79, 14 52, 21 40 C 28 28, 42 24, 58 25 Z" fill="__BODY__" stroke="__COLOR__" stroke-width="3.2" stroke-linejoin="round"/>
-  <circle cx="80" cy="36" r="5.8" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="65" cy="49" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
-  <circle cx="95" cy="49" r="3.3" stroke="__COLOR__" stroke-width="2.0"/>
-  <circle cx="43" cy="49" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
-  <circle cx="43" cy="49" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
-  <path d="M 56.5 61 H 61.5 V 67.5 H 68 V 72.5 H 61.5 V 79 H 56.5 V 72.5 H 50 V 67.5 H 56.5 Z" stroke="__COLOR__" stroke-width="2.2" stroke-linejoin="round"/>
-  <circle cx="99" cy="70" r="11.5" stroke="__COLOR__" stroke-width="2.4"/>
-  <circle cx="99" cy="70" r="6.5" stroke="__COLOR__" stroke-opacity="0.45" stroke-width="1.4"/>
-  <circle cx="118" cy="39" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="108.5" cy="48.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="127.5" cy="48.5" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <circle cx="118" cy="58" r="4.6" stroke="__COLOR__" stroke-width="2.2"/>
-  <text x="118" y="40.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">Y</text>
-  <text x="108.5" y="50.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">X</text>
-  <text x="127.5" y="50.3" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">B</text>
-  <text x="118" y="59.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
+-- Nuevo diseño de mando (viewBox 128x115 recortado sin textos inferiores, con relleno __BODY__ y trazos __COLOR__)
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 115" fill="none">
+  <path d="M 19 26 C 24 20, 34 18, 42 20 L 47 23 L 81 23 L 86 20 C 94 18, 104 20, 109 26 L 111 33 C 117 40, 126 67, 126 89 C 126 102, 121 108, 116 109 C 113 110, 111 108, 109 106 L 95 91 C 92 88, 89 87, 85 87 L 43 87 C 39 87, 36 88, 33 91 L 19 106 C 17 108, 15 110, 12 109 C 7 108, 2 102, 2 89 C 2 67, 11 40, 17 33 Z" fill="__BODY__"/>
+  <path fill="__COLOR__" d="M98,52a5,5,0,1,0,5,5A5,5,0,0,0,98,52Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,98,60Z"/>
+  <path fill="__COLOR__" d="M89,52a5,5,0,1,0-5-5A5,5,0,0,0,89,52Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,89,44Z"/>
+  <path fill="__COLOR__" d="M107,42a5,5,0,1,0,5,5A5,5,0,0,0,107,42Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,107,50Z"/>
+  <path fill="__COLOR__" d="M98,42a5,5,0,1,0-5-5A5,5,0,0,0,98,42Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,98,34Z"/>
+  <path fill="__COLOR__" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
+  <path fill="__COLOR__" d="M64,38a6,6,0,1,0-6-6A6,6,0,0,0,64,38Zm0-10a4,4,0,1,1-4,4A4,4,0,0,1,64,28Z"/>
+  <path fill="__COLOR__" d="M73,52a4,4,0,1,0-4-4A4,4,0,0,0,73,52Zm0-6a2,2,0,1,1-2,2A2,2,0,0,1,73,46Z"/>
+  <path fill="__COLOR__" d="M55,44a4,4,0,1,0,4,4A4,4,0,0,0,55,44Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,55,50Z"/>
+  <path fill="__COLOR__" d="M41,47A12,12,0,1,0,29,59,12,12,0,0,0,41,47ZM29,57A10,10,0,1,1,39,47,10,10,0,0,1,29,57Z"/>
+  <path fill="__COLOR__" d="M29,39a8,8,0,1,0,8,8A8,8,0,0,0,29,39Zm0,14a6,6,0,1,1,6-6A6,6,0,0,1,29,53Z"/>
+  <path fill="__COLOR__" d="M81,57A12,12,0,1,0,93,69,12,12,0,0,0,81,57Zm0,22A10,10,0,1,1,91,69,10,10,0,0,1,81,79Z"/>
+  <path fill="__COLOR__" d="M81,61a8,8,0,1,0,8,8A8,8,0,0,0,81,61Zm0,14a6,6,0,1,1,6-6A6,6,0,0,1,81,75Z"/>
+  <path fill="__COLOR__" d="M56,65H51V60a3,3,0,0,0-3-3H46a3,3,0,0,0-3,3v5H38a3,3,0,0,0-3,3v2a3,3,0,0,0,3,3h5v5a3,3,0,0,0,3,3h2a3,3,0,0,0,3-3V73h5a3,3,0,0,0,3-3V68A3,3,0,0,0,56,65Zm1,5a1,1,0,0,1-1,1H50a1,1,0,0,0-1,1v6a1,1,0,0,1-1,1H46a1,1,0,0,1-1-1V72a1,1,0,0,0-1-1H38a1,1,0,0,1-1-1V68a1,1,0,0,1,1-1h6a1,1,0,0,0,1-1V60a1,1,0,0,1,1-1h2a1,1,0,0,1,1,1v6a1,1,0,0,0,1,1h6a1,1,0,0,1,1,1Z"/>
+  <text x="98" y="38.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">Y</text>
+  <text x="89" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">X</text>
+  <text x="107" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">B</text>
+  <text x="98" y="58.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">A</text>
 </svg>]]
 
 local function valid_hex(c)
@@ -67,7 +64,7 @@ local function ensure_base_art()
   svg_base = string.gsub(svg_base, "__BODY__", body)
 
   local safe_sig = string.gsub(line .. "_" .. body, "#", "")
-  local out_base = dir .. "/xbox-base-v8-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-base-noun-v1-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) then
     if body_art_path and body_art_path ~= out_base then
@@ -87,11 +84,8 @@ local function render()
   local show_status = bool_cfg("show_status", true)
 
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
-  local scale = width / 160.0
-  local height = math.floor(130 * scale + 0.5)
-
-  local line_color = tostring(noctalia.getConfig("illustration_color") or "#e8ebef")
-  if line_color == "" then line_color = "#e8ebef" end
+  local scale = width / 128.0
+  local height = math.floor(115 * scale + 0.5)
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then accent = "primary" end
@@ -111,9 +105,9 @@ local function render()
     })
   end
 
-  local function placed_box(k, left_px, top_px, w_px, h_px, fill_c, border_c, bw)
-    local w = math.max(1, w_px)
-    local h = math.max(1, h_px)
+  local function placed_pill(k, left_px, top_px, w_px, h_px, fill_c, rad_px)
+    local w = math.max(2, w_px)
+    local h = math.max(2, h_px)
     return ui.column({ key = k, width = width, height = height, align = "start" }, {
       ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
       ui.row({ key = k .. "_row", width = width, height = h, align = "start" }, {
@@ -122,25 +116,8 @@ local function render()
           key = k .. "_box",
           width = w,
           height = h,
-          radius = 0,
+          radius = rad_px or math.floor(math.min(w, h) / 2),
           fill = fill_c,
-          border = border_c,
-          borderWidth = bw or 0,
-        }),
-      }),
-    })
-  end
-
-  -- Gatillo vertical con contenedor de altura fija anclado al suelo (justify = "end") para que crezca de abajo hacia arriba sin moverse nunca
-  local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
-    local fill_h = math.floor(max_h_px * ratio + 0.5)
-    if fill_h < 1 then return nil end
-    return ui.column({ key = k, width = width, height = height, align = "start" }, {
-      ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
-      ui.row({ key = k .. "_row", width = width, height = max_h_px, align = "start" }, {
-        ui.box({ key = k .. "_sp_h", width = math.max(0, left_px), height = 1 }),
-        ui.column({ key = k .. "_col", width = w_px, height = max_h_px, justify = "end", align = "start" }, {
-          ui.box({ key = k .. "_fill", width = w_px, height = fill_h, radius = 0, fill = fill_c }),
         }),
       }),
     })
@@ -165,61 +142,48 @@ local function render()
     }))
   end
 
-  local lb_left = px(28.0)
-  local rb_left = px(106.0)
-  local lb_top = px(18.0)
-  local lb_w = px(26.0)
-  local lb_h = math.max(1, px(23.5) - lb_top)
-
-  local lt_left = px(37.0)
-  local rt_left = px(115.0)
-  local trig_top = px(3.0)
-  local trig_w = px(8.0)
-  local trig_h = math.max(1, px(23.5) - trig_top)
-
   if connected then
-    -- 1. Primero los rellenos horizontales LB / RB
+    -- 1. Gatillos analógicos LT / RT (barras sobre los gatillos superiores x=20..41 y x=87..108)
+    if lt > 0.03 then
+      local w_lt = math.max(2, px(21 * lt))
+      table.insert(layers, placed_pill("ov_lt", px(20), px(12), w_lt, math.max(2, px(2.6)), accent))
+    end
+    if rt > 0.03 then
+      local w_rt = math.max(2, px(21 * rt))
+      table.insert(layers, placed_pill("ov_rt", px(108) - w_rt, px(12), w_rt, math.max(2, px(2.6)), accent))
+    end
+
+    -- 2. Bumpers LB / RB (encima de los hombros x=19..41 y x=87..109)
     if is_on(s.btn_lb) then
-      table.insert(layers, placed_box("ov_lb", lb_left, lb_top, lb_w, lb_h, accent, nil, 0))
+      table.insert(layers, placed_pill("ov_lb", px(19), px(16.2), px(22), math.max(2, px(2.6)), accent))
     end
     if is_on(s.btn_rb) then
-      table.insert(layers, placed_box("ov_rb", rb_left, lb_top, lb_w, lb_h, accent, nil, 0))
+      table.insert(layers, placed_pill("ov_rb", px(87), px(16.2), px(22), math.max(2, px(2.6)), accent))
     end
 
-    -- 2. Encima, los rellenos verticales LT / RT anclados al suelo (crecen de abajo hacia arriba sin moverse)
-    local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
-    if b_lt then table.insert(layers, b_lt) end
+    -- 3. Botones centrales: Xbox (64,32), View (55,48), Menu (73,48)
+    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 64, 32, 4.2, accent)) end
+    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 55, 48, 2.3, accent)) end
+    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 73, 48, 2.3, accent)) end
 
-    local b_rt = placed_trigger("ov_rt", rt_left, trig_top, trig_w, trig_h, rt, accent)
-    if b_rt then table.insert(layers, b_rt) end
+    -- 4. Cruceta D-Pad centrada en (47, 69)
+    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 47, 62, 2.2, accent)) end
+    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 47, 76, 2.2, accent)) end
+    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 40, 69, 2.2, accent)) end
+    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 54, 69, 2.2, accent)) end
 
-    -- 3. Botones centrales y frontales
-    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 36, 5.2, accent)) end
-    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 49, 3.0, accent)) end
-    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 49, 3.0, accent)) end
+    -- 5. Botones frontales: Y (98,37), X (89,47), B (107,47), A (98,57)
+    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 98, 37, 3.4, accent)) end
+    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 89, 47, 3.4, accent)) end
+    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 107, 47, 3.4, accent)) end
+    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 98, 57, 3.4, accent)) end
 
-    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 59, 64, 2.2, accent)) end
-    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 59, 76, 2.2, accent)) end
-    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 53, 70, 2.2, accent)) end
-    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 65, 70, 2.2, accent)) end
-
-    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 118, 39, 4.3, accent)) end
-    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 108.5, 48.5, 4.3, accent)) end
-    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 127.5, 48.5, 4.3, accent)) end
-    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 118, 58, 4.3, accent)) end
-
+    -- 6. Joysticks: LS (29, 47) y RS (81, 69)
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
-    table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 49 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
-    table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 70 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 47 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_rs", 81 + rx * 6.5, 69 + ry * 6.5, is_on(s.btn_r3) and 4.8 or 3.0, r_moved and accent or "on_surface"))
   end
-
-  -- 4. Encima de todo: los 4 bordes nativos completos (LB, RB, LT, RT)
-  local bw = math.max(1, px(1.8))
-  table.insert(layers, placed_box("bd_lb", lb_left, lb_top, lb_w, lb_h, nil, line_color, bw))
-  table.insert(layers, placed_box("bd_rb", rb_left, lb_top, lb_w, lb_h, nil, line_color, bw))
-  table.insert(layers, placed_box("bd_lt", lt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
-  table.insert(layers, placed_box("bd_rt", rt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
 
   local function pill(k, txt, on)
     return ui.row({
