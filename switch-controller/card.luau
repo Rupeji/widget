@@ -9,7 +9,7 @@ local zr_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
-local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path d="M 26.5 16.5 H 35.5 V 30.8 Q 31 30.2 26.5 31.8 Z" fill="__BODY__"/>
   <path d="M 92.5 16.5 H 101.5 V 31.8 Q 97 30.2 92.5 30.8 Z" fill="__BODY__"/>
   <g transform="translate(0, 12)">
@@ -21,7 +21,7 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" 
   </g>
 </svg>]]
 
-local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path d="M 26.5 16.5 H 35.5 V 30.8 Q 31 30.2 26.5 31.8 Z" stroke="__COLOR__" stroke-width="2.0" stroke-linejoin="round"/>
   <path d="M 92.5 16.5 H 101.5 V 31.8 Q 97 30.2 92.5 30.8 Z" stroke="__COLOR__" stroke-width="2.0" stroke-linejoin="round"/>
   <g transform="translate(0, 12)">
@@ -50,23 +50,23 @@ local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128"
   </g>
 </svg>]]
 
-local SVG_L = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_L = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
     <path fill="__ACCENT__" d="M 14.2 38.5 C 14.5 26.5, 22.0 18.5, 36.0 18.5 H 37.5 V 21.5 C 24.5 22.5, 17.5 29.5, 15.2 39.5 Z"/>
   </g>
 </svg>]]
 
-local SVG_R = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_R = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
     <path fill="__ACCENT__" d="M 113.8 38.5 C 113.5 26.5, 106.0 18.5, 92.0 18.5 H 90.5 V 21.5 C 103.5 22.5, 110.5 29.5, 112.8 39.5 Z"/>
   </g>
 </svg>]]
 
-local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path fill="__ACCENT__" d="M 26.5 16.5 H 35.5 V 30.8 Q 31 30.2 26.5 31.8 Z"/>
 </svg>]]
 
-local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path fill="__ACCENT__" d="M 92.5 16.5 H 101.5 V 31.8 Q 97 30.2 92.5 30.8 Z"/>
 </svg>]]
 local function valid_hex(c)
