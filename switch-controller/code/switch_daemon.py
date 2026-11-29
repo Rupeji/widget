@@ -56,6 +56,16 @@ def get_device_label(js_path: str) -> str:
 
 
 def read_battery(js_path: str):
+LEVEL_MAP = {
+    "full": 100,
+    "high": 85,
+    "normal": 65,
+    "low": 25,
+    "critical": 10,
+}
+
+
+def read_battery(js_path: str):
     js_name = os.path.basename(js_path)
     uniq = read_sysfs(f"/sys/class/input/{js_name}/device/uniq").lower()
     best_cap = -1
@@ -82,6 +92,12 @@ def read_battery(js_path: str):
         cap_str = read_sysfs(f"{ps}/capacity")
         if cap_str.isdigit():
             best_cap = max(0, min(100, int(cap_str)))
+        else:
+            lvl = read_sysfs(f"{ps}/capacity_level").lower()
+            if lvl in LEVEL_MAP:
+                best_cap = LEVEL_MAP[lvl]
+
+        if best_cap >= 0:
             status = read_sysfs(f"{ps}/status").lower()
             charging = 1 if status == "charging" else 0
             break
