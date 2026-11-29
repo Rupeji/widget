@@ -11,16 +11,15 @@ tags = ["audio", "visualizer"]
 dependencies = ["cava"]
 
 [[plugin]]
-id = "rupeji/audio-molon"
-name = "Audio Molon"
+id = "rupeji/modern-clock"
+name = "Modern Clock"
 version = "1.0.0"
 author = "rupeji"
 license = "MIT"
-icon = "activity"
-description = "Visualizador de audio CAVA para el escritorio"
+icon = "clock"
+description = "Reloj minimalista de escritorio inspirado en Mond (KDE Modern Clock) con tipografía Anurati y Quicksand"
 plugin_api = 51
-tags = ["audio", "visualizer"]
-dependencies = ["cava"]
+tags = ["clock", "date", "mond", "aesthetic", "visualizer"]
 
 [[plugin]]
 id = "rupeji/xbox-controller"
