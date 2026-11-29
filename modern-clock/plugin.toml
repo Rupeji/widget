@@ -1,0 +1,63 @@
+id = "rupeji/modern-clock"
+name = "Modern Clock"
+version = "1.0.0"
+plugin_api = 51
+author = "rupeji"
+license = "MIT"
+icon = "clock"
+description = "Reloj minimalista de escritorio inspirado en Mond (KDE Modern Clock) con tipografía Anurati y Quicksand."
+tags = ["clock", "date", "mond", "aesthetic", "visualizer"]
+
+[[desktop_widget]]
+id = "card"
+entry = "card.luau"
+
+  [[desktop_widget.setting]]
+  key = "use_24h"
+  type = "bool"
+  label_key = "settings.use_24h.label"
+  default = true
+
+  [[desktop_widget.setting]]
+  key = "show_seconds"
+  type = "bool"
+  label_key = "settings.show_seconds.label"
+  default = false
+
+  [[desktop_widget.setting]]
+  key = "uppercase_english"
+  type = "bool"
+  label_key = "settings.uppercase_english.label"
+  default = true
+
+  [[desktop_widget.setting]]
+  key = "scale"
+  type = "int"
+  label_key = "settings.scale.label"
+  default = 100
+  min = 60
+  max = 200
+
+  [[desktop_widget.setting]]
+  key = "day_color"
+  type = "color"
+  label_key = "settings.day_color.label"
+  default = "on_surface"
+
+  [[desktop_widget.setting]]
+  key = "date_color"
+  type = "color"
+  label_key = "settings.date_color.label"
+  default = "primary"
+
+  [[desktop_widget.setting]]
+  key = "time_color"
+  type = "color"
+  label_key = "settings.time_color.label"
+  default = "on_surface"
+
+  [[desktop_widget.setting]]
+  key = "text_shadow"
+  type = "bool"
+  label_key = "settings.text_shadow.label"
+  default = true
