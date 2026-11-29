@@ -1,6 +1,6 @@
 {
   "settings": {
-    "english_language": { "label": "English language" },
+    "spanish_language": { "label": "Spanish language" },
     "show_day": { "label": "Show Day" },
     "day_font_size": { "label": "Day Font Size" },
     "day_letter_spacing": { "label": "Day Letter Spacing" },
