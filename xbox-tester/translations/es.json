@@ -1,8 +1,8 @@
 {
   "settings": {
     "device_index": { "label": "Índice de mando (/dev/input/jsN)" },
-    "show_body_fill": "Rellenar interior del mando",
     "width": { "label": "Ancho del mando (px)" },
+    "show_body_fill": { "label": "Rellenar interior del mando" },
     "illustration_color": { "label": "Color de línea del mando" },
     "controller_body_color": { "label": "Color de relleno del mando" },
     "input_highlight_color": { "label": "Color de botones activos" },
