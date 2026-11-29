@@ -32,13 +32,13 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
   <rect x="93.5" y="13" width="7" height="19" fill="__BODY__"/>
 </svg>]]
 
-local SVG_LB = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48Z"/>
   </g>
 </svg>]]
 
-local SVG_RB = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M86.89,21.79A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79Z"/>
   </g>
@@ -85,9 +85,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v3-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v3-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v3-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v4-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v4-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v4-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -188,9 +188,9 @@ local function render()
 
   local lt_left = px(27.5)
   local rt_left = px(93.5)
-  local trig_top = px(16.0)
+  local trig_top = px(18.0)
   local trig_w = px(7.0)
-  local trig_h = math.max(1, px(35.0) - trig_top)
+  local trig_h = math.max(1, px(36.0) - trig_top)
 
   if connected then
     -- 1. Relleno curvo exacto dentro del hombro LB / RB
