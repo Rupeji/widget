@@ -12,66 +12,72 @@ tags = ["clock", "date", "mond", "aesthetic", "visualizer"]
 id = "card"
 entry = "card.luau"
 
-  [[desktop_widget.setting]]
-  key = "show_date"
-  type = "bool"
-  label_key = "settings.show_date.label"
-  default = true
+[[setting]]
+key = "show_date"
+type = "bool"
+label_key = "settings.show_date.label"
+default = true
 
-  [[desktop_widget.setting]]
-  key = "show_time"
-  type = "bool"
-  label_key = "settings.show_time.label"
-  default = true
+[[setting]]
+key = "show_time"
+type = "bool"
+label_key = "settings.show_time.label"
+default = true
 
-  [[desktop_widget.setting]]
-  key = "use_24h"
-  type = "bool"
-  label_key = "settings.use_24h.label"
-  default = false
+[[setting]]
+key = "use_24h"
+type = "bool"
+label_key = "settings.use_24h.label"
+default = false
 
-  [[desktop_widget.setting]]
-  key = "show_seconds"
-  type = "bool"
-  label_key = "settings.show_seconds.label"
-  default = false
+[[setting]]
+key = "show_seconds"
+type = "bool"
+label_key = "settings.show_seconds.label"
+default = false
 
-  [[desktop_widget.setting]]
-  key = "language"
-  type = "select"
-  label_key = "settings.language.label"
-  options = ["en", "es"]
-  option_keys = ["settings.language.options.en", "settings.language.options.es"]
-  default = "en"
+[[setting]]
+key = "language"
+type = "select"
+label_key = "settings.language.label"
+default = "en"
 
-  [[desktop_widget.setting]]
-  key = "scale"
-  type = "int"
-  label_key = "settings.scale.label"
-  default = 100
-  min = 60
-  max = 200
+  [[setting.option]]
+  value = "en"
+  label_key = "settings.language.options.en"
 
-  [[desktop_widget.setting]]
-  key = "day_color"
-  type = "color"
-  label_key = "settings.day_color.label"
-  default = "#ffffff"
+  [[setting.option]]
+  value = "es"
+  label_key = "settings.language.options.es"
 
-  [[desktop_widget.setting]]
-  key = "date_color"
-  type = "color"
-  label_key = "settings.date_color.label"
-  default = "#ffffff"
+[[setting]]
+key = "scale"
+type = "int"
+label_key = "settings.scale.label"
+default = 100
+min = 60
+max = 200
 
-  [[desktop_widget.setting]]
-  key = "time_color"
-  type = "color"
-  label_key = "settings.time_color.label"
-  default = "#ffffff"
+[[setting]]
+key = "day_color"
+type = "color"
+label_key = "settings.day_color.label"
+default = "#ffffff"
 
-  [[desktop_widget.setting]]
-  key = "text_shadow"
-  type = "bool"
-  label_key = "settings.text_shadow.label"
-  default = true
+[[setting]]
+key = "date_color"
+type = "color"
+label_key = "settings.date_color.label"
+default = "#ffffff"
+
+[[setting]]
+key = "time_color"
+type = "color"
+label_key = "settings.time_color.label"
+default = "#ffffff"
+
+[[setting]]
+key = "text_shadow"
+type = "bool"
+label_key = "settings.text_shadow.label"
+default = true
