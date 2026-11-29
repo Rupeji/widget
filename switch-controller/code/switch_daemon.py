@@ -55,7 +55,6 @@ def get_device_label(js_path: str) -> str:
     return raw if raw else js_name
 
 
-def read_battery(js_path: str):
 LEVEL_MAP = {
     "full": 100,
     "high": 85,
