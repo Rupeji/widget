@@ -5,6 +5,7 @@
     "illustration_color": { "label": "Controller line colour" },
     "controller_body_color": { "label": "Controller body colour" },
     "input_highlight_color": { "label": "Active input colour" },
+    "show_details": { "label": "Show buttons & axes panel" },
     "show_battery": { "label": "Show battery" },
     "show_status": { "label": "Show connection status" }
   },
