@@ -4,11 +4,10 @@ local art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
--- ViewBox 160x126:
---   Fila 1 (y=2,  h=7): LT (x=28) y RT (x=106)
---   Fila 2 (y=12, h=6): LB (x=28) y RB (x=106)
---   Cuerpo del mando desplazado +6px en Y para dejar espacio limpio arriba
-local SVG_STATIC = [[<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">
+-- ViewBox 160x130:
+--   Gatillos verticales LT (x=37) y RT (x=115) arriba
+--   Bumpers horizontales LB (x=28) y RB (x=106) justo debajo
+local SVG_STATIC = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" fill="none">
   <rect x="37" y="2" width="8" height="14" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
   <rect x="115" y="2" width="8" height="14" rx="2.5" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
   <rect x="28" y="18" width="26" height="5" rx="2.2" fill="__BODY__" stroke="__COLOR__" stroke-width="2.0"/>
@@ -70,7 +69,7 @@ local function ensure_art()
   svg = string.gsub(svg, "__BODY__", body)
 
   local safe_sig = string.gsub(line .. "_" .. body, "#", "")
-  local out = dir .. "/xbox-" .. safe_sig .. ".svg"
+  local out = dir .. "/xbox-v2-" .. safe_sig .. ".svg"
   if noctalia.writeFile(out, svg) then
     if art_path and art_path ~= out then
       noctalia.removeFile(art_path)
@@ -90,7 +89,7 @@ local function render()
 
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
   local scale = width / 160.0
-  local height = math.floor(126 * scale + 0.5)
+  local height = math.floor(130 * scale + 0.5)
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then accent = "primary" end
@@ -111,7 +110,7 @@ local function render()
   end
 
   local function overlay_bar(k, x, y, w, h, color)
-    if w <= 0.4 then return nil end
+    if w <= 0.4 or h <= 0.4 then return nil end
     return ui.column({ key = k, width = width, height = height }, {
       ui.box({ height = math.max(0, px(y)) }),
       ui.row({}, {
@@ -141,35 +140,38 @@ local function render()
   end
 
   if connected then
-    -- Gatillos LT / RT (rectángulos superiores)
-    local b_lt = overlay_bar("ov_lt", 28.6, 2.6, 24.8 * lt, 5.8, accent)
+    -- Gatillos verticales LT / RT (crecen de abajo hacia arriba)
+    local lt_h = 12.8 * lt
+    local b_lt = overlay_bar("ov_lt", 37.6, 2.6 + (12.8 - lt_h), 6.8, lt_h, accent)
     if b_lt then table.insert(layers, b_lt) end
-    local b_rt = overlay_bar("ov_rt", 106.6, 2.6, 24.8 * rt, 5.8, accent)
+
+    local rt_h = 12.8 * rt
+    local b_rt = overlay_bar("ov_rt", 115.6, 2.6 + (12.8 - rt_h), 6.8, rt_h, accent)
     if b_rt then table.insert(layers, b_rt) end
 
-    -- Bumpers LB / RB (rectángulos inferiores justo encima del mando)
-    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.6, 12.6, 24.8, 4.8, accent)) end
-    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.6, 12.6, 24.8, 4.8, accent)) end
+    -- Bumpers horizontales LB / RB (justo debajo de los gatillos)
+    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.6, 18.6, 24.8, 3.8, accent)) end
+    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.6, 18.6, 24.8, 3.8, accent)) end
 
-    -- Botones centrales y frontales (desplazados +6 en Y)
-    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 33, 5.2, accent)) end
-    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 46, 3.0, accent)) end
-    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 46, 3.0, accent)) end
+    -- Botones centrales y frontales
+    if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 37, 5.2, accent)) end
+    if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 50, 3.0, accent)) end
+    if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 50, 3.0, accent)) end
 
-    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 59, 61, 2.2, accent)) end
-    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 59, 73, 2.2, accent)) end
-    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 53, 67, 2.2, accent)) end
-    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 65, 67, 2.2, accent)) end
+    if dy < 0 then table.insert(layers, overlay_dot("ov_du", 59, 65, 2.2, accent)) end
+    if dy > 0 then table.insert(layers, overlay_dot("ov_dd", 59, 77, 2.2, accent)) end
+    if dx < 0 then table.insert(layers, overlay_dot("ov_dl", 53, 71, 2.2, accent)) end
+    if dx > 0 then table.insert(layers, overlay_dot("ov_dr", 65, 71, 2.2, accent)) end
 
-    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 118, 36, 4.3, accent)) end
-    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 108.5, 45.5, 4.3, accent)) end
-    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 127.5, 45.5, 4.3, accent)) end
-    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 118, 55, 4.3, accent)) end
+    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 118, 40, 4.3, accent)) end
+    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 108.5, 49.5, 4.3, accent)) end
+    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 127.5, 49.5, 4.3, accent)) end
+    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 118, 59, 4.3, accent)) end
 
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
-    table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 46 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
-    table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 67 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_ls", 43 + lx * 6.2, 50 + ly * 6.2, is_on(s.btn_l3) and 4.5 or 2.8, l_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 71 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
   end
 
   local function pill(k, txt, on)
