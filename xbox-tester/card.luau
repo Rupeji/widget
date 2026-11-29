@@ -6,7 +6,7 @@ local rb_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
-local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
     <clipPath id="shell-clip">
       <path d="M 19 39 C 24 33, 34 31, 42 33 L 47 36 L 81 36 L 86 33 C 94 31, 104 33, 109 39 L 111 46 C 117 53, 126 80, 126 102 C 126 115, 121 121, 116 122 C 113 123, 111 121, 109 119 L 95 104 C 92 101, 89 100, 85 100 L 43 100 C 39 100, 36 101, 33 104 L 19 119 C 17 121, 15 123, 12 122 C 7 121, 2 115, 2 102 C 2 80, 11 53, 17 46 Z"/>
@@ -40,13 +40,13 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" 
   </g>
 </svg>]]
 
-local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 18.8 29.2 C 23 21.5, 35.5 18.8, 44.5 22.8 L 40.3 28.5 C 33 24.8, 24 26.5, 19.6 31.2 Z"/>
   </g>
 </svg>]]
 
-local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
+local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 83.5 22.8 C 92.5 18.8, 105 21.5, 109.2 29.2 L 108.4 31.2 C 104 26.5, 95 24.8, 87.7 28.5 Z"/>
   </g>
@@ -97,9 +97,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v10-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v10-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v10-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v11-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v11-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v11-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
