@@ -1,20 +1,22 @@
 {
   "settings": {
+    "english_language": { "label": "Idioma en inglés" },
+    "show_day": { "label": "Mostrar día" },
+    "day_font_size": { "label": "Tamaño de fuente (Día)" },
+    "day_letter_spacing": { "label": "Espaciado entre letras (Día)" },
+    "day_font_color": { "label": "Color del día" },
     "show_date": { "label": "Mostrar fecha" },
+    "date_font_size": { "label": "Tamaño de fuente (Fecha)" },
+    "date_letter_spacing": { "label": "Espaciado entre letras (Fecha)" },
+    "date_format": { "label": "Formato de fecha (%d %B %Y / %d %b %Y)" },
+    "date_font_color": { "label": "Color de la fecha" },
     "show_time": { "label": "Mostrar hora" },
-    "use_24h": { "label": "Formato 24 horas" },
+    "time_font_size": { "label": "Tamaño de fuente (Hora)" },
+    "time_letter_spacing": { "label": "Espaciado entre letras (Hora)" },
+    "use_24_hour_format": { "label": "Formato 24 horas" },
     "show_seconds": { "label": "Mostrar segundos" },
-    "language": {
-      "label": "Idioma",
-      "options": {
-        "en": "Inglés",
-        "es": "Español"
-      }
-    },
-    "scale": { "label": "Escala del reloj (%)" },
-    "day_color": { "label": "Color del día de la semana" },
-    "date_color": { "label": "Color de la fecha" },
-    "time_color": { "label": "Color de la hora" },
+    "time_character": { "label": "Carácter envolvente de hora" },
+    "time_font_color": { "label": "Color de la hora" },
     "text_shadow": { "label": "Sombra en el texto" }
   }
 }
