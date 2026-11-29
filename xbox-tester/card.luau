@@ -30,8 +30,9 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130"
   <text x="118" y="59.8" text-anchor="middle" font-family="sans-serif" font-size="5.2" font-weight="bold" fill="__COLOR__">A</text>
 </svg>]]
 
--- Capa superior: bordes completos de ambos rectángulos (se dibujan encima de los rellenos activos)
+-- Capa superior: bordes completos de ambos rectángulos (con rect transparente para asegurar el viewBox en ui.image)
 local SVG_FRAMES = [[<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">
+  <rect x="0" y="0" width="160" height="130" fill="transparent"/>
   <rect x="28" y="18" width="26" height="5.5" stroke="__COLOR__" stroke-width="1.8"/>
   <rect x="106" y="18" width="26" height="5.5" stroke="__COLOR__" stroke-width="1.8"/>
   <rect x="37" y="3" width="8" height="20.5" stroke="__COLOR__" stroke-width="1.8"/>
@@ -78,8 +79,8 @@ local function ensure_art()
   local svg_frames = string.gsub(SVG_FRAMES, "__COLOR__", line)
 
   local safe_sig = string.gsub(line .. "_" .. body, "#", "")
-  local out_base = dir .. "/xbox-base-v5-" .. safe_sig .. ".svg"
-  local out_frames = dir .. "/xbox-frames-v5-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-base-v6-" .. safe_sig .. ".svg"
+  local out_frames = dir .. "/xbox-frames-v6-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_frames, svg_frames) then
     if body_art_path and body_art_path ~= out_base then
@@ -124,13 +125,13 @@ local function render()
     })
   end
 
-  local function overlay_bar(k, x, y, w, h, color)
-    if w <= 0.2 or h <= 0.2 then return nil end
+  local function overlay_bar_px(k, left_px, top_px, w_px, h_px, color)
+    if w_px < 1 or h_px < 1 then return nil end
     return ui.column({ key = k, width = width, height = height }, {
-      ui.box({ height = math.max(0, px(y)) }),
+      ui.box({ height = math.max(0, top_px) }),
       ui.row({}, {
-        ui.box({ width = math.max(0, px(x)) }),
-        ui.box({ width = math.max(1, px(w)), height = math.max(1, px(h)), radius = 0, fill = color }),
+        ui.box({ width = math.max(0, left_px) }),
+        ui.box({ width = w_px, height = h_px, radius = 0, fill = color }),
       }),
     })
   end
@@ -156,17 +157,30 @@ local function render()
 
   if connected then
     -- 1. Primero los bumpers horizontales LB / RB (y=18..23.5)
-    if is_on(s.btn_lb) then table.insert(layers, overlay_bar("ov_lb", 28.0, 18.0, 26.0, 5.5, accent)) end
-    if is_on(s.btn_rb) then table.insert(layers, overlay_bar("ov_rb", 106.0, 18.0, 26.0, 5.5, accent)) end
+    local lb_top = px(18.0)
+    local lb_h = math.max(1, px(23.5) - lb_top)
+    if is_on(s.btn_lb) then
+      table.insert(layers, overlay_bar_px("ov_lb", px(28.0), lb_top, px(26.0), lb_h, accent))
+    end
+    if is_on(s.btn_rb) then
+      table.insert(layers, overlay_bar_px("ov_rb", px(106.0), lb_top, px(26.0), lb_h, accent))
+    end
 
-    -- 2. Encima, los gatillos verticales LT / RT (nacen en y=23.5 tocando el mando y suben hasta y=3.0)
-    local lt_h = 20.5 * lt
-    local b_lt = overlay_bar("ov_lt", 37.0, 23.5 - lt_h, 8.0, lt_h, accent)
-    if b_lt then table.insert(layers, b_lt) end
+    -- 2. Encima, los gatillos verticales LT / RT (base anclada exactamente al píxel trig_bottom = px(23.5))
+    local trig_top = px(3.0)
+    local trig_bottom = px(23.5)
+    local trig_max_h = trig_bottom - trig_top
+    local trig_w = px(8.0)
 
-    local rt_h = 20.5 * rt
-    local b_rt = overlay_bar("ov_rt", 115.0, 23.5 - rt_h, 8.0, rt_h, accent)
-    if b_rt then table.insert(layers, b_rt) end
+    local lt_h = math.floor(trig_max_h * lt + 0.5)
+    if lt_h >= 1 then
+      table.insert(layers, overlay_bar_px("ov_lt", px(37.0), trig_bottom - lt_h, trig_w, lt_h, accent))
+    end
+
+    local rt_h = math.floor(trig_max_h * rt + 0.5)
+    if rt_h >= 1 then
+      table.insert(layers, overlay_bar_px("ov_rt", px(115.0), trig_bottom - rt_h, trig_w, rt_h, accent))
+    end
 
     -- 3. Botones centrales y frontales
     if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 36, 5.2, accent)) end
