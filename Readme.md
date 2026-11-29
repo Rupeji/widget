@@ -4,7 +4,7 @@ Colección de widgets de escritorio en tiempo real para **Noctalia Shell** (API 
 
 ## 🚀 Instalación general
 
-1. Abre **Noctalia Shell** y ve a la **Tienda de complementos** (o añade este repositorio como fuente de catálogo: `https://github.com`).
+1. Abre **Noctalia Shell** y ve a la **Tienda de complementos** (o añade este repositorio como fuente de catálogo: `https://github.com/Rupeji/widget`).
 2. Busca **Audio Molon** o **Xbox Controller** e instálalos.
 3. Añade el widget de escritorio que quieras a tu pantalla y personalízalo desde sus ajustes.
 
