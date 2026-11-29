@@ -1,4 +1,16 @@
 [[plugin]]
+id = "rupeji/cool-audio-visualizer"
+name = "Cool Audio Visualizer"
+version = "1.0.0"
+author = "rupeji"
+license = "MIT"
+icon = "activity"
+description = "Visualizador de audio CAVA para el escritorio"
+plugin_api = 51
+tags = ["audio", "visualizer"]
+dependencies = ["cava"]
+
+[[plugin]]
 id = "rupeji/audio-molon"
 name = "Audio Molon"
 version = "1.0.0"
