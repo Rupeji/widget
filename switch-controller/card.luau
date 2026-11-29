@@ -10,63 +10,64 @@ local last_art_sig = nil
 local current_state = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 32.5 11.5 H 42.5 V 20.8 Q 37.5 19.6 32.5 21.4 Z" fill="__BODY__"/>
-  <path d="M 85.5 11.5 H 95.5 V 21.4 Q 90.5 19.6 85.5 20.8 Z" fill="__BODY__"/>
+  <path d="M 31.5 17.5 H 41.5 V 31.6 Q 36.5 30.8 31.5 32.6 Z" fill="__BODY__"/>
+  <path d="M 86.5 17.5 H 96.5 V 32.6 Q 91.5 30.8 86.5 31.6 Z" fill="__BODY__"/>
   <g transform="translate(0, 12)">
-    <path d="M 16.5 27.5 C 16.5 21.5, 25 18.5, 37.5 18.5 H 44.5 L 43.5 25.5 H 84.5 L 83.5 18.5 H 90.5 C 103 18.5, 111.5 21.5, 111.5 27.5 V 32.5 L 16.5 32.5 Z" fill="__BODY__"/>
-    <path d="M 16.5 27.5 C 23 25.5, 34 25.0, 43.5 25.0 H 84.5 C 94 25.0, 105 25.5, 111.5 27.5 L 112 31.5 C 118.5 40, 125 65, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 65, 9.5 40, 16 31.5 Z" fill="__BODY__"/>
-    <path d="M 9.8 45.5 L 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 71, 6.0 56.5, 9.8 45.5 Z" fill="__GRIP__"/>
-    <path d="M 118.2 45.5 L 93.5 85.5 L 104 98.5 C 106.5 101.5, 109.5 104.2, 113.5 103.5 C 119.5 102.5, 125 96.5, 125 84.5 C 125 71, 122.0 56.5, 118.2 45.5 Z" fill="__GRIP__"/>
+    <path d="M 13.8 41.5 C 14.5 29.5, 24.5 20.0, 44.5 19.2 L 43.5 23.8 C 28.5 25.2, 19.5 32.2, 15.2 42.5 Z" fill="__BODY__"/>
+    <path d="M 114.2 41.5 C 113.5 29.5, 103.5 20.0, 83.5 19.2 L 84.5 23.8 C 99.5 25.2, 108.5 32.2, 112.8 42.5 Z" fill="__BODY__"/>
+    <path d="M 15.2 42.5 C 19.5 27.5, 36.5 19.5, 64 19.5 C 91.5 19.5, 108.5 27.5, 112.8 42.5 C 119.5 55, 125 71, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 71, 8.5 55, 15.2 42.5 Z" fill="__BODY__"/>
+    <path d="M 12.2 49.5 L 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 73, 6.5 60.5, 12.2 49.5 Z" fill="__GRIP__"/>
+    <path d="M 115.8 49.5 L 93.5 85.5 L 104 98.5 C 106.5 101.5, 109.5 104.2, 113.5 103.5 C 119.5 102.5, 125 96.5, 125 84.5 C 125 73, 121.5 60.5, 115.8 49.5 Z" fill="__GRIP__"/>
   </g>
 </svg>]]
 
 local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M 32.5 11.5 H 42.5 V 20.8 Q 37.5 19.6 32.5 21.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M 85.5 11.5 H 95.5 V 21.4 Q 90.5 19.6 85.5 20.8 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 31.5 17.5 H 41.5 V 31.6 Q 36.5 30.8 31.5 32.6 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M 86.5 17.5 H 96.5 V 32.6 Q 91.5 30.8 86.5 31.6 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 12)">
-    <path d="M 16.2 31.0 C 16.2 22.5, 24.5 18.5, 37.5 18.5 H 44.5 L 43.5 25.0" stroke="__COLOR__" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 111.8 31.0 C 111.8 22.5, 103.5 18.5, 90.5 18.5 H 83.5 L 84.5 25.0" stroke="__COLOR__" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 16.5 27.5 C 23 25.5, 34 25.0, 43.5 25.0 H 84.5 C 94 25.0, 105 25.5, 111.5 27.5 L 112 31.5 C 118.5 40, 125 65, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 65, 9.5 40, 16 31.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-    <line x1="9.8" y1="45.5" x2="34.5" y2="85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
-    <line x1="118.2" y1="45.5" x2="93.5" y2="85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
+    <path d="M 13.8 41.5 C 14.5 29.5, 24.5 20.0, 44.5 19.2 L 43.5 23.8" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 114.2 41.5 C 113.5 29.5, 103.5 20.0, 83.5 19.2 L 84.5 23.8" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 15.2 42.5 C 19.5 27.5, 36.5 19.5, 64 19.5 C 91.5 19.5, 108.5 27.5, 112.8 42.5 C 119.5 55, 125 71, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 71, 8.5 55, 15.2 42.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
+    <line x1="12.2" y1="49.5" x2="34.5" y2="85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
+    <line x1="115.8" y1="49.5" x2="93.5" y2="85.5" stroke="__COLOR__" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
     <circle cx="51.5" cy="34.5" r="2.7" stroke="__COLOR__" stroke-width="1.8"/>
     <circle cx="76.5" cy="34.5" r="2.7" stroke="__COLOR__" stroke-width="1.8"/>
     <rect x="53.8" y="42.5" width="5.0" height="5.0" rx="0.9" stroke="__COLOR__" stroke-width="1.8"/>
     <circle cx="71.7" cy="45.0" r="2.8" stroke="__COLOR__" stroke-width="1.8"/>
-    <circle cx="29.5" cy="43.5" r="10.4" stroke="__COLOR__" stroke-width="2.1"/>
-    <circle cx="29.5" cy="43.5" r="6.6" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
-    <circle cx="80.5" cy="64.5" r="10.4" stroke="__COLOR__" stroke-width="2.1"/>
-    <circle cx="80.5" cy="64.5" r="6.6" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="30.0" cy="43.5" r="10.2" stroke="__COLOR__" stroke-width="2.1"/>
+    <circle cx="30.0" cy="43.5" r="6.5" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
+    <circle cx="80.5" cy="64.5" r="10.2" stroke="__COLOR__" stroke-width="2.1"/>
+    <circle cx="80.5" cy="64.5" r="6.5" stroke="__COLOR__" stroke-opacity="0.55" stroke-width="1.4"/>
     <path d="M 45.5 55.5 H 49.5 V 61.5 H 55.5 V 65.5 H 49.5 V 71.5 H 45.5 V 65.5 H 39.5 V 61.5 H 45.5 Z" stroke="__COLOR__" stroke-width="2.0" stroke-linejoin="round"/>
-    <circle cx="97.5" cy="35.5" r="4.0" stroke="__COLOR__" stroke-width="2.0"/>
-    <circle cx="88.5" cy="45.0" r="4.0" stroke="__COLOR__" stroke-width="2.0"/>
-    <circle cx="106.5" cy="45.0" r="4.0" stroke="__COLOR__" stroke-width="2.0"/>
-    <circle cx="97.5" cy="54.5" r="4.0" stroke="__COLOR__" stroke-width="2.0"/>
-    <text x="97.5" y="37.0" text-anchor="middle" font-family="sans-serif" font-size="4.3" font-weight="bold" fill="__COLOR__">X</text>
-    <text x="88.5" y="46.5" text-anchor="middle" font-family="sans-serif" font-size="4.3" font-weight="bold" fill="__COLOR__">Y</text>
-    <text x="106.5" y="46.5" text-anchor="middle" font-family="sans-serif" font-size="4.3" font-weight="bold" fill="__COLOR__">A</text>
-    <text x="97.5" y="56.0" text-anchor="middle" font-family="sans-serif" font-size="4.3" font-weight="bold" fill="__COLOR__">B</text>
+    <circle cx="96.5" cy="34.5" r="3.9" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="87.8" cy="43.5" r="3.9" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="105.2" cy="43.5" r="3.9" stroke="__COLOR__" stroke-width="2.0"/>
+    <circle cx="96.5" cy="52.5" r="3.9" stroke="__COLOR__" stroke-width="2.0"/>
+    <text x="96.5" y="36.0" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="bold" fill="__COLOR__">X</text>
+    <text x="87.8" y="45.0" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="bold" fill="__COLOR__">Y</text>
+    <text x="105.2" y="45.0" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="bold" fill="__COLOR__">A</text>
+    <text x="96.5" y="54.0" text-anchor="middle" font-family="sans-serif" font-size="4.2" font-weight="bold" fill="__COLOR__">B</text>
   </g>
 </svg>]]
 
 local SVG_L = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
-    <path fill="__ACCENT__" d="M 16.2 31.0 C 16.2 22.5, 24.5 18.5, 37.5 18.5 H 44.5 L 43.5 25.0 C 34 25.0, 23 25.5, 16.5 27.5 Z"/>
+    <path fill="__ACCENT__" d="M 13.8 41.5 C 14.5 29.5, 24.5 20.0, 44.5 19.2 L 43.5 23.8 C 28.5 25.2, 19.5 32.2, 15.2 42.5 Z"/>
   </g>
 </svg>]]
 
 local SVG_R = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
-    <path fill="__ACCENT__" d="M 111.8 31.0 C 111.8 22.5, 103.5 18.5, 90.5 18.5 H 83.5 L 84.5 25.0 C 94 25.0, 105 25.5, 111.5 27.5 Z"/>
+    <path fill="__ACCENT__" d="M 114.2 41.5 C 113.5 29.5, 103.5 20.0, 83.5 19.2 L 84.5 23.8 C 99.5 25.2, 108.5 32.2, 112.8 42.5 Z"/>
   </g>
 </svg>]]
 
 local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path fill="__ACCENT__" d="M 32.5 11.5 H 42.5 V 20.8 Q 37.5 19.6 32.5 21.4 Z"/>
+  <path fill="__ACCENT__" d="M 31.5 17.5 H 41.5 V 31.6 Q 36.5 30.8 31.5 32.6 Z"/>
 </svg>]]
 
 local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path fill="__ACCENT__" d="M 85.5 11.5 H 95.5 V 21.4 Q 90.5 19.6 85.5 20.8 Z"/>
+  <path fill="__ACCENT__" d="M 86.5 17.5 H 96.5 V 32.6 Q 91.5 30.8 86.5 31.6 Z"/>
 </svg>]]
 local function valid_hex(c)
   return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
@@ -126,12 +127,12 @@ local function ensure_base_art()
   local svg_zr = string.gsub(SVG_ZR, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/switch-pro-base-v4-" .. safe_sig .. ".svg"
-  local out_lines = dir .. "/switch-pro-lines-v4-" .. safe_sig .. ".svg"
-  local out_l = dir .. "/switch-pro-l-v4-" .. safe_sig .. ".svg"
-  local out_r = dir .. "/switch-pro-r-v4-" .. safe_sig .. ".svg"
-  local out_zl = dir .. "/switch-pro-zl-v4-" .. safe_sig .. ".svg"
-  local out_zr = dir .. "/switch-pro-zr-v4-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/switch-pro-base-v5-" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/switch-pro-lines-v5-" .. safe_sig .. ".svg"
+  local out_l = dir .. "/switch-pro-l-v5-" .. safe_sig .. ".svg"
+  local out_r = dir .. "/switch-pro-r-v5-" .. safe_sig .. ".svg"
+  local out_zl = dir .. "/switch-pro-zl-v5-" .. safe_sig .. ".svg"
+  local out_zr = dir .. "/switch-pro-zr-v5-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base)
     and noctalia.writeFile(out_lines, svg_lines)
@@ -282,16 +283,16 @@ local function render()
     if is_on(s.btn_capture) then table.insert(layers, overlay_rect("ov_cap", 54.4, 55.1, 58.2, 58.9, accent)) end
     if is_on(s.btn_home) then table.insert(layers, overlay_dot("ov_hm", 71.7, 57.0, 2.2, accent)) end
 
-    -- 5. Botones frontales Nintendo (+12 en Y): X (97.5, 47.5), Y (88.5, 57.0), A (106.5, 57.0), B (97.5, 66.5)
-    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 97.5, 47.5, 3.2, accent)) end
-    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 88.5, 57.0, 3.2, accent)) end
-    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 106.5, 57.0, 3.2, accent)) end
-    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 97.5, 66.5, 3.2, accent)) end
+    -- 5. Botones frontales Nintendo (+12 en Y): X (96.5, 46.5), Y (87.8, 55.5), A (105.2, 55.5), B (96.5, 64.5)
+    if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 96.5, 46.5, 3.1, accent)) end
+    if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 87.8, 55.5, 3.1, accent)) end
+    if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 105.2, 55.5, 3.1, accent)) end
+    if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 96.5, 64.5, 3.1, accent)) end
 
-    -- 6. Joysticks (+12 en Y): LS (29.5, 55.5) y RS (80.5, 76.5)
+    -- 6. Joysticks (+12 en Y): LS (30.0, 55.5) y RS (80.5, 76.5)
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
-    table.insert(layers, overlay_dot("ov_ls", 29.5 + lx * 6.2, 55.5 + ly * 6.2, is_on(s.btn_l3) and 4.6 or 2.9, l_moved and accent or "on_surface"))
+    table.insert(layers, overlay_dot("ov_ls", 30.0 + lx * 6.2, 55.5 + ly * 6.2, is_on(s.btn_l3) and 4.6 or 2.9, l_moved and accent or "on_surface"))
     table.insert(layers, overlay_dot("ov_rs", 80.5 + rx * 6.2, 76.5 + ry * 6.2, is_on(s.btn_r3) and 4.6 or 2.9, r_moved and accent or "on_surface"))
   end
 
