@@ -1,8 +1,16 @@
 {
   "settings": {
+    "show_date": { "label": "Show date" },
+    "show_time": { "label": "Show time" },
     "use_24h": { "label": "24-hour format" },
     "show_seconds": { "label": "Show seconds" },
-    "uppercase_english": { "label": "English day & month names (Mond style)" },
+    "language": {
+      "label": "Language",
+      "options": {
+        "en": "English",
+        "es": "Spanish"
+      }
+    },
     "scale": { "label": "Clock scale (%)" },
     "day_color": { "label": "Weekday colour" },
     "date_color": { "label": "Date colour" },
