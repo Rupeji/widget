@@ -2,6 +2,8 @@
 
 Visualizador y tester en tiempo real para mandos de **Xbox** en el escritorio de **Noctalia Shell** (API 51+).
 
+![Vista previa de Xbox Controller](preview.png)
+
 ## Características
 
 - **Visualización en vivo**: Ilumina al instante los botones frontales (`A`, `B`, `X`, `Y`), `LB`/`RB`, `View`, `Menu`, botón `Xbox`, cruceta y pulsaciones de sticks (`L3`/`R3`).
