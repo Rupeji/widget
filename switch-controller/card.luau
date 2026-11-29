@@ -9,7 +9,17 @@ local zr_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
-local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_BASE = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+  <path d="M 27.5 16.5 H 36.5 V 30.2 H 27.5 Z" fill="__BODY__"/>
+  <path d="M 91.5 16.5 H 100.5 V 30.2 H 91.5 Z" fill="__BODY__"/>
+  <g transform="translate(0, 12)">
+    <path d="M 8.2 51.0 C 12.2 34.5, 18.0 19.0, 28.5 18.2 H 39.0 L 43.0 21.5 H 85.0 L 89.0 18.2 H 99.5 C 110.0 19.0, 115.8 34.5, 119.8 51.0 C 123.5 66.0, 125 76.0, 125 84.5 C 125 96.5, 119.5 102.5, 113.5 103.5 C 109.5 104.2, 106.5 101.5, 104 98.5 L 93.5 85.5 C 91 82.8, 88 82, 84.5 82 H 43.5 C 40 82, 37 82.8, 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 76.0, 4.5 66.0, 8.2 51.0 Z" fill="__BODY__"/>
+    <path d="M 8.2 51.0 L 34.5 85.5 L 24 98.5 C 21.5 101.5, 18.5 104.2, 14.5 103.5 C 8.5 102.5, 3 96.5, 3 84.5 C 3 76.0, 4.5 66.0, 8.2 51.0 Z" fill="__GRIP__"/>
+    <path d="M 119.8 51.0 L 93.5 85.5 L 104 98.5 C 106.5 101.5, 109.5 104.2, 113.5 103.5 C 119.5 102.5, 125 96.5, 125 84.5 C 125 76.0, 123.5 66.0, 119.8 51.0 Z" fill="__GRIP__"/>
+  </g>
+</svg>]]
+
+local SVG_LINES = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <path d="M 27.5 16.5 H 36.5 V 30.2 H 27.5 Z" stroke="__COLOR__" stroke-width="2.0" stroke-linejoin="round"/>
   <path d="M 91.5 16.5 H 100.5 V 30.2 H 91.5 Z" stroke="__COLOR__" stroke-width="2.0" stroke-linejoin="round"/>
   <g transform="translate(0, 12)">
@@ -38,23 +48,23 @@ local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128
   </g>
 </svg>]]
 
-local SVG_L = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_L = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
     <path fill="__ACCENT__" d="M 13.2 35.5 C 16.2 24.5, 20.8 18.6, 28.5 18.2 H 39.0 L 43.0 21.5 C 27.8 21.8, 18.2 25.2, 13.2 35.5 Z"/>
   </g>
 </svg>]]
 
-local SVG_R = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_R = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 12)">
     <path fill="__ACCENT__" d="M 114.8 35.5 C 111.8 24.5, 107.2 18.6, 99.5 18.2 H 89.0 L 85.0 21.5 C 100.2 21.8, 109.8 25.2, 114.8 35.5 Z"/>
   </g>
 </svg>]]
 
-local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_ZL = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <path fill="__ACCENT__" d="M 27.5 16.5 H 36.5 V 30.2 H 27.5 Z"/>
 </svg>]]
 
-local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_ZR = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
   <path fill="__ACCENT__" d="M 91.5 16.5 H 100.5 V 30.2 H 91.5 Z"/>
 </svg>]]
 local function valid_hex(c)
@@ -115,12 +125,12 @@ local function ensure_base_art()
   local svg_zr = string.gsub(SVG_ZR, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/switch-pro-base-v13" .. safe_sig .. ".svg"
-  local out_lines = dir .. "/switch-pro-lines-v13-" .. safe_sig .. ".svg"
-  local out_l = dir .. "/switch-pro-l-v13-" .. safe_sig .. ".svg"
-  local out_r = dir .. "/switch-pro-r-v13-" .. safe_sig .. ".svg"
-  local out_zl = dir .. "/switch-pro-zl-v13-" .. safe_sig .. ".svg"
-  local out_zr = dir .. "/switch-pro-zr-v13-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/switch-pro-base-v14" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/switch-pro-lines-v14-" .. safe_sig .. ".svg"
+  local out_l = dir .. "/switch-pro-l-v14-" .. safe_sig .. ".svg"
+  local out_r = dir .. "/switch-pro-r-v14-" .. safe_sig .. ".svg"
+  local out_zl = dir .. "/switch-pro-zl-v14-" .. safe_sig .. ".svg"
+  local out_zr = dir .. "/switch-pro-zr-v14-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base)
     and noctalia.writeFile(out_lines, svg_lines)
