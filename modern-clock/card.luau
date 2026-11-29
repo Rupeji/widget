@@ -60,20 +60,20 @@ local function ensure_fonts()
   body_font_family = try_load_font({ "assets/Quicksand.ttf", "assets/Quicksand-Regular.ttf" })
 end
 
-local function format_localized_date(fmt, now, use_en)
+local function format_localized_date(fmt, now, use_es)
   local wday = now.wday or 1
   local month = now.month or 1
   local res = fmt
-  res = string.gsub(res, "%%A", use_en and DAYS_EN[wday] or DAYS_ES[wday])
-  res = string.gsub(res, "%%B", use_en and MONTHS_EN[month] or MONTHS_ES[month])
-  res = string.gsub(res, "%%b", use_en and MONTHS_EN_SHORT[month] or MONTHS_ES_SHORT[month])
+  res = string.gsub(res, "%%A", use_es and DAYS_ES[wday] or DAYS_EN[wday])
+  res = string.gsub(res, "%%B", use_es and MONTHS_ES[month] or MONTHS_EN[month])
+  res = string.gsub(res, "%%b", use_es and MONTHS_ES_SHORT[month] or MONTHS_EN_SHORT[month])
   return string.upper(os.date(res, os.time(now)))
 end
 
 local function render()
   ensure_fonts()
 
-  local use_en = bool_cfg("english_language", true)
+  local use_es = bool_cfg("spanish_language", false)
   local show_day = bool_cfg("show_day", true)
   local show_date = bool_cfg("show_date", true)
   local show_time = bool_cfg("show_time", true)
@@ -108,7 +108,7 @@ local function render()
   local children = {}
 
   if show_day then
-    local day_raw = use_en and DAYS_EN[wday] or DAYS_ES[wday]
+    local day_raw = use_es and DAYS_ES[wday] or DAYS_EN[wday]
     local day_props = {
       key = "mond-day",
       text = space_chars(day_raw, day_spacing),
@@ -124,7 +124,7 @@ local function render()
   end
 
   if show_date then
-    local date_raw = format_localized_date(date_fmt, now, use_en)
+    local date_raw = format_localized_date(date_fmt, now, use_es)
     local date_props = {
       key = "mond-date",
       text = space_chars(date_raw, date_spacing),
