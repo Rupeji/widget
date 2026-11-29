@@ -2,7 +2,7 @@
 
 Visualizador de espectro de audio en tiempo real para el escritorio de **Noctalia Shell** (API 51+), impulsado por **CAVA**.
 
-![Vista previa de Audio Molon](preview.png)
+![Vista previa de Cool Audio Visualizer](preview.png)
 
 ## Características
 
