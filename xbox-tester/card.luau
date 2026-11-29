@@ -28,8 +28,8 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
     <text x="107" y="48.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">B</text>
     <text x="98" y="58.5" text-anchor="middle" font-family="sans-serif" font-size="4.4" font-weight="bold" fill="__COLOR__">A</text>
   </g>
-  <rect x="27.5" y="13" width="7" height="19" fill="__BODY__"/>
-  <rect x="93.5" y="13" width="7" height="19" fill="__BODY__"/>
+  <rect x="27.5" y="20" width="7" height="17" fill="__BODY__"/>
+  <rect x="93.5" y="20" width="7" height="17" fill="__BODY__"/>
 </svg>]]
 
 local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
@@ -78,16 +78,16 @@ local function ensure_base_art()
   local sig = line .. "|" .. body .. "|" .. acc
   if body_art_path ~= nil and last_art_sig == sig then return end
 
-  local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
+  local  = string.gsub(SVG_BASE, "__COLOR__", line)
   svg_base = string.gsub(svg_base, "__BODY__", body)
 
   local svg_lb = string.gsub(SVG_LB, "__ACCENT__", acc)
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v4-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v4-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v4-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v5-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v5-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v5-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -188,9 +188,9 @@ local function render()
 
   local lt_left = px(27.5)
   local rt_left = px(93.5)
-  local trig_top = px(18.0)
+  local trig_top = px(20.0)
   local trig_w = px(7.0)
-  local trig_h = math.max(1, px(36.0) - trig_top)
+  local trig_h = math.max(1, px(37.5) - trig_top)
 
   if connected then
     -- 1. Relleno curvo exacto dentro del hombro LB / RB
@@ -245,7 +245,7 @@ local function render()
   end
 
   -- 4. Bordes de los gatillos verticales LT y RT
-  local bw = math.max(1, px(1.6))
+  local bw = math.max(2, px(2.3))
   table.insert(layers, placed_box("bd_lt", lt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
   table.insert(layers, placed_box("bd_rt", rt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
 
