@@ -17,33 +17,48 @@ BTN_MAP = {
     8: "btn_xbox", 9: "btn_l3", 10: "btn_r3",
 }
 
+EXCLUDED_VENDORS = {"057e", "054c"}
+EXCLUDED_KEYWORDS = ("nintendo", "switch", "joy-con", "pro controller", "dualshock", "dualsense", "playstation")
+XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "37d7", "1bad", "0738"}
+XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft")
 
-def is_real_gamepad(js_path: str) -> bool:
-    js_name = os.path.basename(js_path)
-    cap_key = f"/sys/class/input/{js_name}/device/capabilities/key"
+
+def read_sysfs(path: str) -> str:
     try:
-        with open(cap_key) as f:
-            words = [int(w, 16) for w in f.read().strip().split()]
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def is_xbox_gamepad(js_path: str) -> bool:
+    js_name = os.path.basename(js_path)
+    base = f"/sys/class/input/{js_name}/device"
+    cap_key = f"{base}/capabilities/key"
+    try:
+        words = [int(w, 16) for w in read_sysfs(cap_key).split()]
         word_idx = 304 // 64
         bit_idx = 304 % 64
-        if len(words) > word_idx:
-            return (words[len(words) - 1 - word_idx] & (1 << bit_idx)) != 0
-    except (OSError, ValueError):
-        pass
-    return False
+        if len(words) <= word_idx or (words[len(words) - 1 - word_idx] & (1 << bit_idx)) == 0:
+            return False
+    except ValueError:
+        return False
+
+    vendor = read_sysfs(f"{base}/id/vendor").lower()
+    name = read_sysfs(f"{base}/name").lower()
+
+    if vendor in EXCLUDED_VENDORS:
+        return False
+    if any(kw in name for kw in EXCLUDED_KEYWORDS):
+        return False
+
+    return vendor in XBOX_VENDORS or any(kw in name for kw in XBOX_KEYWORDS)
 
 
 def get_device_label(js_path: str) -> str:
     js_name = os.path.basename(js_path)
-    name_file = f"/sys/class/input/{js_name}/device/name"
-    try:
-        with open(name_file) as f:
-            raw = f.read().strip()
-            if raw:
-                return raw
-    except OSError:
-        pass
-    return js_name
+    raw = read_sysfs(f"/sys/class/input/{js_name}/device/name")
+    return raw if raw else js_name
 
 
 def find_device(preferred_index: int):
@@ -52,7 +67,7 @@ def find_device(preferred_index: int):
         if os.path.exists(preferred):
             return preferred
     for dev in sorted(glob.glob("/dev/input/js*")):
-        if is_real_gamepad(dev):
+        if is_xbox_gamepad(dev):
             return dev
     return None
 
