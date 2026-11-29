@@ -5,6 +5,7 @@
     "illustration_color": { "label": "Color de línea del mando" },
     "controller_body_color": { "label": "Color de relleno del mando" },
     "input_highlight_color": { "label": "Color de botones activos" },
+    "show_details": { "label": "Mostrar panel de botones y ejes" },
     "show_battery": { "label": "Mostrar batería" },
     "show_status": { "label": "Mostrar estado de conexión" }
   },
