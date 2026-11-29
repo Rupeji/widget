@@ -6,8 +6,7 @@ local rb_art_path = nil
 local last_art_sig = nil
 local current_state = nil
 
--- Nuevo diseño de mando (viewBox 128x128: espacio superior para LT/RT verticales formando T invertida con LB/RB curvos)
-local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
   <defs>
     <clipPath id="shell-clip">
       <path d="M 19 39 C 24 33, 34 31, 42 33 L 47 36 L 81 36 L 86 33 C 94 31, 104 33, 109 39 L 111 46 C 117 53, 126 80, 126 102 C 126 115, 121 121, 116 122 C 113 123, 111 121, 109 119 L 95 104 C 92 101, 89 100, 85 100 L 43 100 C 39 100, 36 101, 33 104 L 19 119 C 17 121, 15 123, 12 122 C 7 121, 2 115, 2 102 C 2 80, 11 53, 17 46 Z"/>
@@ -21,7 +20,11 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
     <path fill="__COLOR__" d="M89,52a5,5,0,1,0-5-5A5,5,0,0,0,89,52Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,89,44Z"/>
     <path fill="__COLOR__" d="M107,42a5,5,0,1,0,5,5A5,5,0,0,0,107,42Zm0,8a3,3,0,1,1,3-3A3,3,0,0,1,107,50Z"/>
     <path fill="__COLOR__" d="M98,42a5,5,0,1,0-5-5A5,5,0,0,0,98,42Zm0-8a3,3,0,1,1-3,3A3,3,0,0,1,98,34Z"/>
-    <path fill="__COLOR__" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
+  </g>
+  <g clip-path="url(#shell-clip)" transform="translate(0, 13)">
+    <path fill="__COLOR__" stroke="__STROKE_TRIM__" stroke-width="1.9" stroke-linejoin="round" d="M112.89,33.09c-.23-.21-.53-.48-.89-.78V29.65a8,8,0,0,0-3.09-6.32A30.78,30.78,0,0,0,90,17a11.86,11.86,0,0,0-4.89,1.21A14.91,14.91,0,0,0,81.18,21H46.82a14.91,14.91,0,0,0-3.92-2.79A11.86,11.86,0,0,0,38,17a30.79,30.79,0,0,0-18.91,6.33A8,8,0,0,0,16,29.65v2.66c-.36.31-.67.58-.89.78A6.68,6.68,0,0,0,14,34.33C8.45,42.72,0,68.8,0,89c0,14.47,5,19.95,9.21,22a5.83,5.83,0,0,0,2.55.59A6,6,0,0,0,16,109.81L32.73,93.1a13.91,13.91,0,0,1,9.9-4.1H85.37a13.91,13.91,0,0,1,9.9,4.1L112,109.81a6,6,0,0,0,6.81,1.18c4.2-2,9.21-7.52,9.21-22,0-20.2-8.45-46.28-14-54.68A6.66,6.66,0,0,0,112.89,33.09Zm-26-11.3A8.06,8.06,0,0,1,90,21a26.75,26.75,0,0,1,16.45,5.48A4,4,0,0,1,108,29.3,32,32,0,0,0,95.3,24.24a7.93,7.93,0,0,0-6.58,2.09l-1.17,1.1-2.92-4.17A10.91,10.91,0,0,1,86.89,21.79ZM81,25l3.64,5.2-8.23,7.72A4,4,0,0,1,73.63,39H54.37a4,4,0,0,1-2.74-1.08L43.4,30.2,47,25ZM21.55,26.48A26.75,26.75,0,0,1,38,21a8.05,8.05,0,0,1,3.12.79,10.91,10.91,0,0,1,2.27,1.48l-2.92,4.17-1.18-1.1a7.92,7.92,0,0,0-6.58-2.09A32,32,0,0,0,20,29.3,4,4,0,0,1,21.55,26.48ZM117,107.39a2,2,0,0,1-2.23-.42L98.1,90.27A17.88,17.88,0,0,0,85.37,85H42.63A17.88,17.88,0,0,0,29.9,90.27L13.19,107a2,2,0,0,1-2.23.42c-2.6-1.26-7-5.33-7-18.39,0-21,8.83-45.65,13.37-52.46a2.72,2.72,0,0,1,.44-.5c1.71-1.56,7.88-6.76,15.46-7.85a3.78,3.78,0,0,1,.54,0,4,4,0,0,1,2.74,1.09L48.9,40.84A8,8,0,0,0,54.37,43H73.63a8,8,0,0,0,5.47-2.16L91.46,29.25a4,4,0,0,1,3.27-1.05c7.58,1.09,13.75,6.28,15.46,7.85h0a2.7,2.7,0,0,1,.44.5C115.17,43.35,124,68,124,89,124,102.06,119.64,106.13,117,107.39Z"/>
+  </g>
+  <g transform="translate(0, 13)">
     <path fill="__COLOR__" d="M64,38a6,6,0,1,0-6-6A6,6,0,0,0,64,38Zm0-10a4,4,0,1,1-4,4A4,4,0,0,1,64,28Z"/>
     <path fill="__COLOR__" d="M73,52a4,4,0,1,0-4-4A4,4,0,0,0,73,52Zm0-6a2,2,0,1,1-2,2A2,2,0,0,1,73,46Z"/>
     <path fill="__COLOR__" d="M55,44a4,4,0,1,0,4,4A4,4,0,0,0,55,44Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,55,50Z"/>
@@ -37,18 +40,17 @@ local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"
   </g>
 </svg>]]
 
-local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_LB = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M 19.5 27.5 C 24 21, 35 19, 43.8 22.8 L 40.3 27.8 C 33 24.5, 24.5 26, 20.2 30.2 Z"/>
+    <path fill="__ACCENT__" d="M 18.8 29.2 C 23 21.5, 35.5 18.8, 44.5 22.8 L 40.3 28.5 C 33 24.8, 24 26.5, 19.6 31.2 Z"/>
   </g>
 </svg>]]
 
-local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
-    <path fill="__ACCENT__" d="M 84.2 22.8 C 93 19, 104 21, 108.5 27.5 L 107.8 30.2 C 103.5 26, 95 24.5, 87.7 27.8 Z"/>
+    <path fill="__ACCENT__" d="M 83.5 22.8 C 92.5 18.8, 105 21.5, 109.2 29.2 L 108.4 31.2 C 104 26.5, 95 24.8, 87.7 28.5 Z"/>
   </g>
 </svg>]]
-
 local function valid_hex(c)
   return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
     or string.match(tostring(c), "^#%x%x%x$") ~= nil
@@ -80,21 +82,24 @@ local function ensure_base_art()
   if not dir then return end
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local fill_on = bool_cfg("show_body_fill", true)
-  local body = fill_on and svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035") or "none"
+  local raw_body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
+  local body = fill_on and raw_body or "none"
+  local stroke_trim = fill_on and raw_body or "#181a1d"
   local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
-  local sig = line .. "|" .. body .. "|" .. acc
+  local sig = line .. "|" .. body .. "|" .. stroke_trim .. "|" .. acc
   if body_art_path ~= nil and last_art_sig == sig then return end
 
   local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
   svg_base = string.gsub(svg_base, "__BODY__", body)
+  svg_base = string.gsub(svg_base, "__STROKE_TRIM__", stroke_trim)
 
   local svg_lb = string.gsub(SVG_LB, "__ACCENT__", acc)
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v9-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v9-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v9-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v10-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v10-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v10-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -119,9 +124,6 @@ local function render()
   local scale = width / 128.0
   local height = math.floor(128 * scale + 0.5)
 
-  local line_color = tostring(noctalia.getConfig("illustration_color") or "#e8ebef")
-  if line_color == "" then line_color = "#e8ebef" end
-
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then accent = "primary" end
 
@@ -136,26 +138,6 @@ local function render()
       ui.row({ key = k .. "_row", width = width, height = d, align = "start" }, {
         ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
         ui.box({ key = k .. "_dot", width = d, height = d, radius = math.floor(d / 2), fill = color }),
-      }),
-    })
-  end
-
-  local function placed_box(k, left_px, top_px, w_px, h_px, fill_c, border_c, bw)
-    local w = math.max(1, w_px)
-    local h = math.max(1, h_px)
-    return ui.column({ key = k, width = width, height = height, align = "start" }, {
-      ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
-      ui.row({ key = k .. "_row", width = width, height = h, align = "start" }, {
-        ui.box({ key = k .. "_sp_h", width = math.max(0, left_px), height = 1 }),
-        ui.box({
-          key = k .. "_box",
-          width = w,
-          height = h,
-          radius = 0,
-          fill = fill_c,
-          border = border_c,
-          borderWidth = bw or 0,
-        }),
       }),
     })
   end
@@ -183,21 +165,11 @@ local function render()
   local dy = tonumber(s.dy) or 0
 
   local layers = {}
-  if body_art_path then
-    table.insert(layers, ui.image({
-      key = "xbox-art",
-      path = body_art_path,
-      width = width,
-      height = height,
-      fit = "contain",
-    }))
-  end
-
   local lt_left = px(27.5)
   local rt_left = px(93.5)
   local trig_top = px(18.5)
   local trig_w = px(7.0)
-  local trig_h = math.max(1, px(35.8) - trig_top)
+  local trig_h = math.max(1, px(36.0) - trig_top)
 
   if connected then
     -- 1. Relleno analógico LT / RT (va debajo del contorno blanco del hombro para que su base siga la curva exacta)
@@ -239,13 +211,6 @@ local function render()
       }))
     end
 
-    -- 2. Gatillos verticales LT / RT apoyados directamente sobre el cuerpo del mando (formando T invertida)
-    local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
-    if b_lt then table.insert(layers, b_lt) end
-
-    local b_rt = placed_trigger("ov_rt", rt_left, trig_top, trig_w, trig_h, rt, accent)
-    if b_rt then table.insert(layers, b_rt) end
-
     -- 3. Botones centrales (+13 en Y): Xbox (64,45), View (55,61), Menu (73,61)
     if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 64, 45, 4.2, accent)) end
     if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 55, 61, 2.3, accent)) end
@@ -269,9 +234,6 @@ local function render()
     table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 60 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
     table.insert(layers, overlay_dot("ov_rs", 81 + rx * 6.5, 82 + ry * 6.5, is_on(s.btn_r3) and 4.8 or 3.0, r_moved and accent or "on_surface"))
   end
-
-  -- 4. Bordes de los gatillos verticales LT y RT
-
 
   local function pill(k, txt, on)
     return ui.row({
