@@ -2,8 +2,6 @@
 
 local body_art_path = nil
 local last_art_sig = nil
-local last_top_sig = nil
-local top_art_path = nil
 local current_state = nil
 
 -- Capa base: cuerpo del mando y fondo oscuro de los 4 rectángulos superiores
@@ -69,7 +67,7 @@ local function ensure_base_art()
   svg_base = string.gsub(svg_base, "__BODY__", body)
 
   local safe_sig = string.gsub(line .. "_" .. body, "#", "")
-  local out_base = dir .. "/xbox-base-v7-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-base-v8-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) then
     if body_art_path and body_art_path ~= out_base then
@@ -80,57 +78,6 @@ local function ensure_base_art()
   end
 end
 
-local function build_top_svg(line_hex, accent_hex, lb_on, rb_on, lt, rt)
-  local dir = noctalia.pluginDataDir()
-  if not dir then return nil end
-
-  -- Cuantizamos LT/RT en pasos enteros (0..41) para no reescribir disco en micro-vibraciones del stick/gatillo
-  local lt_step = math.floor(lt * 41 + 0.5)
-  local rt_step = math.floor(rt * 41 + 0.5)
-  local sig = string.format("%s|%s|%d|%d|%d|%d", line_hex, accent_hex, lb_on and 1 or 0, rb_on and 1 or 0, lt_step, rt_step)
-  if top_art_path ~= nil and last_top_sig == sig then
-    return top_art_path
-  end
-
-  local parts = {
-    '<svg xmlns="http://w3.org" viewBox="0 0 160 130" fill="none">',
-  }
-
-  -- 1. Rellenos de bumpers LB / RB (y=18..23.5)
-  if lb_on then
-    table.insert(parts, string.format('<rect x="28" y="18" width="26" height="5.5" fill="%s"/>', accent_hex))
-  end
-  if rb_on then
-    table.insert(parts, string.format('<rect x="106" y="18" width="26" height="5.5" fill="%s"/>', accent_hex))
-  end
-
-  -- 2. Rellenos verticales LT / RT (nacen clavados en y=23.5 y suben hasta y=3.0)
-  local lt_h = (lt_step / 41.0) * 20.5
-  if lt_h > 0.1 then
-    table.insert(parts, string.format('<rect x="37" y="%.2f" width="8" height="%.2f" fill="%s"/>', 23.5 - lt_h, lt_h, accent_hex))
-  end
-  local rt_h = (rt_step / 41.0) * 20.5
-  if rt_h > 0.1 then
-    table.insert(parts, string.format('<rect x="115" y="%.2f" width="8" height="%.2f" fill="%s"/>', 23.5 - rt_h, rt_h, accent_hex))
-  end
-
-  -- 3. Encima de todo: los bordes completos de ambos rectángulos (LT/RT y LB/RB)
-  table.insert(parts, string.format('<rect x="28" y="18" width="26" height="5.5" stroke="%s" stroke-width="1.8"/>', line_hex))
-  table.insert(parts, string.format('<rect x="106" y="18" width="26" height="5.5" stroke="%s" stroke-width="1.8"/>', line_hex))
-  table.insert(parts, string.format('<rect x="37" y="3" width="8" height="20.5" stroke="%s" stroke-width="1.8"/>', line_hex))
-  table.insert(parts, string.format('<rect x="115" y="3" width="8" height="20.5" stroke="%s" stroke-width="1.8"/>', line_hex))
-  table.insert(parts, '</svg>')
-
-  local fname = string.format("%s/xbox-top-%s-%d-%d-%d-%d.svg", dir, string.gsub(line_hex .. accent_hex, "#", ""), lb_on and 1 or 0, rb_on and 1 or 0, lt_step, rt_step)
-  if noctalia.writeFile(fname, table.concat(parts)) then
-    if top_art_path and top_art_path ~= fname then
-      noctalia.removeFile(top_art_path)
-    end
-    top_art_path = fname
-    last_top_sig = sig
-  end
-  return top_art_path
-end
 local function render()
   ensure_base_art()
 
@@ -143,11 +90,11 @@ local function render()
   local scale = width / 160.0
   local height = math.floor(130 * scale + 0.5)
 
+  local line_color = tostring(noctalia.getConfig("illustration_color") or "#e8ebef")
+  if line_color == "" then line_color = "#e8ebef" end
+
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then accent = "primary" end
-
-  local line_hex = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
-  local accent_hex = svg_hex(accent, "#7aa2f7")
 
   local function px(v) return math.floor(v * scale + 0.5) end
 
@@ -164,6 +111,37 @@ local function render()
     })
   end
 
+  local function placed_box(k, left_px, top_px, w_px, h_px, fill_c, border_c, bw)
+    return ui.column({ key = k, width = width, height = height }, {
+      ui.box({ height = math.max(0, top_px) }),
+      ui.row({}, {
+        ui.box({ width = math.max(0, left_px) }),
+        ui.box({
+          width = math.max(1, w_px),
+          height = math.max(1, h_px),
+          radius = 0,
+          fill = fill_c,
+          border = border_c,
+          borderWidth = bw or 0,
+        }),
+      }),
+    })
+  end
+
+  -- Gatillo vertical con contenedor de altura fija anclado al suelo (justify = "end") para que crezca de abajo hacia arriba sin moverse nunca
+  local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
+    local fill_h = math.floor(max_h_px * ratio + 0.5)
+    if fill_h < 1 then return nil end
+    return ui.column({ key = k, width = width, height = height }, {
+      ui.box({ height = math.max(0, top_px) }),
+      ui.row({}, {
+        ui.box({ width = math.max(0, left_px) }),
+        ui.column({ width = w_px, height = max_h_px, justify = "end" }, {
+          ui.box({ width = w_px, height = fill_h, radius = 0, fill = fill_c }),
+        }),
+      }),
+    })
+  end
   local lx = tonumber(s.lx) or 0.0
   local ly = tonumber(s.ly) or 0.0
   local rx = tonumber(s.rx) or 0.0
@@ -184,7 +162,35 @@ local function render()
     }))
   end
 
+  local lb_left = px(28.0)
+  local rb_left = px(106.0)
+  local lb_top = px(18.0)
+  local lb_w = px(26.0)
+  local lb_h = math.max(1, px(23.5) - lb_top)
+
+  local lt_left = px(37.0)
+  local rt_left = px(115.0)
+  local trig_top = px(3.0)
+  local trig_w = px(8.0)
+  local trig_h = math.max(1, px(23.5) - trig_top)
+
   if connected then
+    -- 1. Primero los rellenos horizontales LB / RB
+    if is_on(s.btn_lb) then
+      table.insert(layers, placed_box("ov_lb", lb_left, lb_top, lb_w, lb_h, accent, nil, 0))
+    end
+    if is_on(s.btn_rb) then
+      table.insert(layers, placed_box("ov_rb", rb_left, lb_top, lb_w, lb_h, accent, nil, 0))
+    end
+
+    -- 2. Encima, los rellenos verticales LT / RT anclados al suelo (crecen de abajo hacia arriba sin moverse)
+    local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
+    if b_lt then table.insert(layers, b_lt) end
+
+    local b_rt = placed_trigger("ov_rt", rt_left, trig_top, trig_w, trig_h, rt, accent)
+    if b_rt then table.insert(layers, b_rt) end
+
+    -- 3. Botones centrales y frontales
     if is_on(s.btn_xbox) then table.insert(layers, overlay_dot("ov_xb", 80, 36, 5.2, accent)) end
     if is_on(s.btn_view) then table.insert(layers, overlay_dot("ov_vw", 65, 49, 3.0, accent)) end
     if is_on(s.btn_menu) then table.insert(layers, overlay_dot("ov_mn", 95, 49, 3.0, accent)) end
@@ -205,24 +211,12 @@ local function render()
     table.insert(layers, overlay_dot("ov_rs", 99 + rx * 6.2, 70 + ry * 6.2, is_on(s.btn_r3) and 4.5 or 2.8, r_moved and accent or "on_surface"))
   end
 
-  -- Capa vectorial superior: rellenos exactos de LB/RB, encima LT/RT, y encima los bordes blancos completos
-  local top_svg = build_top_svg(
-    line_hex,
-    accent_hex,
-    connected and is_on(s.btn_lb),
-    connected and is_on(s.btn_rb),
-    connected and lt or 0,
-    connected and rt or 0
-  )
-  if top_svg then
-    table.insert(layers, ui.image({
-      key = "xbox-top-triggers",
-      path = top_svg,
-      width = width,
-      height = height,
-      fit = "contain",
-    }))
-  end
+  -- 4. Encima de todo: los 4 bordes nativos completos (LB, RB, LT, RT)
+  local bw = math.max(1, px(1.8))
+  table.insert(layers, placed_box("bd_lb", lb_left, lb_top, lb_w, lb_h, nil, line_color, bw))
+  table.insert(layers, placed_box("bd_rb", rb_left, lb_top, lb_w, lb_h, nil, line_color, bw))
+  table.insert(layers, placed_box("bd_lt", lt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
+  table.insert(layers, placed_box("bd_rt", rt_left, trig_top, trig_w, trig_h, nil, line_color, bw))
 
   local function pill(k, txt, on)
     return ui.row({
