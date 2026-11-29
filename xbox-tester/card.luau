@@ -78,8 +78,8 @@ local SVG_LINES = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128
   <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
     <path d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47 25.5 H 81 L 83.5 23 C 86.5 20, 90.5 18.8, 96 19.5 C 105.5 21, 112 25.5, 112 29.5 V 32.5 C 118 40, 126 67, 126 89 C 126 101.5, 121 107.5, 115.5 108.5 C 112.5 109.2, 110 107, 107.5 104.5 L 95 90.5 C 92 87.5, 89 86.5, 85 86.5 L 43 86.5 C 39 86.5, 36 87.5, 33 90.5 L 20.5 104.5 C 18 107, 15.5 109.2, 12.5 108.5 C 7 107.5, 2 101.5, 2 89 C 2 67, 10 40, 16 32.5 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
-    <path d="M 15.8 33.2 C 21.5 26.5, 32 24.5, 41.5 28.8 L 44.8 33.0" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 112.2 33.2 C 106.5 26.5, 96 24.5, 86.5 28.8 L 83.2 33.0" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 15.8 33.2 C 21.5 26.5, 32 24.5, 41.5 28.8 L 44.5 23.0" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 112.2 33.2 C 106.5 26.5, 96 24.5, 86.5 28.8 L 83.5 23.0" stroke="__COLOR__" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M 41.5 28.8 L 49.5 38.2 C 51 39.8, 52.8 40.5, 55 40.5 H 73 C 75.2 40.5, 77 39.8, 78.5 38.2 L 86.5 28.8" stroke="__COLOR__" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="64" cy="33.0" r="4.3" stroke="__COLOR__" stroke-width="2.0"/>
     <circle cx="55" cy="49" r="2.8" stroke="__COLOR__" stroke-width="1.9"/>
@@ -156,10 +156,10 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v17-" .. safe_sig .. ".svg"
-  local out_lines = dir .. "/xbox-noun-lines-v17-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v17-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v17-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v18-" .. safe_sig .. ".svg"
+  local out_lines = dir .. "/xbox-noun-lines-v18-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v18-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v18-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lines, svg_lines) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
