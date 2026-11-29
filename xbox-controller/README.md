@@ -1,4 +1,4 @@
-# Xbox Tester
+# Xbox Controller
 
 Visualizador y tester en tiempo real para mandos de **Xbox** en el escritorio de **Noctalia Shell** (API 51+).
 
