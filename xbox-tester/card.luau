@@ -85,9 +85,9 @@ local function ensure_base_art()
   local svg_rb = string.gsub(SVG_RB, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/xbox-noun-base-v2-" .. safe_sig .. ".svg"
-  local out_lb = dir .. "/xbox-noun-lb-v2-" .. safe_sig .. ".svg"
-  local out_rb = dir .. "/xbox-noun-rb-v2-" .. safe_sig .. ".svg"
+  local out_base = dir .. "/xbox-noun-base-v3-" .. safe_sig .. ".svg"
+  local out_lb = dir .. "/xbox-noun-lb-v3-" .. safe_sig .. ".svg"
+  local out_rb = dir .. "/xbox-noun-rb-v3-" .. safe_sig .. ".svg"
 
   if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
@@ -188,12 +188,12 @@ local function render()
 
   local lt_left = px(27.5)
   local rt_left = px(93.5)
-  local trig_top = px(13.0)
+  local trig_top = px(16.0)
   local trig_w = px(7.0)
-  local trig_h = math.max(1, px(32.0) - trig_top)
+  local trig_h = math.max(1, px(35.0) - trig_top)
 
   if connected then
-    -- 1. Relleno curvo exacto dentro de LB / RB
+    -- 1. Relleno curvo exacto dentro del hombro LB / RB
     if is_on(s.btn_lb) and lb_art_path then
       table.insert(layers, ui.image({
         key = "ov_lb_svg",
@@ -213,7 +213,7 @@ local function render()
       }))
     end
 
-    -- 2. Gatillos verticales LT / RT partiendo hacia arriba desde LB/RB (formando T invertida)
+    -- 2. Gatillos verticales LT / RT apoyados directamente sobre el cuerpo del mando (formando T invertida)
     local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
     if b_lt then table.insert(layers, b_lt) end
 
