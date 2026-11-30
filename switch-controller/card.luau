@@ -125,7 +125,7 @@ local function ensure_base_art()
   local svg_zr = string.gsub(SVG_ZR, "__ACCENT__", acc)
 
   local safe_sig = string.gsub(line .. "_" .. body .. "_" .. acc, "#", "")
-  local out_base = dir .. "/switch-pro-base-v14" .. safe_sig .. ".svg"
+  local out_base = dir .. "/switch-pro-base-v14-" .. safe_sig .. ".svg"
   local out_lines = dir .. "/switch-pro-lines-v14-" .. safe_sig .. ".svg"
   local out_l = dir .. "/switch-pro-l-v14-" .. safe_sig .. ".svg"
   local out_r = dir .. "/switch-pro-r-v14-" .. safe_sig .. ".svg"
