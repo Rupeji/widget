@@ -64,4 +64,4 @@ entry = "desktop.luau"
   key = "hide_when_idle"
   type = "bool"
   label_key = "setting_hide_when_idle"
-  default = false
+  default = true
