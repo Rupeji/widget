@@ -11,6 +11,18 @@ tags = ["audio", "visualizer"]
 dependencies = ["cava"]
 
 [[plugin]]
+id = "rupeji/cool-audio-player"
+name = "Cool Audio Player"
+version = "1.0.0"
+author = "rupeji"
+license = "MIT"
+icon = "music"
+description = "Reproductor MPRIS minimalista con visualizador de espectro CAVA en tiempo real"
+plugin_api = 51
+tags = ["audio", "player", "music", "visualizer"]
+dependencies = ["cava"]
+
+[[plugin]]
 id = "rupeji/modern-clock"
 name = "Modern Clock"
 version = "1.0.0"
