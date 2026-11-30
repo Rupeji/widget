@@ -5,6 +5,7 @@
   "setting_bar_gap": "Separación entre barras (px)",
   "setting_sensitivity": "Sensibilidad de CAVA (%)",
   "setting_color": "Color del espectro",
+  "setting_text_color": "Color del texto",
   "setting_hide_when_idle": "Ocultar cuando no hay audio",
   "status_no_media": "Sin reproducción",
   "status_unknown": "Desconocido",
