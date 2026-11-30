@@ -1,0 +1,14 @@
+{
+  "setting_width": "Ancho del reproductor (px)",
+  "setting_bar_height": "Alto máximo de las barras (px)",
+  "setting_bar_width": "Grosor de barra (px)",
+  "setting_bar_gap": "Separación entre barras (px)",
+  "setting_sensitivity": "Sensibilidad de CAVA (%)",
+  "setting_color": "Color del espectro",
+  "setting_hide_when_idle": "Ocultar cuando no hay audio",
+  "status_no_media": "Sin reproducción",
+  "status_unknown": "Desconocido",
+  "status_playing": "Reproduciendo",
+  "status_paused": "Pausado",
+  "status_stopped": "Detenido"
+}
