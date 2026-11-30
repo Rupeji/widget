@@ -163,33 +163,17 @@ local function buildUi(): UiNode
   })
 end
 
-local function stopCava(onStopped: (() -> ())?)
-  cavaSessionId += 1
-  if configPath then
-    local started = noctalia.runAsync({ "pkill", "-f", "cava -p " .. configPath }, function(_res)
-      if onStopped then
-        onStopped()
-      end
-    end, 1000)
-    if not started and onStopped then
-      onStopped()
-    end
-  elseif onStopped then
-    onStopped()
-  end
-end
-
 local function startCava()
-  stopCava(function()
-    if not configPath then
-      return
-    end
+  cavaSessionId += 1
+  if not configPath then
+    return
+  end
 
-    local currentSession = cavaSessionId
-    local sensitivity = math.floor(tonumber(noctalia.getConfig("sensitivity")) or 100)
-    lastSensitivity = sensitivity
+  local currentSession = cavaSessionId
+  local sensitivity = math.floor(tonumber(noctalia.getConfig("sensitivity")) or 100)
+  lastSensitivity = sensitivity
 
-    local cfg = string.format([[
+  local cfg = string.format([[
 [general]
 framerate = 60
 bars = %d
@@ -204,64 +188,63 @@ ascii_max_range = 1000
 bar_delimiter = 59
 ]], CAVA_BANDS, sensitivity)
 
-    local ok, writeErr = noctalia.writeFile(configPath, cfg)
-    if not ok then
-      noctalia.notifyError("Cool Audio Player", "Error writeFile: " .. tostring(writeErr))
+  local ok, writeErr = noctalia.writeFile(configPath, cfg)
+  if not ok then
+    noctalia.notifyError("Cool Audio Player", "Error writeFile: " .. tostring(writeErr))
+    return
+  end
+
+  local started = noctalia.runStream(string.format("exec cava -p %q", configPath), function(line: string)
+    if currentSession ~= cavaSessionId then
       return
     end
 
-    local started = noctalia.runStream(string.format("cava -p %q", configPath), function(line: string)
-      if currentSession ~= cavaSessionId then
-        return
+    if string.match(line, "^%d+;") then
+      local idx = 1
+      local hasAudio = false
+
+      for valStr in string.gmatch(line, "([^;]+)") do
+        if idx <= CAVA_BANDS then
+          local val = math.clamp((tonumber(valStr) or 0) / 1000, 0, 1)
+          rawBands[idx] = val
+          if val > 0.005 then
+            hasAudio = true
+          end
+          idx += 1
+        end
       end
 
-      if string.match(line, "^%d+;") then
-        local idx = 1
-        local hasAudio = false
+      local hideWhenIdle = boolCfg("hide_when_idle", true)
 
-        for valStr in string.gmatch(line, "([^;]+)") do
-          if idx <= CAVA_BANDS then
-            local val = math.clamp((tonumber(valStr) or 0) / 1000, 0, 1)
-            rawBands[idx] = val
-            if val > 0.005 then
-              hasAudio = true
-            end
-            idx += 1
+      if hideWhenIdle then
+        if hasAudio then
+          silentFrames = 0
+          if not isVisible then
+            isVisible = true
+            desktopWidget.setVisible(true)
+          end
+        else
+          silentFrames += 1
+          if silentFrames >= SILENCE_FRAMES_THRESHOLD and isVisible then
+            isVisible = false
+            desktopWidget.setVisible(false)
+            return
           end
         end
-
-        local hideWhenIdle = boolCfg("hide_when_idle", true)
-
-        if hideWhenIdle then
-          if hasAudio then
-            silentFrames = 0
-            if not isVisible then
-              isVisible = true
-              desktopWidget.setVisible(true)
-            end
-          else
-            silentFrames += 1
-            if silentFrames >= SILENCE_FRAMES_THRESHOLD and isVisible then
-              isVisible = false
-              desktopWidget.setVisible(false)
-              return
-            end
-          end
-        elseif not isVisible then
-          isVisible = true
-          desktopWidget.setVisible(true)
-        end
-
-        if isVisible then
-          desktopWidget.render(buildUi())
-        end
+      elseif not isVisible then
+        isVisible = true
+        desktopWidget.setVisible(true)
       end
-    end)
 
-    if not started then
-      noctalia.notifyError("Cool Audio Player", "No se pudo arrancar cava")
+      if isVisible then
+        desktopWidget.render(buildUi())
+      end
     end
   end)
+
+  if not started then
+    noctalia.notifyError("Cool Audio Player", "No se pudo arrancar cava")
+  end
 end
 
 -- Respaldo cada segundo para que el tiempo y la canción siempre avancen
@@ -288,7 +271,7 @@ function onConfigChanged()
 end
 
 function onExit(_signal: number, _reason: string)
-  stopCava(nil)
+  cavaSessionId += 1
 end
 
 -- Arranque inicial
