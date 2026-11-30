@@ -61,6 +61,12 @@ entry = "desktop.luau"
   default = "primary"
 
   [[desktop_widget.setting]]
+  key = "text_color"
+  type = "color"
+  label_key = "setting_text_color"
+  default = "#ffffff"
+
+  [[desktop_widget.setting]]
   key = "hide_when_idle"
   type = "bool"
   label_key = "setting_hide_when_idle"
