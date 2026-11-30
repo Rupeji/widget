@@ -14,68 +14,68 @@ id = "audio-molon"
 name = "Audio Molon"
 entry = "desktop.luau"
 
-[[setting]]
-key = "width"
-type = "number"
-label_key = "setting_width"
-default = 1920
-min = 200
-max = 7680
+  [[desktop_widget.setting]]
+  key = "width"
+  type = "int"
+  label_key = "setting_width"
+  default = 1920
+  min = 200
+  max = 7680
 
-[[setting]]
-key = "bar_height"
-type = "number"
-label_key = "setting_bar_height"
-default = 180
-min = 30
-max = 800
+  [[desktop_widget.setting]]
+  key = "bar_height"
+  type = "int"
+  label_key = "setting_bar_height"
+  default = 180
+  min = 30
+  max = 800
 
-[[setting]]
-key = "canvas_height"
-type = "number"
-label_key = "setting_canvas_height"
-default = 600
-min = 100
-max = 1080
+  [[desktop_widget.setting]]
+  key = "canvas_height"
+  type = "int"
+  label_key = "setting_canvas_height"
+  default = 600
+  min = 100
+  max = 1080
 
-[[setting]]
-key = "grow_upwards"
-type = "boolean"
-label_key = "setting_grow_upwards"
-default = true
+  [[desktop_widget.setting]]
+  key = "grow_upwards"
+  type = "bool"
+  label_key = "setting_grow_upwards"
+  default = true
 
-[[setting]]
-key = "bar_width"
-type = "number"
-label_key = "setting_bar_width"
-default = 6
-min = 2
-max = 40
+  [[desktop_widget.setting]]
+  key = "bar_width"
+  type = "int"
+  label_key = "setting_bar_width"
+  default = 6
+  min = 2
+  max = 40
 
-[[setting]]
-key = "bar_gap"
-type = "number"
-label_key = "setting_bar_gap"
-default = 3
-min = 1
-max = 20
+  [[desktop_widget.setting]]
+  key = "bar_gap"
+  type = "int"
+  label_key = "setting_bar_gap"
+  default = 3
+  min = 1
+  max = 20
 
-[[setting]]
-key = "sensitivity"
-type = "number"
-label_key = "setting_sensitivity"
-default = 100
-min = 10
-max = 500
+  [[desktop_widget.setting]]
+  key = "sensitivity"
+  type = "int"
+  label_key = "setting_sensitivity"
+  default = 100
+  min = 10
+  max = 500
 
-[[setting]]
-key = "color"
-type = "string"
-label_key = "setting_color"
-default = "primary"
+  [[desktop_widget.setting]]
+  key = "color"
+  type = "color"
+  label_key = "setting_color"
+  default = "primary"
 
-[[setting]]
-key = "hide_when_idle"
-type = "boolean"
-label_key = "setting_hide_when_idle"
-default = true
+  [[desktop_widget.setting]]
+  key = "hide_when_idle"
+  type = "bool"
+  label_key = "setting_hide_when_idle"
+  default = true
