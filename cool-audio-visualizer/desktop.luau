@@ -80,6 +80,9 @@ local function buildUi(): UiNode
 		width = totalWidth,
 		padding = 0,
 		gap = 8,
+		fill = "#00000000",
+		border = "#00000000",
+		borderWidth = 0,
 	}, {
 		-- Fila 1: Canción
 		ui.label({
