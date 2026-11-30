@@ -14,16 +14,16 @@ MIN_HOLD = 0.22
 LOCK_DIR = "/tmp/noctalia-gamepad-locks"
 
 XBOX_BTN_MAP = {
-    0: "btn_a", 1: "btn_b", 2: "btn_x", 3: "btn_y",
-    4: "btn_lb", 5: "btn_rb", 6: "btn_view", 7: "btn_menu",
-    8: "btn_xbox", 9: "btn_l3", 10: "btn_r3",
+    0: "btn_south", 1: "btn_east", 2: "btn_west", 3: "btn_north",
+    4: "btn_l", 5: "btn_r", 6: "btn_select", 7: "btn_start",
+    8: "btn_home", 9: "btn_l3", 10: "btn_r3",
 }
 
 SWITCH_BTN_MAP = {
-    0: "btn_b", 1: "btn_a", 2: "btn_y", 3: "btn_x",
-    4: "btn_capture", 5: "btn_l", 6: "btn_r",
+    0: "btn_east", 1: "btn_south", 2: "btn_north", 3: "btn_west",
+    4: "btn_misc", 5: "btn_l", 6: "btn_r",
     7: "btn_zl", 8: "btn_zr",
-    9: "btn_minus", 10: "btn_plus", 11: "btn_home",
+    9: "btn_select", 10: "btn_start", 11: "btn_home",
     12: "btn_l3", 13: "btn_r3",
 }
 
