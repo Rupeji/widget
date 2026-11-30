@@ -287,3 +287,148 @@ local function render()
     table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 60 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
     table.insert(layers, overlay_dot("ov_rs", 81 + rx * 6.5, 82 + ry * 6.5, is_on(s.btn_r3) and 4.8 or 3.0, r_moved and accent or "on_surface"))
   end
+  local function pill(k: string, txt: string, on: boolean): UiNode
+    return ui.row({
+      key = k,
+      padding = 4,
+      radius = 6,
+      fill = on and accent or "surface_container_high",
+      border = on and accent or "outline_variant",
+      borderWidth = 1,
+      justify = "center",
+      align = "center",
+    }, {
+      ui.label({
+        text = txt,
+        fontSize = 11,
+        fontWeight = "bold",
+        color = on and "on_primary" or "on_surface",
+      }),
+    })
+  end
+
+  local children: { UiNode } = {
+    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height }, layers),
+  }
+
+  if connected and show_details then
+    table.insert(children, ui.row({ key = "trigs", gap = 6, align = "center", justify = "center" }, {
+      ui.row({ key = "lt_lbl_box", width = 52, justify = "start", align = "center" }, {
+        ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
+      }),
+      ui.progress({ width = math.floor(width * 0.25), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
+      ui.progress({ width = math.floor(width * 0.25), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
+      ui.row({ key = "rt_lbl_box", width = 52, justify = "end", align = "center" }, {
+        ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
+      }),
+    }))
+
+    table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
+      pill("p_lb", "LB", is_on(s.btn_lb)),
+      pill("p_y", "Y", is_on(s.btn_y)),
+      pill("p_x", "X", is_on(s.btn_x)),
+      pill("p_b", "B", is_on(s.btn_b)),
+      pill("p_a", "A", is_on(s.btn_a)),
+      pill("p_rb", "RB", is_on(s.btn_rb)),
+    }))
+
+    table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, {
+      pill("p_du", "▲", dy < 0),
+      pill("p_dd", "▼", dy > 0),
+      pill("p_dl", "◀", dx < 0),
+      pill("p_dr", "▶", dx > 0),
+      pill("p_vw", "⧉", is_on(s.btn_view)),
+      pill("p_xb", "XBOX", is_on(s.btn_xbox)),
+      pill("p_mn", "☰", is_on(s.btn_menu)),
+      pill("p_l3", "L3", is_on(s.btn_l3)),
+      pill("p_r3", "R3", is_on(s.btn_r3)),
+    }))
+
+    table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
+      ui.label({
+        text = string.format("LS: %.2f, %.2f", lx, ly),
+        fontSize = 11,
+        color = (math.abs(lx) > 0.15 or math.abs(ly) > 0.15) and accent or "on_surface_variant",
+      }),
+      ui.label({
+        text = string.format("RS: %.2f, %.2f", rx, ry),
+        fontSize = 11,
+        color = (math.abs(rx) > 0.15 or math.abs(ry) > 0.15) and accent or "on_surface_variant",
+      }),
+    }))
+  end
+
+  if show_status then
+    local show_battery = bool_cfg("show_battery", true)
+    local status_str = noctalia.tr("status.waiting")
+    if connected then
+      status_str = noctalia.tr("status.connected")
+      if type(s.device) == "string" and s.device ~= "" then
+        status_str = status_str .. " (" .. s.device .. ")"
+      end
+      local bat = tonumber(s.battery) or -1
+      if show_battery and bat >= 0 then
+        local chg_tag = is_on(s.charging) and (" · " .. noctalia.tr("status.charging") .. " ⚡") or ""
+        status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
+      end
+    end
+
+    table.insert(children, ui.row({ key = "st-row", gap = 6, align = "center", justify = "center" }, {
+      ui.box({ key = "st-dot", width = 8, height = 8, radius = 4, fill = connected and "primary" or "outline" }),
+      ui.label({ key = "st-label", text = status_str, fontSize = 12, color = connected and "on_surface" or "on_surface_variant" }),
+    }))
+  end
+
+  desktopWidget.render(ui.column({ key = "xbox-card", gap = 6, align = "center", padding = 6 }, children))
+end
+
+local function shell_quote(value: any): string
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local function stop_reader()
+  if stream_handle ~= nil then
+    stream_handle.stop()
+    stream_handle = nil
+  end
+end
+
+local function start_reader()
+  stop_reader()
+  local pdir = noctalia.pluginDir()
+  if not pdir then
+    return
+  end
+  local script = pdir .. "/code/xbox_daemon.py"
+  if not noctalia.fileExists(script) then
+    return
+  end
+  local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
+  stream_handle = noctalia.runStream(
+    "python3 -u " .. shell_quote(script) .. " " .. tostring(idx),
+    function(line: string)
+      if line == nil or line == "" then
+        return
+      end
+      local decoded = noctalia.json.decode(line)
+      if type(decoded) == "table" then
+        current_state = decoded
+        render()
+      end
+    end
+  )
+end
+
+function onConfigChanged()
+  ensure_base_art()
+  render()
+  start_reader()
+end
+
+function onExit(_signal: number, _reason: string)
+  stop_reader()
+end
+
+ensure_base_art()
+render()
+start_reader()
