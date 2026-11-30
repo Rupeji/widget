@@ -264,6 +264,13 @@ bar_delimiter = 59
   end)
 end
 
+-- Respaldo cada segundo para que el tiempo y la canción siempre avancen
+function update()
+  if isVisible then
+    desktopWidget.render(buildUi())
+  end
+end
+
 function onConfigChanged()
   local hideWhenIdle = boolCfg("hide_when_idle", true)
   if not hideWhenIdle and not isVisible then
@@ -285,6 +292,7 @@ function onExit(_signal: number, _reason: string)
 end
 
 -- Arranque inicial
+desktopWidget.setWantsSecondTicks(true)
 desktopWidget.render(buildUi())
 
 local dataDir, dirErr = noctalia.pluginDataDir()
