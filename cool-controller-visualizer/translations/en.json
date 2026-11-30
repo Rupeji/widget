@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "controller_model": { "label": "Controller visual model" },
+    "device_index": { "label": "Preferred index (/dev/input/jsN, 0 = auto)" },
+    "hide_when_disconnected": { "label": "Hide widget when disconnected" },
+    "idle_hide_seconds": { "label": "Hide after inactivity (sec, 0 = off)" },
+    "notify_on_connect": { "label": "Notify on controller connect" },
+    "deadzone_percent": { "label": "Joystick deadzone (%)" },
+    "width": { "label": "Controller width (px)" },
+    "show_body_fill": { "label": "Fill controller interior" },
+    "illustration_color": { "label": "Controller line colour" },
+    "controller_body_color": { "label": "Controller body colour" },
+    "input_highlight_color": { "label": "Active input colour" },
+    "show_details": { "label": "Show buttons & axes panel" },
+    "show_battery": { "label": "Show battery" },
+    "show_status": { "label": "Show connection status" }
+  },
+  "status": {
+    "connected": "Connected",
+    "charging": "Charging",
+    "waiting": "Waiting for controller..."
+  },
+  "notify": {
+    "connected_title": "Controller connected"
+  }
+}
