@@ -1,0 +1,67 @@
+id = "rupeji/cool-audio-player"
+name = "Cool Audio Player"
+version = "1.0.0"
+author = "rupeji"
+license = "MIT"
+icon = "music"
+description = "Reproductor MPRIS minimalista con visualizador de espectro CAVA en tiempo real"
+plugin_api = 51
+tags = ["audio", "player", "music", "visualizer"]
+dependencies = ["cava"]
+
+[[desktop_widget]]
+id = "player"
+name = "Cool Audio Player"
+entry = "desktop.luau"
+
+  [[desktop_widget.setting]]
+  key = "width"
+  type = "int"
+  label_key = "setting_width"
+  default = 460
+  min = 260
+  max = 1920
+
+  [[desktop_widget.setting]]
+  key = "bar_height"
+  type = "int"
+  label_key = "setting_bar_height"
+  default = 48
+  min = 20
+  max = 200
+
+  [[desktop_widget.setting]]
+  key = "bar_width"
+  type = "int"
+  label_key = "setting_bar_width"
+  default = 5
+  min = 2
+  max = 20
+
+  [[desktop_widget.setting]]
+  key = "bar_gap"
+  type = "int"
+  label_key = "setting_bar_gap"
+  default = 4
+  min = 1
+  max = 16
+
+  [[desktop_widget.setting]]
+  key = "sensitivity"
+  type = "int"
+  label_key = "setting_sensitivity"
+  default = 100
+  min = 10
+  max = 500
+
+  [[desktop_widget.setting]]
+  key = "color"
+  type = "color"
+  label_key = "setting_color"
+  default = "primary"
+
+  [[desktop_widget.setting]]
+  key = "hide_when_idle"
+  type = "bool"
+  label_key = "setting_hide_when_idle"
+  default = false
