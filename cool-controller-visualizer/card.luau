@@ -409,6 +409,33 @@ local function stop_reader()
   end
 end
 
+local function should_notify_device(js_name: string): boolean
+  if js_name == "" then
+    return false
+  end
+  noctalia.mkdirAll("/tmp/noctalia-gamepad-locks")
+  local marker = "/tmp/noctalia-gamepad-locks/notified_" .. js_name
+  if noctalia.fileExists(marker) then
+    return false
+  end
+  noctalia.writeFile(marker, "1")
+  return true
+end
+
+local function clear_notify_markers()
+  local files = noctalia.listDir("/tmp/noctalia-gamepad-locks")
+  if type(files) == "table" then
+    for _, fname in ipairs(files) do
+      if string.sub(fname, 1, 9) == "notified_" then
+        local js = string.sub(fname, 10)
+        if not noctalia.fileExists("/dev/input/" .. js) then
+          noctalia.removeFile("/tmp/noctalia-gamepad-locks/" .. fname)
+        end
+      end
+    end
+  end
+end
+
 local function start_reader()
   stop_reader()
   local pdir = noctalia.pluginDir()
@@ -422,11 +449,16 @@ local function start_reader()
   local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
   local dz = math.floor(tonumber(noctalia.getConfig("deadzone_percent")) or 12)
   local idle_sec = math.floor(tonumber(noctalia.getConfig("idle_hide_seconds")) or 0)
+  local model_filter = tostring(noctalia.getConfig("controller_model") or "auto")
+  if model_filter == "" then
+    model_filter = "auto"
+  end
 
   local cmd = "python3 -u " .. shell_quote(script)
     .. " " .. tostring(idx)
     .. " " .. tostring(dz)
     .. " " .. tostring(idle_sec)
+    .. " " .. shell_quote(model_filter)
 
   stream_handle = noctalia.runStream(
     cmd,
@@ -437,11 +469,17 @@ local function start_reader()
       local decoded = noctalia.json.decode(line)
       if type(decoded) == "table" then
         local now_connected = is_on(decoded.connected)
-        if now_connected and not was_connected and bool_cfg("notify_on_connect", false) then
-          local dev_name = tostring(decoded.device or "")
-          local bat = tonumber(decoded.battery) or -1
-          local extra = bat >= 0 and string.format(" (%d%%)", bat) or ""
-          noctalia.notify(noctalia.tr("notify.connected_title"), dev_name .. extra)
+        if now_connected and not was_connected then
+          clear_notify_markers()
+          local js_name = tostring(decoded.js or "")
+          if bool_cfg("notify_on_connect", false) and should_notify_device(js_name) then
+            local dev_name = tostring(decoded.device or "")
+            local bat = tonumber(decoded.battery) or -1
+            local extra = bat >= 0 and string.format(" (%d%%)", bat) or ""
+            noctalia.notify(noctalia.tr("notify.connected_title"), dev_name .. extra)
+          end
+        elseif not now_connected and was_connected then
+          clear_notify_markers()
         end
         was_connected = now_connected
         current_state = decoded
