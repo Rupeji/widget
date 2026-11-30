@@ -54,8 +54,6 @@ def read_sysfs(path: str) -> str:
             return f.read().strip()
     except OSError:
         return ""
-
-
 def get_device_info(js_path: str):
     js_name = os.path.basename(js_path)
     base = f"/sys/class/input/{js_name}/device"
@@ -154,7 +152,9 @@ def read_battery(js_path: str, ctrl_type: str):
             break
 
     return best_cap, charging
-def acquire_available_device(preferred_index: int):
+
+
+def acquire_available_device(preferred_index: int, required_type: str = "auto"):
     candidates = []
     if preferred_index > 0:
         pref = f"/dev/input/js{preferred_index}"
@@ -168,18 +168,19 @@ def acquire_available_device(preferred_index: int):
         info = get_device_info(dev)
         if not info:
             continue
+        if required_type != "auto" and info["type"] != required_type:
+            continue
         lock_fd = try_lock_device(dev)
         if lock_fd is not None:
             return info, lock_fd
 
     return None, None
-
-
-def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", battery: int = -1, charging: int = 0):
+def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", battery: int = -1, charging: int = 0, js_name: str = ""):
     st = {
         "connected": connected,
         "type": ctrl_type,
         "device": device,
+        "js": js_name,
         "battery": battery,
         "charging": charging,
         "idle": 0,
@@ -202,17 +203,19 @@ def main():
     pref = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     deadzone_pct = max(0, min(40, int(sys.argv[2]))) if len(sys.argv) > 2 else 12
     idle_hide_sec = max(0, int(sys.argv[3])) if len(sys.argv) > 3 else 0
+    req_type = sys.argv[4] if len(sys.argv) > 4 else "auto"
     deadzone_raw = int(32767 * (deadzone_pct / 100.0))
 
     emit(make_state(0))
 
     while True:
-        info, lock_fd = acquire_available_device(pref)
+        info, lock_fd = acquire_available_device(pref, req_type)
         if not info:
             time.sleep(0.8)
             continue
 
         dev = info["path"]
+        js_name = os.path.basename(dev)
         ctrl_type = info["type"]
         btn_map = SWITCH_BTN_MAP if ctrl_type == "switch" else XBOX_BTN_MAP
 
@@ -224,7 +227,7 @@ def main():
             continue
 
         bat, chg = read_battery(dev, ctrl_type)
-        st = make_state(1, ctrl_type, info["name"], bat, chg)
+        st = make_state(1, ctrl_type, info["name"], bat, chg, js_name)
         raw_pressed = {k: False for k in btn_map.values()}
         hold_until = {k: 0.0 for k in btn_map.values()}
         last_bat_check = time.time()
