@@ -11,11 +11,20 @@ local silentFrames = 0
 local isVisible = true
 local lastSensitivity = tonumber(noctalia.getConfig("sensitivity")) or 100
 local configPath: string? = nil
+local cavaHandle: HttpStreamHandle? = nil
+
+local function boolCfg(key: string, defaultVal: boolean): boolean
+	local v = noctalia.getConfig(key)
+	if v == nil then
+		return defaultVal
+	end
+	return v == true or tostring(v) == "true" or tonumber(v) == 1
+end
 
 -- Interpola las 64 bandas de CAVA a cualquier cantidad de barras visibles
 local function sampleBand(index: number, totalVisible: number): number
 	if totalVisible <= 1 then
-		return rawBands or 0
+		return rawBands[1] or 0
 	end
 	local pos = ((index - 1) / (totalVisible - 1)) * (CAVA_BANDS - 1) + 1
 	local lowIdx = math.floor(pos)
@@ -31,15 +40,16 @@ local function buildUi(): UiNode
 	local totalWidth = math.max(200, tonumber(noctalia.getConfig("width")) or 1920)
 	local barMaxHeight = math.max(30, tonumber(noctalia.getConfig("bar_height")) or 180)
 	local canvasHeight = math.max(barMaxHeight, tonumber(noctalia.getConfig("canvas_height")) or 600)
-	local growUpwardsCfg = noctalia.getConfig("grow_upwards")
-	local growUpwards = (growUpwardsCfg == nil or growUpwardsCfg == true)
+	local growUpwards = boolCfg("grow_upwards", true)
 
 	local barWidth = math.clamp(tonumber(noctalia.getConfig("bar_width")) or 6, 2, 40)
 	local barGap = math.clamp(tonumber(noctalia.getConfig("bar_gap")) or 3, 1, 20)
 	local barColor = tostring(noctalia.getConfig("color") or "primary")
+	if barColor == "" then
+		barColor = "primary"
+	end
 	local barRadius = math.floor(barWidth / 2)
 
-	-- Calcula cuántas barras exactas caben en el ancho total según el grosor elegido
 	local visibleBars = math.max(4, math.floor((totalWidth + barGap) / (barWidth + barGap)))
 
 	local children: { UiNode } = {}
@@ -58,8 +68,6 @@ local function buildUi(): UiNode
 			flexGrow = 1,
 		})
 
-		-- Si crece hacia arriba, el espaciador va arriba y la barra se ancla al borde inferior;
-		-- si crece hacia abajo, la barra se ancla arriba y el espaciador empuja desde abajo.
 		local colChildren = if growUpwards then { spacerNode, barNode } else { barNode, spacerNode }
 
 		table.insert(children, ui.column({
@@ -76,23 +84,20 @@ local function buildUi(): UiNode
 	}, children)
 end
 
--- Render inicial
-desktopWidget.render(buildUi())
-
-local dataDir, dirErr = noctalia.pluginDataDir()
-if not dataDir then
-	noctalia.notifyError("Cool Audio Visualizer", "Error pluginDataDir: " .. tostring(dirErr))
-	return
+local function stopCava()
+	if cavaHandle ~= nil then
+		cavaHandle.stop()
+		cavaHandle = nil
+	end
 end
 
-configPath = dataDir .. "/cava.conf"
-
 local function startCava()
+	stopCava()
 	if not configPath then
 		return
 	end
 
-	local sensitivity = tonumber(noctalia.getConfig("sensitivity")) or 100
+	local sensitivity = math.floor(tonumber(noctalia.getConfig("sensitivity")) or 100)
 	lastSensitivity = sensitivity
 
 	local cfg = string.format([[
@@ -116,14 +121,7 @@ bar_delimiter = 59
 		return
 	end
 
-	local started = noctalia.runStream(string.format("cava -p %q 2>&1", configPath), function(line: string)
-		local currentSens = tonumber(noctalia.getConfig("sensitivity")) or 100
-		if currentSens ~= lastSensitivity then
-			noctalia.runAsync({ "pkill", "-f", "cool-audio-visualizer/cava.conf" })
-			startCava()
-			return
-		end
-
+	cavaHandle = noctalia.runStream(string.format("cava -p %q", configPath), function(line: string)
 		if string.match(line, "^%d+;") then
 			local idx = 1
 			local hasAudio = false
@@ -139,8 +137,7 @@ bar_delimiter = 59
 				end
 			end
 
-			local hideWhenIdleCfg = noctalia.getConfig("hide_when_idle")
-			local hideWhenIdle = (hideWhenIdleCfg == nil or hideWhenIdleCfg == true)
+			local hideWhenIdle = boolCfg("hide_when_idle", true)
 
 			if hideWhenIdle then
 				if hasAudio then
@@ -168,9 +165,40 @@ bar_delimiter = 59
 		end
 	end)
 
-	if not started then
+	if not cavaHandle then
 		noctalia.notifyError("Cool Audio Visualizer", "No se pudo arrancar cava")
 	end
 end
 
+function onConfigChanged()
+	local hideWhenIdle = boolCfg("hide_when_idle", true)
+	if not hideWhenIdle and not isVisible then
+		isVisible = true
+		desktopWidget.setVisible(true)
+	end
+	if isVisible then
+		desktopWidget.render(buildUi())
+	end
+
+	local currentSens = math.floor(tonumber(noctalia.getConfig("sensitivity")) or 100)
+	if currentSens ~= lastSensitivity then
+		startCava()
+	end
+end
+
+function onExit(_signal: number, _reason: string)
+	stopCava()
+end
+
+-- Arranque inicial
+desktopWidget.render(buildUi())
+
+local dataDir, dirErr = noctalia.pluginDataDir()
+if not dataDir then
+	noctalia.notifyError("Cool Audio Visualizer", "Error pluginDataDir: " .. tostring(dirErr))
+	return
+end
+
+noctalia.mkdirAll(dataDir)
+configPath = dataDir .. "/cava.conf"
 startCava()
