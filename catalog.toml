@@ -34,6 +34,18 @@ plugin_api = 51
 tags = ["clock", "date", "mond", "aesthetic", "visualizer"]
 
 [[plugin]]
+id = "rupeji/cool-controller-visualizer"
+name = "Cool Controller Visualizer"
+version = "1.0.0"
+author = "rupeji"
+license = "MIT"
+icon = "device-gamepad-2"
+description = "Visualizador multi-mando (Xbox, Switch) con detección automática, auto-ocultado y soporte multi-jugador"
+plugin_api = 51
+tags = ["gamepad", "xbox", "nintendo", "switch", "input", "visualizer"]
+dependencies = ["python3"]
+
+[[plugin]]
 id = "rupeji/xbox-controller"
 name = "Xbox Controller"
 version = "1.0.0"
