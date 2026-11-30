@@ -1,0 +1,14 @@
+{
+  "setting_width": "Player width (px)",
+  "setting_bar_height": "Max bar height (px)",
+  "setting_bar_width": "Bar thickness (px)",
+  "setting_bar_gap": "Bar gap (px)",
+  "setting_sensitivity": "CAVA sensitivity (%)",
+  "setting_color": "Spectrum color",
+  "setting_hide_when_idle": "Hide when idle",
+  "status_no_media": "No media playing",
+  "status_unknown": "Unknown",
+  "status_playing": "Playing",
+  "status_paused": "Paused",
+  "status_stopped": "Stopped"
+}
