@@ -30,7 +30,14 @@ SWITCH_BTN_MAP = {
 NINTENDO_VENDORS = {"057e"}
 NINTENDO_KEYWORDS = ("nintendo", "pro controller", "joy-con", "switch")
 
-IGNORED_KEYWORDS = ("motion sensors", "touchpad", "imu", "gyro", "accelerometer")
+XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "1bad", "0738", "37d7"}
+XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft", "gamepad", "controller", "flydigi", "8bitdo", "gamesir", "gulikit", "dualsense", "dualshock")
+
+IGNORED_KEYWORDS = (
+    "motion sensors", "touchpad", "imu", "gyro", "accelerometer",
+    "mouse", "keyboard", "corsair", "logitech g", "razer deathadder",
+    "razer viper", "steelseries", "headset", "audio", "consumer control",
+)
 
 LEVEL_MAP = {
     "full": 100,
@@ -62,8 +69,10 @@ def get_device_info(js_path: str):
 
     if vendor in NINTENDO_VENDORS or any(kw in name for kw in NINTENDO_KEYWORDS):
         ctrl_type = "switch"
-    else:
+    elif vendor in XBOX_VENDORS or any(kw in name for kw in XBOX_KEYWORDS):
         ctrl_type = "xbox"
+    else:
+        return None
 
     return {
         "path": js_path,
