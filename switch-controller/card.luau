@@ -1,13 +1,14 @@
---!nonstrict
+--!strict
 
-local body_art_path = nil
-local lines_art_path = nil
-local l_art_path = nil
-local r_art_path = nil
-local zl_art_path = nil
-local zr_art_path = nil
-local last_art_sig = nil
-local current_state = nil
+local body_art_path: string? = nil
+local lines_art_path: string? = nil
+local l_art_path: string? = nil
+local r_art_path: string? = nil
+local zl_art_path: string? = nil
+local zr_art_path: string? = nil
+local last_art_sig: string? = nil
+local current_state: { [string]: any }? = nil
+local stream_handle: HttpStreamHandle? = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path d="M 27.5 16.5 H 36.5 V 30.2 H 27.5 Z" fill="__BODY__"/>
@@ -67,52 +68,73 @@ local SVG_ZL = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" f
 local SVG_ZR = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path fill="__ACCENT__" d="M 91.5 16.5 H 100.5 V 30.2 H 91.5 Z"/>
 </svg>]]
-local function valid_hex(c)
-  return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
-    or string.match(tostring(c), "^#%x%x%x$") ~= nil
+local function valid_hex(c: any): boolean
+  if type(c) ~= "string" then
+    return false
+  end
+  return string.match(c, "^#%x%x%x%x%x%x$") ~= nil
+    or string.match(c, "^#%x%x%x$") ~= nil
 end
 
-local function svg_hex(value, fallback)
-  if value == nil or value == "" then return fallback end
+local function svg_hex(value: any, fallback: string): string
+  if value == nil or value == "" then
+    return fallback
+  end
   local s = tostring(value)
-  if valid_hex(s) then return s end
-  if type(noctalia.getColor) == "function" then
-    local c = noctalia.getColor(s)
-    if valid_hex(c) then return c end
+  if valid_hex(s) then
+    return s
+  end
+  local c = noctalia.getColor(s)
+  if valid_hex(c) and c ~= nil then
+    return c
   end
   return fallback
 end
 
-local function darken_hex(hex, factor)
-  local h = string.match(tostring(hex), "^#(%x%x%x%x%x%x)$")
-  if not h then return hex end
-  local r = math.floor(tonumber(string.sub(h, 1, 2), 16) * factor + 0.5)
-  local g = math.floor(tonumber(string.sub(h, 3, 4), 16) * factor + 0.5)
-  local b = math.floor(tonumber(string.sub(h, 5, 6), 16) * factor + 0.5)
+local function darken_hex(hex: string, factor: number): string
+  local h = string.match(hex, "^#(%x%x%x%x%x%x)$")
+  if not h then
+    return hex
+  end
+  local r_num = tonumber(string.sub(h, 1, 2), 16) or 0
+  local g_num = tonumber(string.sub(h, 3, 4), 16) or 0
+  local b_num = tonumber(string.sub(h, 5, 6), 16) or 0
+  local r = math.floor(r_num * factor + 0.5)
+  local g = math.floor(g_num * factor + 0.5)
+  local b = math.floor(b_num * factor + 0.5)
   return string.format("#%02x%02x%02x", math.max(0, r), math.max(0, g), math.max(0, b))
 end
 
-local function is_on(v)
+local function is_on(v: any): boolean
   return v == true or tonumber(v) == 1
 end
 
-local function bool_cfg(key, default_val)
+local function bool_cfg(key: string, default_val: boolean): boolean
   local v = noctalia.getConfig(key)
-  if v == nil then return default_val end
+  if v == nil then
+    return default_val
+  end
   return v == true or tostring(v) == "true" or tonumber(v) == 1
 end
 
 local function ensure_base_art()
   local dir = noctalia.pluginDataDir()
-  if not dir then return end
+  if not dir or dir == "" then
+    return
+  end
+  noctalia.mkdirAll(dir)
+
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local fill_on = bool_cfg("show_body_fill", true)
   local raw_body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local body = fill_on and raw_body or "none"
   local grip = fill_on and darken_hex(raw_body, 0.55) or "none"
   local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
+
   local sig = line .. "|" .. body .. "|" .. grip .. "|" .. acc
-  if body_art_path ~= nil and last_art_sig == sig then return end
+  if body_art_path ~= nil and last_art_sig == sig then
+    return
+  end
 
   local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
   svg_base = string.gsub(svg_base, "__BODY__", body)
@@ -144,6 +166,7 @@ local function ensure_base_art()
     if r_art_path and r_art_path ~= out_r then noctalia.removeFile(r_art_path) end
     if zl_art_path and zl_art_path ~= out_zl then noctalia.removeFile(zl_art_path) end
     if zr_art_path and zr_art_path ~= out_zr then noctalia.removeFile(zr_art_path) end
+
     body_art_path = out_base
     lines_art_path = out_lines
     l_art_path = out_l
@@ -153,11 +176,8 @@ local function ensure_base_art()
     last_art_sig = sig
   end
 end
-
 local function render()
-  ensure_base_art()
-
-  local s = type(current_state) == "table" and current_state or {}
+  local s: { [string]: any } = type(current_state) == "table" and current_state :: { [string]: any } or {}
   local connected = is_on(s.connected)
   local show_details = bool_cfg("show_details", true)
   local show_status = bool_cfg("show_status", true)
@@ -167,11 +187,15 @@ local function render()
   local height = math.floor(128 * scale + 0.5)
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
-  if accent == "" then accent = "primary" end
+  if accent == "" then
+    accent = "primary"
+  end
 
-  local function px(v) return math.floor(v * scale + 0.5) end
+  local function px(v: number): number
+    return math.floor(v * scale + 0.5)
+  end
 
-  local function overlay_dot(k, cx, cy, r, color)
+  local function overlay_dot(k: string, cx: number, cy: number, r: number, color: string): UiNode
     local d = math.max(3, px(r * 2))
     local left = math.max(0, px(cx - r))
     local top = math.max(0, px(cy - r))
@@ -184,7 +208,7 @@ local function render()
     })
   end
 
-  local function overlay_rect(k, x1, y1, x2, y2, color)
+  local function overlay_rect(k: string, x1: number, y1: number, x2: number, y2: number, color: string): UiNode
     local left = math.max(0, px(x1))
     local top = math.max(0, px(y1))
     local w = math.max(2, px(x2) - left)
@@ -197,6 +221,7 @@ local function render()
       }),
     })
   end
+
   local lx = tonumber(s.lx) or 0.0
   local ly = tonumber(s.ly) or 0.0
   local rx = tonumber(s.rx) or 0.0
@@ -204,7 +229,7 @@ local function render()
   local dx = tonumber(s.dx) or 0
   local dy = tonumber(s.dy) or 0
 
-  local layers = {}
+  local layers: { UiNode } = {}
 
   -- 1. Fondo del cuerpo y grips del mando
   if body_art_path then
@@ -218,7 +243,7 @@ local function render()
   end
 
   if connected then
-    -- 2. Rellenos activos ZL / ZR, L / R y brazos rectangulares de la cruceta (debajo del contorno blanco)
+    -- 2. Rellenos activos ZL / ZR, L / R y brazos rectangulares de la cruceta
     if is_on(s.btn_zl) and zl_art_path then
       table.insert(layers, ui.image({
         key = "ov_zl_svg",
@@ -256,14 +281,14 @@ local function render()
       }))
     end
 
-    -- Cruceta D-Pad (+12 en Y): rectángulos exactos en cada brazo dejando libre el centro (45.5..49.5, 73.5..77.5)
+    -- Cruceta D-Pad (+12 en Y)
     if dy < 0 then table.insert(layers, overlay_rect("ov_du", 45.5, 67.5, 49.5, 73.5, accent)) end
     if dy > 0 then table.insert(layers, overlay_rect("ov_dd", 45.5, 77.5, 49.5, 83.5, accent)) end
     if dx < 0 then table.insert(layers, overlay_rect("ov_dl", 39.5, 73.5, 45.5, 77.5, accent)) end
     if dx > 0 then table.insert(layers, overlay_rect("ov_dr", 49.5, 73.5, 55.5, 77.5, accent)) end
   end
 
-  -- 3. Contorno y detalles blancos por encima de todos los rellenos
+  -- 3. Contorno y detalles por encima de todos los rellenos
   if lines_art_path then
     table.insert(layers, ui.image({
       key = "switch-art-lines",
@@ -275,26 +300,26 @@ local function render()
   end
 
   if connected then
-    -- 4. Botones centrales (+12 en Y): Minus (51.5, 46.5), Plus (76.5, 46.5), Captura (56.3, 57.0), Home (71.7, 57.0)
+    -- 4. Botones centrales (+12 en Y)
     if is_on(s.btn_minus) then table.insert(layers, overlay_dot("ov_mn", 51.5, 46.5, 2.2, accent)) end
     if is_on(s.btn_plus) then table.insert(layers, overlay_dot("ov_pl", 76.5, 46.5, 2.2, accent)) end
     if is_on(s.btn_capture) then table.insert(layers, overlay_rect("ov_cap", 54.4, 55.1, 58.2, 58.9, accent)) end
     if is_on(s.btn_home) then table.insert(layers, overlay_dot("ov_hm", 71.7, 57.0, 2.2, accent)) end
 
-    -- 5. Botones frontales Nintendo (+12 en Y): X (96.5, 46.5), Y (87.8, 55.5), A (105.2, 55.5), B (96.5, 64.5)
+    -- 5. Botones frontales Nintendo (+12 en Y)
     if is_on(s.btn_x) then table.insert(layers, overlay_dot("ov_bx", 96.5, 46.5, 3.1, accent)) end
     if is_on(s.btn_y) then table.insert(layers, overlay_dot("ov_by", 87.8, 55.5, 3.1, accent)) end
     if is_on(s.btn_a) then table.insert(layers, overlay_dot("ov_ba", 105.2, 55.5, 3.1, accent)) end
     if is_on(s.btn_b) then table.insert(layers, overlay_dot("ov_bb", 96.5, 64.5, 3.1, accent)) end
 
-    -- 6. Joysticks (+12 en Y): LS (30.0, 55.5) y RS (80.5, 76.5)
+    -- 6. Joysticks (+12 en Y)
     local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
     local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
     table.insert(layers, overlay_dot("ov_ls", 30.0 + lx * 6.2, 55.5 + ly * 6.2, is_on(s.btn_l3) and 4.6 or 2.9, l_moved and accent or "on_surface"))
     table.insert(layers, overlay_dot("ov_rs", 80.5 + rx * 6.2, 76.5 + ry * 6.2, is_on(s.btn_r3) and 4.6 or 2.9, r_moved and accent or "on_surface"))
   end
 
-  local function pill(k, txt, on)
+  local function pill(k: string, txt: string, on: boolean): UiNode
     return ui.row({
       key = k,
       padding = 4,
@@ -314,7 +339,7 @@ local function render()
     })
   end
 
-  local children = {
+  local children: { UiNode } = {
     ui.column({ key = "switch-stack", width = width, height = height, gap = -height }, layers),
   }
 
@@ -367,7 +392,7 @@ local function render()
       end
       local bat = tonumber(s.battery) or -1
       if show_battery and bat >= 0 then
-        local chg_tag = is_on(s.charging) and " ⚡" or ""
+        local chg_tag = is_on(s.charging) and (" · " .. noctalia.tr("status.charging") .. " ⚡") or ""
         status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
       end
     end
@@ -381,20 +406,34 @@ local function render()
   desktopWidget.render(ui.column({ key = "switch-card", gap = 6, align = "center", padding = 6 }, children))
 end
 
-local function shell_quote(value)
+local function shell_quote(value: any): string
   return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
 end
 
+local function stop_reader()
+  if stream_handle ~= nil then
+    stream_handle.stop()
+    stream_handle = nil
+  end
+end
+
 local function start_reader()
+  stop_reader()
   local pdir = noctalia.pluginDir()
-  if not pdir then return end
+  if not pdir then
+    return
+  end
   local script = pdir .. "/code/switch_daemon.py"
-  if not noctalia.fileExists(script) then return end
+  if not noctalia.fileExists(script) then
+    return
+  end
   local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
-  noctalia.runStream(
+  stream_handle = noctalia.runStream(
     "python3 -u " .. shell_quote(script) .. " " .. tostring(idx),
-    function(line)
-      if line == nil or line == "" then return end
+    function(line: string)
+      if line == nil or line == "" then
+        return
+      end
       local decoded = noctalia.json.decode(line)
       if type(decoded) == "table" then
         current_state = decoded
@@ -402,6 +441,16 @@ local function start_reader()
       end
     end
   )
+end
+
+function onConfigChanged()
+  ensure_base_art()
+  render()
+  start_reader()
+end
+
+function onExit(_signal: number, _reason: string)
+  stop_reader()
 end
 
 ensure_base_art()
