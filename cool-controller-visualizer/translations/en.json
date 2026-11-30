@@ -1,6 +1,13 @@
 {
   "settings": {
-    "controller_model": { "label": "Controller visual model" },
+    "controller_model": {
+      "label": "Controller visual model",
+      "options": {
+        "auto": "Automatic",
+        "xbox": "Xbox",
+        "switch": "Nintendo Switch"
+      }
+    },
     "device_index": { "label": "Preferred index (/dev/input/jsN, 0 = auto)" },
     "hide_when_disconnected": { "label": "Hide widget when disconnected" },
     "idle_hide_seconds": { "label": "Hide after inactivity (sec, 0 = off)" },
