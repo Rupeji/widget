@@ -251,12 +251,11 @@ local function render()
 
     local dp = def.dpad
     if dp then
-      if dy < 0 then table.insert(layers, overlay_rect("ov_du", dp.up, dp.up, dp.up, dp.up, accent)) end
-      if dy > 0 then table.insert(layers, overlay_rect("ov_dd", dp.down, dp.down, dp.down, dp.down, accent)) end
-      if dx < 0 then table.insert(layers, overlay_rect("ov_dl", dp.left, dp.left, dp.left, dp.left, accent)) end
-      if dx > 0 then table.insert(layers, overlay_rect("ov_dr", dp.right, dp.right, dp.right, dp.right, accent)) end
+      if dy < 0 then table.insert(layers, overlay_rect("ov_du", dp.up.x1, dp.up.y1, dp.up.x2, dp.up.y2, accent)) end
+      if dy > 0 then table.insert(layers, overlay_rect("ov_dd", dp.down.x1, dp.down.y1, dp.down.x2, dp.down.y2, accent)) end
+      if dx < 0 then table.insert(layers, overlay_rect("ov_dl", dp.left.x1, dp.left.y1, dp.left.x2, dp.left.y2, accent)) end
+      if dx > 0 then table.insert(layers, overlay_rect("ov_dr", dp.right.x1, dp.right.y1, dp.right.x2, dp.right.y2, accent)) end
     end
-  end
 
   if cached_art.lines then
     table.insert(layers, ui.image({
