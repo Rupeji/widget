@@ -87,7 +87,8 @@ local function ensure_art_for(model_id: string)
   local fill_on = bool_cfg("show_body_fill", true)
   local raw_body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local body = fill_on and raw_body or "none"
-  local grip = fill_on and darken_hex(raw_body, 0.55) or "none"
+  local grip_factor = tonumber(def.gripFactor) or 0.55
+  local grip = fill_on and darken_hex(raw_body, grip_factor) or "none"
   local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
 
   local sig = model_id .. "|" .. line .. "|" .. body .. "|" .. grip .. "|" .. acc
@@ -103,7 +104,15 @@ local function ensure_art_for(model_id: string)
   local safe_sig = string.gsub(model_id .. "_" .. line .. "_" .. body .. "_" .. acc, "#", "")
   local all_ok = true
 
-  for layer_name, raw_svg in pairs(def.svgs) do
+  local raw_map: { [string]: string } = {
+    base = def.svgBase,
+    lines = def.svgLines,
+  }
+  for part_name, part_svg in pairs(def.svgParts or {}) do
+    raw_map[part_name] = part_svg
+  end
+
+  for layer_name, raw_svg in pairs(raw_map) do
     local svg = string.gsub(raw_svg, "__COLOR__", line)
     svg = string.gsub(svg, "__BODY__", body)
     svg = string.gsub(svg, "__GRIP__", grip)
@@ -208,8 +217,6 @@ local function render()
   local ry = tonumber(s.ry) or 0.0
   local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
   local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
-  local dx = tonumber(s.dx) or 0
-  local dy = tonumber(s.dy) or 0
 
   local layers: { UiNode } = {}
 
@@ -226,22 +233,25 @@ local function render()
   if connected then
     if def.triggers then
       local t = def.triggers
-      local trig_top = px(t.top)
-      local trig_w = px(t.w)
-      local trig_h = math.max(1, px(t.bottom) - trig_top)
+      local trig_top = px(t.topY)
+      local trig_w = px(t.width)
+      local trig_h = math.max(1, px(t.bottomY) - trig_top)
 
-      local b_lt = placed_trigger("ov_lt", px(t.lt_left), trig_top, trig_w, trig_h, lt, accent)
+      local l_val = math.max(0, math.min(1, tonumber(s[t.leftFlag]) or 0))
+      local r_val = math.max(0, math.min(1, tonumber(s[t.rightFlag]) or 0))
+
+      local b_lt = placed_trigger("ov_lt", px(t.leftX), trig_top, trig_w, trig_h, l_val, accent)
       if b_lt then table.insert(layers, b_lt) end
 
-      local b_rt = placed_trigger("ov_rt", px(t.rt_left), trig_top, trig_w, trig_h, rt, accent)
+      local b_rt = placed_trigger("ov_rt", px(t.rightX), trig_top, trig_w, trig_h, r_val, accent)
       if b_rt then table.insert(layers, b_rt) end
     end
 
-    for _, sb in ipairs(def.svg_buttons or {}) do
-      if is_on(s[sb.key]) and cached_art[sb.layer] then
+    for _, ap in ipairs(def.activeParts or {}) do
+      if is_on(s[ap.flag]) and cached_art[ap.part] then
         table.insert(layers, ui.image({
-          key = "ov_svg_" .. sb.key,
-          path = cached_art[sb.layer],
+          key = "ov_svg_" .. ap.part,
+          path = cached_art[ap.part],
           width = width,
           height = height,
           fit = "contain",
@@ -249,13 +259,12 @@ local function render()
       end
     end
 
-    local dp = def.dpad
-    if dp then
-      if dy < 0 then table.insert(layers, overlay_rect("ov_du", dp.up.x1, dp.up.y1, dp.up.x2, dp.up.y2, accent)) end
-      if dy > 0 then table.insert(layers, overlay_rect("ov_dd", dp.down.x1, dp.down.y1, dp.down.x2, dp.down.y2, accent)) end
-      if dx < 0 then table.insert(layers, overlay_rect("ov_dl", dp.left.x1, dp.left.y1, dp.left.x2, dp.left.y2, accent)) end
-      if dx > 0 then table.insert(layers, overlay_rect("ov_dr", dp.right.x1, dp.right.y1, dp.right.x2, dp.right.y2, accent)) end
+    for _, r in ipairs(def.rects or {}) do
+      if r.cond(s) then
+        table.insert(layers, overlay_rect(r.key, r.x1, r.y1, r.x2, r.y2, accent))
+      end
     end
+  end
 
   if cached_art.lines then
     table.insert(layers, ui.image({
@@ -268,33 +277,30 @@ local function render()
   end
   if connected then
     for _, b in ipairs(def.dots or {}) do
-      if is_on(s[b.key]) then
-        table.insert(layers, overlay_dot("ov_" .. b.key, b.cx, b.cy, b.r, accent))
-      end
-    end
-
-    for _, r in ipairs(def.rects or {}) do
-      if is_on(s[r.key]) then
-        table.insert(layers, overlay_rect("ov_" .. r.key, r.x1, r.y1, r.x2, r.y2, accent))
+      if is_on(s[b.flag]) then
+        table.insert(layers, overlay_dot(b.key, b.cx, b.cy, b.r, accent))
       end
     end
 
     local st_def = def.sticks
     if st_def then
-      local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
-      local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
+      local l_click = is_on(s[st_def.lClickFlag])
+      local r_click = is_on(s[st_def.rClickFlag])
+      local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or l_click
+      local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or r_click
+
       table.insert(layers, overlay_dot(
         "ov_ls",
-        st_def.ls.cx + lx * st_def.travel,
-        st_def.ls.cy + ly * st_def.travel,
-        is_on(s.btn_l3) and st_def.r_pressed or st_def.r_normal,
+        st_def.lx + lx * st_def.lRadius,
+        st_def.ly + ly * st_def.lRadius,
+        l_click and 4.7 or 3.0,
         l_moved and accent or "on_surface"
       ))
       table.insert(layers, overlay_dot(
         "ov_rs",
-        st_def.rs.cx + rx * st_def.travel,
-        st_def.rs.cy + ry * st_def.travel,
-        is_on(s.btn_r3) and st_def.r_pressed or st_def.r_normal,
+        st_def.rx + rx * st_def.rRadius,
+        st_def.ry + ry * st_def.rRadius,
+        r_click and 4.7 or 3.0,
         r_moved and accent or "on_surface"
       ))
     end
@@ -338,23 +344,18 @@ local function render()
       }))
     end
 
-    if def.pill_row1 then
+    if def.pillsRow1 then
       local row1: { UiNode } = {}
-      for _, p in ipairs(def.pill_row1) do
-        table.insert(row1, pill("p_" .. p.key, p.label, is_on(s[p.key])))
+      for _, p in ipairs(def.pillsRow1) do
+        table.insert(row1, pill(p.key, p.label, p.cond(s)))
       end
       table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, row1))
     end
 
-    if def.pill_row2 then
-      local row2: { UiNode } = {
-        pill("p_du", "▲", dy < 0),
-        pill("p_dd", "▼", dy > 0),
-        pill("p_dl", "◀", dx < 0),
-        pill("p_dr", "▶", dx > 0),
-      }
-      for _, p in ipairs(def.pill_row2) do
-        table.insert(row2, pill("p_" .. p.key, p.label, is_on(s[p.key])))
+    if def.pillsRow2 then
+      local row2: { UiNode } = {}
+      for _, p in ipairs(def.pillsRow2) do
+        table.insert(row2, pill(p.key, p.label, p.cond(s)))
       end
       table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, row2))
     end
