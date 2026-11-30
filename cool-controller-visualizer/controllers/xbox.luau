@@ -57,7 +57,7 @@ local spec: ControllerSpec = {
   id = "xbox",
   gripFactor = nil,
 
-  svgBase = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+  svgBase = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" fill="__BODY__"/>
   <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" fill="__BODY__"/>
   <g transform="translate(0, 13)">
@@ -65,7 +65,7 @@ local spec: ControllerSpec = {
   </g>
 </svg>]],
 
-  svgLines = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+  svgLines = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <path d="M 92.5 16.5 H 101.5 V 33.2 Q 97 31.9 92.5 32.4 Z" stroke="__COLOR__" stroke-width="2.1" stroke-linejoin="round"/>
   <g transform="translate(0, 13)">
@@ -93,12 +93,12 @@ local spec: ControllerSpec = {
 </svg>]],
 
   svgParts = {
-    lb = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+    lb = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 16 32.5 V 29.5 C 16 25.5, 22.5 21, 32 19.5 C 37.5 18.8, 41.5 20, 44.5 23 L 47.0 25.5 L 43.2 31.2 C 32.5 24.5, 21.5 26.5, 15.8 33.2 Z"/>
   </g>
 </svg>]],
-    rb = [[<svg xmlns="http://w3.org" viewBox="0 0 128 128" fill="none">
+    rb = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <g transform="translate(0, 13)">
     <path fill="__ACCENT__" d="M 112 32.5 V 29.5 C 112 25.5, 105.5 21, 96 19.5 C 90.5 18.8, 86.5 20, 83.5 23 L 81.0 25.5 L 84.8 31.2 C 95.5 24.5, 106.5 26.5, 112.2 33.2 Z"/>
   </g>
