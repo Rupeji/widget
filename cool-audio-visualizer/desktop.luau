@@ -76,12 +76,42 @@ local function buildUi(): UiNode
 		}, colChildren))
 	end
 
-	return ui.row({
+	return ui.column({
 		width = totalWidth,
-		height = canvasHeight,
-		gap = barGap,
 		padding = 0,
-	}, children)
+		gap = 8,
+	}, {
+		-- Fila 1: Canción
+		ui.label({
+			text = trackLine,
+			fontSize = 13,
+			fontWeight = "semibold",
+			color = "on_surface",
+			maxLines = 1,
+		}),
+
+		-- Fila 2: Tiempo a la izquierda y Estado a la derecha
+		ui.row({ justify = "space_between", align = "center" }, {
+			ui.label({
+				text = timeLine,
+				fontSize = 11,
+				color = "on_surface_variant",
+			}),
+			ui.label({
+				text = statusLine,
+				fontSize = 11,
+				fontWeight = "medium",
+				color = if player and player.status == "Playing" then barColor else "on_surface_variant",
+			}),
+		}),
+
+		-- Fila 3: Visualizador CAVA en la base
+		ui.row({
+			height = barMaxHeight,
+			gap = barGap,
+			align = "end",
+		}, barCols),
+	})
 end
 
 local function stopCava()
@@ -117,7 +147,7 @@ bar_delimiter = 59
 
 	local ok, writeErr = noctalia.writeFile(configPath, cfg)
 	if not ok then
-		noctalia.notifyError("Cool Audio Visualizer", "Error writeFile: " .. tostring(writeErr))
+		noctalia.notifyError("Cool Audio Player", "Error writeFile: " .. tostring(writeErr))
 		return
 	end
 
@@ -137,7 +167,7 @@ bar_delimiter = 59
 				end
 			end
 
-			local hideWhenIdle = boolCfg("hide_when_idle", true)
+			local hideWhenIdle = boolCfg("hide_when_idle", false)
 
 			if hideWhenIdle then
 				if hasAudio then
@@ -166,12 +196,12 @@ bar_delimiter = 59
 	end)
 
 	if not cavaHandle then
-		noctalia.notifyError("Cool Audio Visualizer", "No se pudo arrancar cava")
+		noctalia.notifyError("Cool Audio Player", "No se pudo arrancar cava")
 	end
 end
 
 function onConfigChanged()
-	local hideWhenIdle = boolCfg("hide_when_idle", true)
+	local hideWhenIdle = boolCfg("hide_when_idle", false)
 	if not hideWhenIdle and not isVisible then
 		isVisible = true
 		desktopWidget.setVisible(true)
@@ -195,7 +225,7 @@ desktopWidget.render(buildUi())
 
 local dataDir, dirErr = noctalia.pluginDataDir()
 if not dataDir then
-	noctalia.notifyError("Cool Audio Visualizer", "Error pluginDataDir: " .. tostring(dirErr))
+	noctalia.notifyError("Cool Audio Player", "Error pluginDataDir: " .. tostring(dirErr))
 	return
 end
 
