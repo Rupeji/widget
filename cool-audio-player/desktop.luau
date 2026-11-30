@@ -115,35 +115,35 @@ fill = "#00000000",
 border = "#00000000",
 borderWidth = 0,
 }, {
--- Fila 1: Canción
-ui.label({
-key = "track_lbl",
-text = trackLine,
-fontSize = 13,
-fontWeight = "semibold",
-color = "on_surface",
-maxLines = 1,
-shadow = true,
-}),
+      -- Fila 1: Canción
+      ui.label({
+        key = "track_lbl",
+        text = trackLine,
+        fontSize = 13,
+        fontWeight = "semibold",
+        color = "#ffffff",
+        maxLines = 1,
+        shadow = true,
+      }),
 
--- Fila 2: Tiempo a la izquierda y Estado a la derecha
-ui.row({ key = "meta_row", justify = "space_between", align = "center", fill = "#00000000" }, {
-ui.label({
-key = "time_lbl",
-text = timeLine,
-fontSize = 11,
-color = "on_surface_variant",
-shadow = true,
-}),
-ui.label({
-key = "status_lbl",
-text = statusLine,
-fontSize = 11,
-fontWeight = "medium",
-color = if player and player.status == "Playing" then barColor else "on_surface_variant",
-shadow = true,
-}),
-}),
+      -- Fila 2: Tiempo a la izquierda y Estado a la derecha
+      ui.row({ key = "meta_row", justify = "space_between", align = "center", fill = "#00000000" }, {
+        ui.label({
+          key = "time_lbl",
+          text = timeLine,
+          fontSize = 11,
+          color = "#ffffff",
+          shadow = true,
+        }),
+        ui.label({
+          key = "status_lbl",
+          text = statusLine,
+          fontSize = 11,
+          fontWeight = "medium",
+          color = "#ffffff",
+          shadow = true,
+        }),
+      }),
 
 -- Fila 3: Visualizador CAVA en la base
 ui.row({
@@ -209,7 +209,7 @@ idx += 1
 end
 end
 
-local hideWhenIdle = boolCfg("hide_when_idle", false)
+local hideWhenIdle = boolCfg("hide_when_idle", true)
 
 if hideWhenIdle then
 if hasAudio then
@@ -243,7 +243,7 @@ end
 end
 
 function onConfigChanged()
-local hideWhenIdle = boolCfg("hide_when_idle", false)
+local hideWhenIdle = boolCfg("hide_when_idle", true)
 if not hideWhenIdle and not isVisible then
 isVisible = true
 desktopWidget.setVisible(true)
