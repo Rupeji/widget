@@ -1,6 +1,13 @@
 {
   "settings": {
-    "controller_model": { "label": "Modelo visual del mando" },
+    "controller_model": {
+      "label": "Modelo visual del mando",
+      "options": {
+        "auto": "Automático",
+        "xbox": "Xbox",
+        "switch": "Nintendo Switch"
+      }
+    },
     "device_index": { "label": "Índice preferido (/dev/input/jsN, 0 = auto)" },
     "hide_when_disconnected": { "label": "Ocultar widget si no hay mando" },
     "idle_hide_seconds": { "label": "Ocultar tras inactividad (seg, 0 = no)" },
