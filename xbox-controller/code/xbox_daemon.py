@@ -22,6 +22,14 @@ EXCLUDED_KEYWORDS = ("nintendo", "switch", "joy-con", "pro controller", "dualsho
 XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "1bad", "0738"}
 XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft")
 
+LEVEL_MAP = {
+    "full": 100,
+    "high": 85,
+    "normal": 65,
+    "low": 25,
+    "critical": 10,
+}
+
 
 def read_sysfs(path: str) -> str:
     try:
@@ -34,16 +42,6 @@ def read_sysfs(path: str) -> str:
 def is_xbox_gamepad(js_path: str) -> bool:
     js_name = os.path.basename(js_path)
     base = f"/sys/class/input/{js_name}/device"
-    cap_key = f"{base}/capabilities/key"
-    try:
-        words = [int(w, 16) for w in read_sysfs(cap_key).split()]
-        word_idx = 304 // 64
-        bit_idx = 304 % 64
-        if len(words) <= word_idx or (words[len(words) - 1 - word_idx] & (1 << bit_idx)) == 0:
-            return False
-    except ValueError:
-        return False
-
     vendor = read_sysfs(f"{base}/id/vendor").lower()
     name = read_sysfs(f"{base}/name").lower()
 
@@ -88,6 +86,12 @@ def read_battery(js_path: str):
         cap_str = read_sysfs(f"{ps}/capacity")
         if cap_str.isdigit():
             best_cap = max(0, min(100, int(cap_str)))
+        else:
+            lvl = read_sysfs(f"{ps}/capacity_level").lower()
+            if lvl in LEVEL_MAP:
+                best_cap = LEVEL_MAP[lvl]
+
+        if best_cap >= 0:
             status = read_sysfs(f"{ps}/status").lower()
             charging = 1 if status == "charging" else 0
             break
