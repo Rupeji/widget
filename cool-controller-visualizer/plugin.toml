@@ -12,13 +12,16 @@ dependencies = ["python3"]
 [[desktop_widget]]
 id = "card"
 entry = "card.luau"
-
   [[desktop_widget.setting]]
   key = "controller_model"
-  type = "select"
+  type = "enum"
   label_key = "settings.controller_model.label"
   default = "auto"
-  options = ["auto", "xbox", "switch"]
+  options = [
+    { value = "auto", label_key = "settings.controller_model.options.auto" },
+    { value = "xbox", label_key = "settings.controller_model.options.xbox" },
+    { value = "switch", label_key = "settings.controller_model.options.switch" }
+  ]
 
   [[desktop_widget.setting]]
   key = "hide_when_disconnected"
