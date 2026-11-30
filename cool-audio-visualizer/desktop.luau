@@ -77,6 +77,7 @@ local function buildUi(): UiNode
 	end
 
 	return ui.column({
+		key = "player_root_transparent",
 		width = totalWidth,
 		padding = 0,
 		gap = 8,
@@ -86,33 +87,41 @@ local function buildUi(): UiNode
 	}, {
 		-- Fila 1: Canción
 		ui.label({
+			key = "track_lbl",
 			text = trackLine,
 			fontSize = 13,
 			fontWeight = "semibold",
 			color = "on_surface",
 			maxLines = 1,
+			shadow = true,
 		}),
 
 		-- Fila 2: Tiempo a la izquierda y Estado a la derecha
-		ui.row({ justify = "space_between", align = "center" }, {
+		ui.row({ key = "meta_row", justify = "space_between", align = "center", fill = "#00000000" }, {
 			ui.label({
+				key = "time_lbl",
 				text = timeLine,
 				fontSize = 11,
 				color = "on_surface_variant",
+				shadow = true,
 			}),
 			ui.label({
+				key = "status_lbl",
 				text = statusLine,
 				fontSize = 11,
 				fontWeight = "medium",
 				color = if player and player.status == "Playing" then barColor else "on_surface_variant",
+				shadow = true,
 			}),
 		}),
 
 		-- Fila 3: Visualizador CAVA en la base
 		ui.row({
+			key = "bars_row",
 			height = barMaxHeight,
 			gap = barGap,
 			align = "end",
+			fill = "#00000000",
 		}, barCols),
 	})
 end
