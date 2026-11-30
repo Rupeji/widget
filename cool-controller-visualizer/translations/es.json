@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "controller_model": { "label": "Modelo visual del mando" },
+    "device_index": { "label": "Índice preferido (/dev/input/jsN, 0 = auto)" },
+    "hide_when_disconnected": { "label": "Ocultar widget si no hay mando" },
+    "idle_hide_seconds": { "label": "Ocultar tras inactividad (seg, 0 = no)" },
+    "notify_on_connect": { "label": "Notificar al conectar mando" },
+    "deadzone_percent": { "label": "Zona muerta de joysticks (%)" },
+    "width": { "label": "Ancho del mando (px)" },
+    "show_body_fill": { "label": "Rellenar interior del mando" },
+    "illustration_color": { "label": "Color de línea del mando" },
+    "controller_body_color": { "label": "Color de relleno del mando" },
+    "input_highlight_color": { "label": "Color de botones activos" },
+    "show_details": { "label": "Mostrar panel de botones y ejes" },
+    "show_battery": { "label": "Mostrar batería" },
+    "show_status": { "label": "Mostrar estado de conexión" }
+  },
+  "status": {
+    "connected": "Conectado",
+    "charging": "Cargando",
+    "waiting": "Esperando mando..."
+  },
+  "notify": {
+    "connected_title": "Mando conectado"
+  }
+}
