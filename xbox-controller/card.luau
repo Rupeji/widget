@@ -1,11 +1,12 @@
---!nonstrict
+--!strict
 
-local body_art_path = nil
-local lines_art_path = nil
-local lb_art_path = nil
-local rb_art_path = nil
-local last_art_sig = nil
-local current_state = nil
+local body_art_path: string? = nil
+local lines_art_path: string? = nil
+local lb_art_path: string? = nil
+local rb_art_path: string? = nil
+local last_art_sig: string? = nil
+local current_state: { [string]: any }? = nil
+local stream_handle: HttpStreamHandle? = nil
 
 local SVG_BASE = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <path d="M 26.5 16.5 H 35.5 V 32.4 Q 31 31.9 26.5 33.2 Z" fill="__BODY__"/>
@@ -53,42 +54,58 @@ local SVG_RB = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" f
     <path fill="__ACCENT__" d="M 112 32.5 V 29.5 C 112 25.5, 105.5 21, 96 19.5 C 90.5 18.8, 86.5 20, 83.5 23 L 81.0 25.5 L 84.8 31.2 C 95.5 24.5, 106.5 26.5, 112.2 33.2 Z"/>
   </g>
 </svg>]]
-local function valid_hex(c)
-  return string.match(tostring(c), "^#%x%x%x%x%x%x$") ~= nil
-    or string.match(tostring(c), "^#%x%x%x$") ~= nil
+local function valid_hex(c: any): boolean
+  if type(c) ~= "string" then
+    return false
+  end
+  return string.match(c, "^#%x%x%x%x%x%x$") ~= nil
+    or string.match(c, "^#%x%x%x$") ~= nil
 end
 
-local function svg_hex(value, fallback)
-  if value == nil or value == "" then return fallback end
+local function svg_hex(value: any, fallback: string): string
+  if value == nil or value == "" then
+    return fallback
+  end
   local s = tostring(value)
-  if valid_hex(s) then return s end
-  if type(noctalia.getColor) == "function" then
-    local c = noctalia.getColor(s)
-    if valid_hex(c) then return c end
+  if valid_hex(s) then
+    return s
+  end
+  local c = noctalia.getColor(s)
+  if valid_hex(c) and c ~= nil then
+    return c
   end
   return fallback
 end
 
-local function is_on(v)
+local function is_on(v: any): boolean
   return v == true or tonumber(v) == 1
 end
 
-local function bool_cfg(key, default_val)
+local function bool_cfg(key: string, default_val: boolean): boolean
   local v = noctalia.getConfig(key)
-  if v == nil then return default_val end
+  if v == nil then
+    return default_val
+  end
   return v == true or tostring(v) == "true" or tonumber(v) == 1
 end
 
 local function ensure_base_art()
   local dir = noctalia.pluginDataDir()
-  if not dir then return end
+  if not dir or dir == "" then
+    return
+  end
+  noctalia.mkdirAll(dir)
+
   local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
   local fill_on = bool_cfg("show_body_fill", true)
   local raw_body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
   local body = fill_on and raw_body or "none"
   local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
+
   local sig = line .. "|" .. body .. "|" .. acc
-  if body_art_path ~= nil and last_art_sig == sig then return end
+  if body_art_path ~= nil and last_art_sig == sig then
+    return
+  end
 
   local svg_base = string.gsub(SVG_BASE, "__COLOR__", line)
   svg_base = string.gsub(svg_base, "__BODY__", body)
@@ -103,11 +120,15 @@ local function ensure_base_art()
   local out_lb = dir .. "/xbox-noun-lb-v21-" .. safe_sig .. ".svg"
   local out_rb = dir .. "/xbox-noun-rb-v21-" .. safe_sig .. ".svg"
 
-  if noctalia.writeFile(out_base, svg_base) and noctalia.writeFile(out_lines, svg_lines) and noctalia.writeFile(out_lb, svg_lb) and noctalia.writeFile(out_rb, svg_rb) then
+  if noctalia.writeFile(out_base, svg_base)
+    and noctalia.writeFile(out_lines, svg_lines)
+    and noctalia.writeFile(out_lb, svg_lb)
+    and noctalia.writeFile(out_rb, svg_rb) then
     if body_art_path and body_art_path ~= out_base then noctalia.removeFile(body_art_path) end
     if lines_art_path and lines_art_path ~= out_lines then noctalia.removeFile(lines_art_path) end
     if lb_art_path and lb_art_path ~= out_lb then noctalia.removeFile(lb_art_path) end
     if rb_art_path and rb_art_path ~= out_rb then noctalia.removeFile(rb_art_path) end
+
     body_art_path = out_base
     lines_art_path = out_lines
     lb_art_path = out_lb
@@ -115,11 +136,8 @@ local function ensure_base_art()
     last_art_sig = sig
   end
 end
-
 local function render()
-  ensure_base_art()
-
-  local s = type(current_state) == "table" and current_state or {}
+  local s: { [string]: any } = type(current_state) == "table" and current_state :: { [string]: any } or {}
   local connected = is_on(s.connected)
   local show_details = bool_cfg("show_details", true)
   local show_status = bool_cfg("show_status", true)
@@ -129,11 +147,15 @@ local function render()
   local height = math.floor(128 * scale + 0.5)
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
-  if accent == "" then accent = "primary" end
+  if accent == "" then
+    accent = "primary"
+  end
 
-  local function px(v) return math.floor(v * scale + 0.5) end
+  local function px(v: number): number
+    return math.floor(v * scale + 0.5)
+  end
 
-  local function overlay_dot(k, cx, cy, r, color)
+  local function overlay_dot(k: string, cx: number, cy: number, r: number, color: string): UiNode
     local d = math.max(3, px(r * 2))
     local left = math.max(0, px(cx - r))
     local top = math.max(0, px(cy - r))
@@ -146,7 +168,7 @@ local function render()
     })
   end
 
-  local function overlay_rect(k, x1, y1, x2, y2, color)
+  local function overlay_rect(k: string, x1: number, y1: number, x2: number, y2: number, color: string): UiNode
     local left = math.max(0, px(x1))
     local top = math.max(0, px(y1))
     local w = math.max(2, px(x2) - left)
@@ -160,9 +182,11 @@ local function render()
     })
   end
 
-  local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
+  local function placed_trigger(k: string, left_px: number, top_px: number, w_px: number, max_h_px: number, ratio: number, fill_c: string): UiNode?
     local fill_h = math.floor(max_h_px * ratio + 0.5)
-    if fill_h < 1 then return nil end
+    if fill_h < 1 then
+      return nil
+    end
     return ui.column({ key = k, width = width, height = height, align = "start" }, {
       ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
       ui.row({ key = k .. "_row", width = width, height = max_h_px, align = "start" }, {
@@ -173,6 +197,7 @@ local function render()
       }),
     })
   end
+
   local lx = tonumber(s.lx) or 0.0
   local ly = tonumber(s.ly) or 0.0
   local rx = tonumber(s.rx) or 0.0
@@ -182,7 +207,7 @@ local function render()
   local dx = tonumber(s.dx) or 0
   local dy = tonumber(s.dy) or 0
 
-  local layers = {}
+  local layers: { UiNode } = {}
   local lt_left = px(27.2)
   local rt_left = px(93.2)
   local trig_top = px(16.8)
@@ -199,9 +224,8 @@ local function render()
       fit = "contain",
     }))
   end
-
   if connected then
-    -- 2. Rellenos activos LT / RT, LB / RB y brazos rectangulares de la cruceta (debajo del contorno blanco)
+    -- 2. Rellenos activos LT / RT, LB / RB y brazos rectangulares de la cruceta
     local b_lt = placed_trigger("ov_lt", lt_left, trig_top, trig_w, trig_h, lt, accent)
     if b_lt then table.insert(layers, b_lt) end
 
@@ -234,7 +258,7 @@ local function render()
     if dx > 0 then table.insert(layers, overlay_rect("ov_dr", 49, 78, 55, 82, accent)) end
   end
 
-  -- 3. Contorno y detalles blancos por encima de todos los rellenos
+  -- 3. Contorno y detalles por encima de todos los rellenos
   if lines_art_path then
     table.insert(layers, ui.image({
       key = "xbox-art-lines",
@@ -263,125 +287,3 @@ local function render()
     table.insert(layers, overlay_dot("ov_ls", 29 + lx * 6.5, 60 + ly * 6.5, is_on(s.btn_l3) and 4.8 or 3.0, l_moved and accent or "on_surface"))
     table.insert(layers, overlay_dot("ov_rs", 81 + rx * 6.5, 82 + ry * 6.5, is_on(s.btn_r3) and 4.8 or 3.0, r_moved and accent or "on_surface"))
   end
-
-  local function pill(k, txt, on)
-    return ui.row({
-      key = k,
-      padding = 4,
-      radius = 6,
-      fill = on and accent or "surface_container_high",
-      border = on and accent or "outline_variant",
-      borderWidth = 1,
-      justify = "center",
-      align = "center",
-    }, {
-      ui.label({
-        text = txt,
-        fontSize = 11,
-        fontWeight = "bold",
-        color = on and "on_primary" or "on_surface",
-      }),
-    })
-  end
-
-  local children = {
-    ui.column({ key = "xbox-stack", width = width, height = height, gap = -height }, layers),
-  }
-
-  if connected and show_details then
-    table.insert(children, ui.row({ key = "trigs", gap = 6, align = "center", justify = "center" }, {
-      ui.row({ key = "lt_lbl_box", width = 52, justify = "start", align = "center" }, {
-        ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
-      }),
-      ui.progress({ width = math.floor(width * 0.25), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
-      ui.progress({ width = math.floor(width * 0.25), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
-      ui.row({ key = "rt_lbl_box", width = 52, justify = "end", align = "center" }, {
-        ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
-      }),
-    }))
-
-    table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, {
-      pill("p_lb", "LB", is_on(s.btn_lb)),
-      pill("p_y", "Y", is_on(s.btn_y)),
-      pill("p_x", "X", is_on(s.btn_x)),
-      pill("p_b", "B", is_on(s.btn_b)),
-      pill("p_a", "A", is_on(s.btn_a)),
-      pill("p_rb", "RB", is_on(s.btn_rb)),
-    }))
-
-    table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, {
-      pill("p_du", "▲", dy < 0),
-      pill("p_dd", "▼", dy > 0),
-      pill("p_dl", "◀", dx < 0),
-      pill("p_dr", "▶", dx > 0),
-      pill("p_vw", "⧉", is_on(s.btn_view)),
-      pill("p_xb", "XBOX", is_on(s.btn_xbox)),
-      pill("p_mn", "☰", is_on(s.btn_menu)),
-      pill("p_l3", "L3", is_on(s.btn_l3)),
-      pill("p_r3", "R3", is_on(s.btn_r3)),
-    }))
-
-    table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
-      ui.label({
-        text = string.format("LS: %.2f, %.2f", lx, ly),
-        fontSize = 11,
-        color = (math.abs(lx) > 0.15 or math.abs(ly) > 0.15) and accent or "on_surface_variant",
-      }),
-      ui.label({
-        text = string.format("RS: %.2f, %.2f", rx, ry),
-        fontSize = 11,
-        color = (math.abs(rx) > 0.15 or math.abs(ry) > 0.15) and accent or "on_surface_variant",
-      }),
-    }))
-  end
-
-  if show_status then
-    local show_battery = bool_cfg("show_battery", true)
-    local status_str = noctalia.tr("status.waiting")
-    if connected then
-      status_str = noctalia.tr("status.connected")
-      if type(s.device) == "string" and s.device ~= "" then
-        status_str = status_str .. " (" .. s.device .. ")"
-      end
-      local bat = tonumber(s.battery) or -1
-      if show_battery and bat >= 0 then
-        local chg_tag = is_on(s.charging) and " ⚡" or ""
-        status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
-      end
-    end
-
-    table.insert(children, ui.row({ key = "st-row", gap = 6, align = "center", justify = "center" }, {
-      ui.box({ key = "st-dot", width = 8, height = 8, radius = 4, fill = connected and "primary" or "outline" }),
-      ui.label({ key = "st-label", text = status_str, fontSize = 12, color = connected and "on_surface" or "on_surface_variant" }),
-    }))
-  end
-
-  desktopWidget.render(ui.column({ key = "xbox-card", gap = 6, align = "center", padding = 6 }, children))
-end
-
-local function shell_quote(value)
-  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
-end
-
-local function start_reader()
-  local pdir = noctalia.pluginDir()
-  if not pdir then return end
-  local script = pdir .. "/code/xbox_daemon.py"
-  if not noctalia.fileExists(script) then return end
-  local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
-  noctalia.runStream(
-    "python3 -u " .. shell_quote(script) .. " " .. tostring(idx),
-    function(line)
-      if line == nil or line == "" then return end
-      local decoded = noctalia.json.decode(line)
-      if type(decoded) == "table" then
-        current_state = decoded
-        render()
-      end
-    end
-  )
-end
-
-ensure_base_art()
-render()
-start_reader()
