@@ -1,0 +1,465 @@
+--!strict
+
+local xbox_def = require("./controllers/xbox.luau")
+local switch_def = require("./controllers/switch.luau")
+
+local CONTROLLERS: { [string]: any } = {
+  xbox = xbox_def,
+  switch = switch_def,
+}
+
+local cached_art: { [string]: string } = {}
+local last_art_sig: string? = nil
+local current_state: { [string]: any }? = nil
+local stream_handle: HttpStreamHandle? = nil
+local was_connected: boolean = false
+
+local function valid_hex(c: any): boolean
+  if type(c) ~= "string" then
+    return false
+  end
+  return string.match(c, "^#%x%x%x%x%x%x$") ~= nil
+    or string.match(c, "^#%x%x%x$") ~= nil
+end
+
+local function svg_hex(value: any, fallback: string): string
+  if value == nil or value == "" then
+    return fallback
+  end
+  local s = tostring(value)
+  if valid_hex(s) then
+    return s
+  end
+  local c = noctalia.getColor(s)
+  if valid_hex(c) and c ~= nil then
+    return c
+  end
+  return fallback
+end
+
+local function darken_hex(hex: string, factor: number): string
+  local h = string.match(hex, "^#(%x%x%x%x%x%x)$")
+  if not h then
+    return hex
+  end
+  local r_num = tonumber(string.sub(h, 1, 2), 16) or 0
+  local g_num = tonumber(string.sub(h, 3, 4), 16) or 0
+  local b_num = tonumber(string.sub(h, 5, 6), 16) or 0
+  local r = math.floor(r_num * factor + 0.5)
+  local g = math.floor(g_num * factor + 0.5)
+  local b = math.floor(b_num * factor + 0.5)
+  return string.format("#%02x%02x%02x", math.max(0, r), math.max(0, g), math.max(0, b))
+end
+
+local function is_on(v: any): boolean
+  return v == true or tonumber(v) == 1
+end
+
+local function bool_cfg(key: string, default_val: boolean): boolean
+  local v = noctalia.getConfig(key)
+  if v == nil then
+    return default_val
+  end
+  return v == true or tostring(v) == "true" or tonumber(v) == 1
+end
+
+local function resolve_model(state_type: any): string
+  local forced = tostring(noctalia.getConfig("controller_model") or "auto")
+  if forced ~= "auto" and CONTROLLERS[forced] ~= nil then
+    return forced
+  end
+  local detected = tostring(state_type or "xbox")
+  if CONTROLLERS[detected] ~= nil then
+    return detected
+  end
+  return "xbox"
+end
+
+local function ensure_art_for(model_id: string)
+  local def = CONTROLLERS[model_id] or xbox_def
+  local dir = noctalia.pluginDataDir()
+  if not dir or dir == "" then
+    return
+  end
+  noctalia.mkdirAll(dir)
+
+  local line = svg_hex(noctalia.getConfig("illustration_color") or "#e8ebef", "#e8ebef")
+  local fill_on = bool_cfg("show_body_fill", true)
+  local raw_body = svg_hex(noctalia.getConfig("controller_body_color") or "#2c3035", "#2c3035")
+  local body = fill_on and raw_body or "none"
+  local grip = fill_on and darken_hex(raw_body, 0.55) or "none"
+  local acc = svg_hex(noctalia.getConfig("input_highlight_color") or "primary", "#f5a97f")
+
+  local sig = model_id .. "|" .. line .. "|" .. body .. "|" .. grip .. "|" .. acc
+  if last_art_sig == sig and cached_art.base ~= nil then
+    return
+  end
+
+  for _, old_path in pairs(cached_art) do
+    noctalia.removeFile(old_path)
+  end
+  cached_art = {}
+
+  local safe_sig = string.gsub(model_id .. "_" .. line .. "_" .. body .. "_" .. acc, "#", "")
+  local all_ok = true
+
+  for layer_name, raw_svg in pairs(def.svgs) do
+    local svg = string.gsub(raw_svg, "__COLOR__", line)
+    svg = string.gsub(svg, "__BODY__", body)
+    svg = string.gsub(svg, "__GRIP__", grip)
+    svg = string.gsub(svg, "__ACCENT__", acc)
+
+    local out_path = dir .. "/ctrl-" .. layer_name .. "-" .. safe_sig .. ".svg"
+    if noctalia.writeFile(out_path, svg) then
+      cached_art[layer_name] = out_path
+    else
+      all_ok = false
+    end
+  end
+
+  if all_ok then
+    last_art_sig = sig
+  end
+end
+local function render()
+  local s: { [string]: any } = type(current_state) == "table" and current_state :: { [string]: any } or {}
+  local connected = is_on(s.connected)
+  local is_idle = is_on(s.idle)
+  local hide_disconnected = bool_cfg("hide_when_disconnected", true)
+
+  if not connected then
+    desktopWidget.setVisible(not hide_disconnected)
+    if hide_disconnected then
+      return
+    end
+  elseif is_idle then
+    desktopWidget.setVisible(false)
+    return
+  else
+    desktopWidget.setVisible(true)
+  end
+
+  local model_id = resolve_model(s.type)
+  ensure_art_for(model_id)
+  local def = CONTROLLERS[model_id] or xbox_def
+
+  local show_details = bool_cfg("show_details", true)
+  local show_status = bool_cfg("show_status", true)
+
+  local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
+  local scale = width / 128.0
+  local height = math.floor(128 * scale + 0.5)
+
+  local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
+  if accent == "" then
+    accent = "primary"
+  end
+
+  local function px(v: number): number
+    return math.floor(v * scale + 0.5)
+  end
+
+  local function overlay_dot(k: string, cx: number, cy: number, r: number, color: string): UiNode
+    local d = math.max(3, px(r * 2))
+    local left = math.max(0, px(cx - r))
+    local top = math.max(0, px(cy - r))
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = top }),
+      ui.row({ key = k .. "_row", width = width, height = d, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
+        ui.box({ key = k .. "_dot", width = d, height = d, radius = math.floor(d / 2), fill = color }),
+      }),
+    })
+  end
+
+  local function overlay_rect(k: string, x1: number, y1: number, x2: number, y2: number, color: string): UiNode
+    local left = math.max(0, px(x1))
+    local top = math.max(0, px(y1))
+    local w = math.max(2, px(x2) - left)
+    local h = math.max(2, px(y2) - top)
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = top }),
+      ui.row({ key = k .. "_row", width = width, height = h, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = left, height = 1 }),
+        ui.box({ key = k .. "_rect", width = w, height = h, radius = 0, fill = color }),
+      }),
+    })
+  end
+
+  local function placed_trigger(k: string, left_px: number, top_px: number, w_px: number, max_h_px: number, ratio: number, fill_c: string): UiNode?
+    local fill_h = math.floor(max_h_px * ratio + 0.5)
+    if fill_h < 1 then
+      return nil
+    end
+    return ui.column({ key = k, width = width, height = height, align = "start" }, {
+      ui.box({ key = k .. "_sp_v", width = 1, height = math.max(0, top_px) }),
+      ui.row({ key = k .. "_row", width = width, height = max_h_px, align = "start" }, {
+        ui.box({ key = k .. "_sp_h", width = math.max(0, left_px), height = 1 }),
+        ui.column({ key = k .. "_col", width = w_px, height = max_h_px, justify = "end", align = "start" }, {
+          ui.box({ key = k .. "_fill", width = w_px, height = fill_h, radius = 0, fill = fill_c }),
+        }),
+      }),
+    })
+  end
+
+  local lx = tonumber(s.lx) or 0.0
+  local ly = tonumber(s.ly) or 0.0
+  local rx = tonumber(s.rx) or 0.0
+  local ry = tonumber(s.ry) or 0.0
+  local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
+  local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
+  local dx = tonumber(s.dx) or 0
+  local dy = tonumber(s.dy) or 0
+
+  local layers: { UiNode } = {}
+
+  if cached_art.base then
+    table.insert(layers, ui.image({
+      key = model_id .. "-art-bg",
+      path = cached_art.base,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+
+  if connected then
+    if def.triggers then
+      local t = def.triggers
+      local trig_top = px(t.top)
+      local trig_w = px(t.w)
+      local trig_h = math.max(1, px(t.bottom) - trig_top)
+
+      local b_lt = placed_trigger("ov_lt", px(t.lt_left), trig_top, trig_w, trig_h, lt, accent)
+      if b_lt then table.insert(layers, b_lt) end
+
+      local b_rt = placed_trigger("ov_rt", px(t.rt_left), trig_top, trig_w, trig_h, rt, accent)
+      if b_rt then table.insert(layers, b_rt) end
+    end
+
+    for _, sb in ipairs(def.svg_buttons or {}) do
+      if is_on(s[sb.key]) and cached_art[sb.layer] then
+        table.insert(layers, ui.image({
+          key = "ov_svg_" .. sb.key,
+          path = cached_art[sb.layer],
+          width = width,
+          height = height,
+          fit = "contain",
+        }))
+      end
+    end
+
+    local dp = def.dpad
+    if dp then
+      if dy < 0 then table.insert(layers, overlay_rect("ov_du", dp.up, dp.up, dp.up, dp.up, accent)) end
+      if dy > 0 then table.insert(layers, overlay_rect("ov_dd", dp.down, dp.down, dp.down, dp.down, accent)) end
+      if dx < 0 then table.insert(layers, overlay_rect("ov_dl", dp.left, dp.left, dp.left, dp.left, accent)) end
+      if dx > 0 then table.insert(layers, overlay_rect("ov_dr", dp.right, dp.right, dp.right, dp.right, accent)) end
+    end
+  end
+
+  if cached_art.lines then
+    table.insert(layers, ui.image({
+      key = model_id .. "-art-lines",
+      path = cached_art.lines,
+      width = width,
+      height = height,
+      fit = "contain",
+    }))
+  end
+  if connected then
+    for _, b in ipairs(def.dots or {}) do
+      if is_on(s[b.key]) then
+        table.insert(layers, overlay_dot("ov_" .. b.key, b.cx, b.cy, b.r, accent))
+      end
+    end
+
+    for _, r in ipairs(def.rects or {}) do
+      if is_on(s[r.key]) then
+        table.insert(layers, overlay_rect("ov_" .. r.key, r.x1, r.y1, r.x2, r.y2, accent))
+      end
+    end
+
+    local st_def = def.sticks
+    if st_def then
+      local l_moved = math.abs(lx) > 0.15 or math.abs(ly) > 0.15 or is_on(s.btn_l3)
+      local r_moved = math.abs(rx) > 0.15 or math.abs(ry) > 0.15 or is_on(s.btn_r3)
+      table.insert(layers, overlay_dot(
+        "ov_ls",
+        st_def.ls.cx + lx * st_def.travel,
+        st_def.ls.cy + ly * st_def.travel,
+        is_on(s.btn_l3) and st_def.r_pressed or st_def.r_normal,
+        l_moved and accent or "on_surface"
+      ))
+      table.insert(layers, overlay_dot(
+        "ov_rs",
+        st_def.rs.cx + rx * st_def.travel,
+        st_def.rs.cy + ry * st_def.travel,
+        is_on(s.btn_r3) and st_def.r_pressed or st_def.r_normal,
+        r_moved and accent or "on_surface"
+      ))
+    end
+  end
+
+  local function pill(k: string, txt: string, on: boolean): UiNode
+    return ui.row({
+      key = k,
+      padding = 4,
+      radius = 6,
+      fill = on and accent or "surface_container_high",
+      border = on and accent or "outline_variant",
+      borderWidth = 1,
+      justify = "center",
+      align = "center",
+    }, {
+      ui.label({
+        text = txt,
+        fontSize = 11,
+        fontWeight = "bold",
+        color = on and "on_primary" or "on_surface",
+      }),
+    })
+  end
+
+  local children: { UiNode } = {
+    ui.column({ key = "ctrl-stack", width = width, height = height, gap = -height }, layers),
+  }
+
+  if connected and show_details then
+    if def.triggers then
+      table.insert(children, ui.row({ key = "trigs", gap = 6, align = "center", justify = "center" }, {
+        ui.row({ key = "lt_lbl_box", width = 52, justify = "start", align = "center" }, {
+          ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
+        }),
+        ui.progress({ width = math.floor(width * 0.25), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
+        ui.progress({ width = math.floor(width * 0.25), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
+        ui.row({ key = "rt_lbl_box", width = 52, justify = "end", align = "center" }, {
+          ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
+        }),
+      }))
+    end
+
+    if def.pill_row1 then
+      local row1: { UiNode } = {}
+      for _, p in ipairs(def.pill_row1) do
+        table.insert(row1, pill("p_" .. p.key, p.label, is_on(s[p.key])))
+      end
+      table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, row1))
+    end
+
+    if def.pill_row2 then
+      local row2: { UiNode } = {
+        pill("p_du", "▲", dy < 0),
+        pill("p_dd", "▼", dy > 0),
+        pill("p_dl", "◀", dx < 0),
+        pill("p_dr", "▶", dx > 0),
+      }
+      for _, p in ipairs(def.pill_row2) do
+        table.insert(row2, pill("p_" .. p.key, p.label, is_on(s[p.key])))
+      end
+      table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, row2))
+    end
+
+    table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
+      ui.label({
+        text = string.format("LS: %.2f, %.2f", lx, ly),
+        fontSize = 11,
+        color = (math.abs(lx) > 0.15 or math.abs(ly) > 0.15) and accent or "on_surface_variant",
+      }),
+      ui.label({
+        text = string.format("RS: %.2f, %.2f", rx, ry),
+        fontSize = 11,
+        color = (math.abs(rx) > 0.15 or math.abs(ry) > 0.15) and accent or "on_surface_variant",
+      }),
+    }))
+  end
+
+  if show_status then
+    local show_battery = bool_cfg("show_battery", true)
+    local status_str = noctalia.tr("status.waiting")
+    if connected then
+      status_str = noctalia.tr("status.connected")
+      if type(s.device) == "string" and s.device ~= "" then
+        status_str = status_str .. " (" .. s.device .. ")"
+      end
+      local bat = tonumber(s.battery) or -1
+      if show_battery and bat >= 0 then
+        local chg_tag = is_on(s.charging) and (" · " .. noctalia.tr("status.charging") .. " ⚡") or ""
+        status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
+      end
+    end
+
+    table.insert(children, ui.row({ key = "st-row", gap = 6, align = "center", justify = "center" }, {
+      ui.box({ key = "st-dot", width = 8, height = 8, radius = 4, fill = connected and "primary" or "outline" }),
+      ui.label({ key = "st-label", text = status_str, fontSize = 12, color = connected and "on_surface" or "on_surface_variant" }),
+    }))
+  end
+
+  desktopWidget.render(ui.column({ key = "ctrl-card", gap = 6, align = "center", padding = 6 }, children))
+end
+
+local function shell_quote(value: any): string
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local function stop_reader()
+  if stream_handle ~= nil then
+    stream_handle.stop()
+    stream_handle = nil
+  end
+end
+
+local function start_reader()
+  stop_reader()
+  local pdir = noctalia.pluginDir()
+  if not pdir then
+    return
+  end
+  local script = pdir .. "/code/gamepad_daemon.py"
+  if not noctalia.fileExists(script) then
+    return
+  end
+  local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
+  local dz = math.floor(tonumber(noctalia.getConfig("deadzone_percent")) or 12)
+  local idle_sec = math.floor(tonumber(noctalia.getConfig("idle_hide_seconds")) or 0)
+
+  local cmd = "python3 -u " .. shell_quote(script)
+    .. " " .. tostring(idx)
+    .. " " .. tostring(dz)
+    .. " " .. tostring(idle_sec)
+
+  stream_handle = noctalia.runStream(
+    cmd,
+    function(line: string)
+      if line == nil or line == "" then
+        return
+      end
+      local decoded = noctalia.json.decode(line)
+      if type(decoded) == "table" then
+        local now_connected = is_on(decoded.connected)
+        if now_connected and not was_connected and bool_cfg("notify_on_connect", false) then
+          local dev_name = tostring(decoded.device or "")
+          local bat = tonumber(decoded.battery) or -1
+          local extra = bat >= 0 and string.format(" (%d%%)", bat) or ""
+          noctalia.notify(noctalia.tr("notify.connected_title"), dev_name .. extra)
+        end
+        was_connected = now_connected
+        current_state = decoded
+        render()
+      end
+    end
+  )
+end
+
+function onConfigChanged()
+  last_art_sig = nil
+  render()
+  start_reader()
+end
+
+function onExit(_signal: number, _reason: string)
+  stop_reader()
+end
+
+render()
+start_reader()
