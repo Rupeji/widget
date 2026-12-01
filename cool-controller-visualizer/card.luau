@@ -312,10 +312,37 @@ local function render()
         r_moved and accent or "on_surface"
       ))
     end
+
+    -- ⬇️ PEGA ESTE BLOQUE AQUÍ (TRACKPADS STEAM CONTROLLER) ⬇️
+    local tp_def = def.touchpads
+    if tp_def then
+      if is_on(s[tp_def.lTouchFlag]) or is_on(s[tp_def.lClickFlag]) then
+        local lpx = tonumber(s[tp_def.lxKey]) or 0.0
+        local lpy = tonumber(s[tp_def.lyKey]) or 0.0
+        table.insert(layers, overlay_dot(
+          "ov_lpad_pt",
+          tp_def.lx + lpx * tp_def.lRadius,
+          tp_def.ly + lpy * tp_def.lRadius,
+          is_on(s[tp_def.lClickFlag]) and 2.6 or 1.8,
+          accent
+        ))
+      end
+      if is_on(s[tp_def.rTouchFlag]) or is_on(s[tp_def.rClickFlag]) then
+        local rpx = tonumber(s[tp_def.rxKey]) or 0.0
+        local rpy = tonumber(s[tp_def.ryKey]) or 0.0
+        table.insert(layers, overlay_dot(
+          "ov_rpad_pt",
+          tp_def.rx + rpx * tp_def.rRadius,
+          tp_def.ry + rpy * tp_def.rRadius,
+          is_on(s[tp_def.rClickFlag]) and 2.6 or 1.8,
+          accent
+        ))
+      end
+    end
+    -- ⬆️ FIN DEL BLOQUE A PEGAR ⬆️
   end
 
-  local function pill(k: string, txt: string, on: boolean): UiNode
-    return ui.row({
+  local function pill(k: string, txt: string, on: boolean): UiNode    return ui.row({
       key = k,
       padding = 4,
       radius = 6,
