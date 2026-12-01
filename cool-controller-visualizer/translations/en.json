@@ -5,7 +5,8 @@
       "options": {
         "auto": "Automatic",
         "xbox": "Xbox",
-        "switch": "Nintendo Switch"
+        "switch": "Nintendo Switch",
+        "apex": "Flydigi Apex 5 / 6 Pro"
       }
     },
     "device_index": { "label": "Preferred index (/dev/input/jsN, 0 = auto)" },
