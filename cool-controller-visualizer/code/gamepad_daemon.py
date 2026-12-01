@@ -134,12 +134,12 @@ def open_flydigi_hidraw():
 
 def parse_flydigi_extras(buf: bytes):
     payload = buf
-    if len(buf) >= 2 and buf == 0x04 and buf[1:3] == b"\x5a\xa5":
+    if len(buf) >= 2 and buf[0] == 0x04 and buf[1:3] == b"\x5a\xa5":
         payload = buf[1:]
-    if len(payload) < 16 or payload[0:2] != b"\x5a\xa5" or payload != 0x02:
+    if len(payload) < 16 or payload[0:2] != b"\x5a\xa5" or payload[2] != 0x02:
         return None
-    extra = payload
-    guide = payload
+    extra = payload[13]
+    guide = payload[14]
     return {
         "btn_m1": 1 if (extra & 0x01) else 0,
         "btn_m2": 1 if (extra & 0x02) else 0,
@@ -150,18 +150,17 @@ def parse_flydigi_extras(buf: bytes):
         "btn_home": 1 if (guide & 0x01) else 0,
     }
 
-
 def parse_steam_hid(buf: bytes):
     if len(buf) < 3:
         return None
-    rid = buf
+    rid = buf[0]
     if rid == 0x03:
-        return {"battery": min(100, int(buf)), "charging": 1 if buf == 1 else 0}
+        return {"battery": min(100, int(buf[2])), "charging": 1 if buf[1] == 1 else 0}
     if rid == 0x01 and len(buf) >= 30:
-        buttons = struct.unpack_from("<I", buf, 2)
+        buttons = struct.unpack_from("<I", buf, 2)[0]
         lt_raw, rt_raw, lx_raw, ly_raw, rx_raw, ry_raw, lpx, lpy, _, rpx, rpy = struct.unpack_from("<hhhhhhhhHhh", buf, 6)
     elif rid in (0x04, 0x05) and len(buf) >= 32:
-        buttons = struct.unpack_from("<I", buf, 2)
+        buttons = struct.unpack_from("<I", buf, 2)[0]
         lt_raw, rt_raw, lx_raw, ly_raw, rx_raw, ry_raw, _, lpx, lpy, _, rpx, rpy = struct.unpack_from("<hhhhhhHhhHhh", buf, 6)
     else:
         return None
@@ -376,7 +375,11 @@ def main():
             target_hr = hr_direct or find_steam_hidraw_path()
             if target_hr:
                 try:
-                    hid_fd = os.open(target_hr, os.O_RDONLY | os.O_NONBLOCK)
+                    hid_fd = os.open(target_hr, os.O_RDWR | os.O_NONBLOCK)
+                    try:
+                        fcntl.ioctl(hid_fd, 0xC0414806, bytes([0x01, 0x87, 0x03, 0x30, 0x00, 0x00]) + b"\x00" * 59)
+                    except OSError:
+                        pass
                 except OSError:
                     hid_fd = None
 
