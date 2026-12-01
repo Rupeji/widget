@@ -5,12 +5,14 @@ local xbox_def = require("./controllers/xbox.luau")
 local switch_def = require("./controllers/switch.luau")
 local apex_def = require("./controllers/apex.luau")
 local steam_def = require("./controllers/steam.luau")
+local dualsense_def = require("./controllers/dualsense.luau")
 
 local CONTROLLERS: { [string]: any } = {
   xbox = xbox_def,
   switch = switch_def,
   apex = apex_def,
   steam = steam_def,
+  dualsense = dualsense_def,
 }
 
 local cached_art: { [string]: string } = {}
