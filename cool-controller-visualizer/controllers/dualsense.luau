@@ -10,7 +10,7 @@ local spec = {
   viewBoxH = 110,
   gripFactor = 0.62,
 
-  svgBase = [[<svg xmlns="http://w3.org" viewBox="0 0 128 110" fill="none">
+  svgBase = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 110" fill="none">
   <path d="M 22 14 H 34 V 23 H 22 Z" fill="__GRIP__"/>
   <path d="M 94 14 H 106 V 23 H 94 Z" fill="__GRIP__"/>
   <path d="M 18 22 C 23 19, 34 19, 41 21 H 87 C 94 19, 105 19, 110 22 C 117 31, 123 58, 122 83 C 121 96, 115 103, 108 102 C 102 101, 96 89, 90 76 C 85 68, 77 65, 64 65 C 51 65, 43 68, 38 76 C 32 89, 26 101, 20 102 C 13 103, 7 96, 6 83 C 5 58, 11 31, 18 22 Z" fill="__BODY__"/>
@@ -20,7 +20,7 @@ local spec = {
   <path d="M 42 20 H 86 L 83 41 C 82.5 43, 81 44, 79 44 H 49 C 47 44, 45.5 43, 45 41 Z" fill="__GRIP__"/>
 </svg>]],
 
-  svgLines = [[<svg xmlns="http://w3.org" viewBox="0 0 128 110" fill="none">
+  svgLines = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 110" fill="none">
   <g stroke="__COLOR__" fill="none" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 22 14 H 34 V 20 H 22 Z" stroke-width="1.3"/>
     <path d="M 94 14 H 106 V 20 H 94 Z" stroke-width="1.3"/>
@@ -51,13 +51,13 @@ local spec = {
 </svg>]],
 
   svgParts = {
-    l1 = [[<svg xmlns="http://w3.org" viewBox="0 0 128 110" fill="none">
+    l1 = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 110" fill="none">
   <path fill="__ACCENT__" d="M 18 22 C 23 19, 34 19, 41 21 L 40 23.5 C 33 21.5, 24 21.5, 17.5 24 Z"/>
 </svg>]],
-    r1 = [[<svg xmlns="http://w3.org" viewBox="0 0 128 110" fill="none">
+    r1 = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 110" fill="none">
   <path fill="__ACCENT__" d="M 110 22 C 105 19, 94 19, 87 21 L 88 23.5 C 95 21.5, 104 21.5, 110.5 24 Z"/>
 </svg>]],
-    tpad = [[<svg xmlns="http://w3.org" viewBox="0 0 128 110" fill="none">
+    tpad = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 110" fill="none">
   <path fill="__ACCENT__" fill-opacity="0.38" d="M 42 20 H 86 L 83 41 C 82.5 43, 81 44, 79 44 H 49 C 47 44, 45.5 43, 45 41 Z"/>
 </svg>]],
   },
