@@ -36,17 +36,17 @@ STEAM_EXTRA_KEYS = (
 NINTENDO_VENDORS = {"057e"}
 NINTENDO_KEYWORDS = ("nintendo", "pro controller", "joy-con", "switch")
 
-FLYDIGI_VENDORS = {"37d7"}
-FLYDIGI_KEYWORDS = ("flydigi", "apex")
-
 SONY_VENDORS = {"054c"}
 SONY_KEYWORDS = ("dualsense", "dualshock", "playstation", "wireless controller")
+
+FLYDIGI_VENDORS = {"37d7"}
+FLYDIGI_KEYWORDS = ("flydigi", "apex")
 
 STEAM_VENDORS = {"28de"}
 STEAM_KEYWORDS = ("steam controller", "valve")
 
 XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "1bad", "0738"}
-XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft", "gamepad", "controller", "8bitdo", "gamesir", "gulikit", "dualsense", "dualshock")
+XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft", "gamepad", "controller", "8bitdo", "gamesir", "gulikit")
 
 IGNORED_KEYWORDS = (
     "motion sensors", "touchpad", "imu", "gyro", "accelerometer",
@@ -84,10 +84,10 @@ def get_device_info(js_path: str):
 
     if vendor in NINTENDO_VENDORS or any(kw in name for kw in NINTENDO_KEYWORDS):
         ctrl_type = "switch"
-    elif vendor in FLYDIGI_VENDORS or any(kw in name for kw in FLYDIGI_KEYWORDS):
-        ctrl_type = "apex"
     elif vendor in SONY_VENDORS or any(kw in name for kw in SONY_KEYWORDS):
         ctrl_type = "dualsense"
+    elif vendor in FLYDIGI_VENDORS or any(kw in name for kw in FLYDIGI_KEYWORDS):
+        ctrl_type = "apex"
     elif vendor in STEAM_VENDORS or any(kw in name for kw in STEAM_KEYWORDS):
         ctrl_type = "steam"
     elif vendor in XBOX_VENDORS or any(kw in name for kw in XBOX_KEYWORDS):
@@ -103,8 +103,6 @@ def get_device_info(js_path: str):
         "product": product,
         "type": ctrl_type,
     }
-
-
 def find_steam_hidraw_path():
     for hr in sorted(glob.glob("/dev/hidraw*")):
         hr_name = os.path.basename(hr)
@@ -114,6 +112,21 @@ def find_steam_hidraw_path():
         if any(p in uevent for p in ("1302", "1303", "1304", "1305", "1102", "1142")):
             return hr
     return None
+
+
+def open_dualsense_touchpad():
+    for ev in sorted(glob.glob("/dev/input/event*")):
+        ev_name = os.path.basename(ev)
+        name = read_sysfs(f"/sys/class/input/{ev_name}/device/name").lower()
+        vendor = read_sysfs(f"/sys/class/input/{ev_name}/device/id/vendor").lower()
+        if vendor == "054c" and "touchpad" in name:
+            try:
+                return os.open(ev, os.O_RDONLY | os.O_NONBLOCK)
+            except OSError:
+                continue
+    return None
+
+
 def open_flydigi_hidraw():
     for hr in sorted(glob.glob("/dev/hidraw*")):
         hr_name = os.path.basename(hr)
@@ -154,6 +167,7 @@ def parse_flydigi_extras(buf: bytes):
         "btn_rm": 1 if (extra & 0x20) else 0,
         "btn_home": 1 if (guide & 0x01) else 0,
     }
+
 
 def parse_steam_hid(buf: bytes):
     if len(buf) < 3:
@@ -207,8 +221,6 @@ def parse_steam_hid(buf: bytes):
         "rpad_x": round(max(-1.0, min(1.0, rpx / 32768.0)), 2),
         "rpad_y": round(max(-1.0, min(1.0, -rpy / 32768.0)), 2),
     }
-
-
 def try_lock_name(lock_name: str):
     os.makedirs(LOCK_DIR, exist_ok=True)
     lock_path = os.path.join(LOCK_DIR, f"{lock_name}.lock")
@@ -246,7 +258,7 @@ def read_battery(js_path: str, ctrl_type: str):
     tags = (
         ("nintendo", "switch", "pro controller", "joy-con")
         if ctrl_type == "switch"
-        else ("xbox", "xone", "gip", "microsoft", "sony", "dualsense", "flydigi", "steam")
+        else ("xbox", "xone", "gip", "microsoft", "sony", "dualsense", "ps-controller", "flydigi", "steam")
     )
 
     for ps in sorted(glob.glob("/sys/class/power_supply/*")):
@@ -313,6 +325,8 @@ def acquire_available_device(preferred_index: int, required_type: str = "auto"):
                 }, lock_fd
 
     return None, None
+
+
 def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", battery: int = -1, charging: int = 0, js_name: str = ""):
     st = {
         "connected": connected,
@@ -337,8 +351,6 @@ def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", batter
 def emit(st):
     sys.stdout.write(json.dumps(st, separators=(",", ":")) + "\n")
     sys.stdout.flush()
-
-
 def main():
     pref = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     deadzone_pct = max(0, min(40, int(sys.argv[2]))) if len(sys.argv) > 2 else 12
@@ -386,7 +398,12 @@ def main():
                     except OSError:
                         pass
                 except OSError:
-                    hid_fd = None
+                    try:
+                        hid_fd = os.open(target_hr, os.O_RDONLY | os.O_NONBLOCK)
+                    except OSError:
+                        hid_fd = None
+        elif ctrl_type == "dualsense":
+            hid_fd = open_dualsense_touchpad()
 
         if fd is None and hid_fd is None:
             release_lock(lock_fd)
@@ -470,6 +487,23 @@ def main():
                                     elif st.get(k) != val:
                                         st[k] = val
                                         dirty = True
+                        elif ctrl_type == "dualsense":
+                            ev_fmt = "llHHi"
+                            ev_sz = struct.calcsize(ev_fmt)
+                            for off in range(0, len(pkt) - ev_sz + 1, ev_sz):
+                                _, _, et, ec, ev_val = struct.unpack_from(ev_fmt, pkt, off)
+                                if et == 1 and ec == 330:
+                                    st["lpad_touch"] = 1 if ev_val else 0
+                                    dirty = True
+                                elif et == 1 and ec == 272:
+                                    st["lpad_click"] = 1 if ev_val else 0
+                                    dirty = True
+                                elif et == 3 and ec in (0, 53):
+                                    st["lpad_x"] = round(max(-1.0, min(1.0, (ev_val / 960.0) - 1.0)), 2)
+                                    dirty = True
+                                elif et == 3 and ec in (1, 54):
+                                    st["lpad_y"] = round(max(-1.0, min(1.0, (ev_val / 540.0) - 1.0)), 2)
+                                    dirty = True
                     except OSError:
                         try:
                             os.close(hid_fd)
