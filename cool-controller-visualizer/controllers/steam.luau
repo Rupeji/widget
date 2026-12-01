@@ -10,7 +10,7 @@ local spec = {
   viewBoxH = 90,
   gripFactor = 0.68,
 
-  svgBase = [[<svg xmlns="http://w3.org" viewBox="0 0 120 90" fill="none">
+  svgBase = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
   <rect x="17.5" y="1.2" width="8.2" height="4.8" rx="1.6" fill="__GRIP__"/>
   <rect x="94.3" y="1.2" width="8.2" height="4.8" rx="1.6" fill="__GRIP__"/>
   <path d="M 22 4.5 H 35 L 40 7.5 H 80 L 85 4.5 H 98 C 107 5.5, 113 14, 115.5 29 C 118 44, 118.5 64, 114.5 76 C 111.5 84, 105 87.5, 99 86.5 C 93.5 85.5, 89 77, 85 66 C 82 59, 77 56, 60 56 C 43 56, 38 59, 35 66 C 31 77, 26.5 85.5, 21 86.5 C 15 87.5, 8.5 84, 5.5 76 C 1.5 64, 2 44, 4.5 29 C 7 14, 13 5.5, 22 4.5 Z" fill="__BODY__"/>
@@ -18,7 +18,7 @@ local spec = {
   <rect x="79.5" y="34" width="16.5" height="16.5" rx="3.2" transform="rotate(12 87.75 42.25)" fill="__GRIP__"/>
 </svg>]],
 
-  svgLines = [[<svg xmlns="http://w3.org" viewBox="0 0 120 90" fill="none">
+  svgLines = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
   <g stroke="__COLOR__" fill="none" stroke-linejoin="round" stroke-linecap="round">
     <rect x="17.5" y="1.2" width="8.2" height="4.8" rx="1.6" stroke-width="1.0"/>
     <rect x="94.3" y="1.2" width="8.2" height="4.8" rx="1.6" stroke-width="1.0"/>
@@ -48,16 +48,16 @@ local spec = {
 </svg>]],
 
   svgParts = {
-    l1 = [[<svg xmlns="http://w3.org" viewBox="0 0 120 90" fill="none">
+    l1 = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
   <path fill="__ACCENT__" d="M 15.5 9.2 C 21 6.2, 29 5.5, 36.5 8.5 L 35 4.5 H 22 C 18.5 5.0, 16.5 6.8, 15.5 9.2 Z"/>
 </svg>]],
-    r1 = [[<svg xmlns="http://w3.org" viewBox="0 0 120 90" fill="none">
+    r1 = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
   <path fill="__ACCENT__" d="M 104.5 9.2 C 99 6.2, 91 5.5, 83.5 8.5 L 85 4.5 H 98 C 101.5 5.0, 103.5 6.8, 104.5 9.2 Z"/>
 </svg>]],
-    lpad = [[<svg xmlns="http://w3.org" viewBox="0 0 120 90" fill="none">
+    lpad = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
   <rect x="24" y="34" width="16.5" height="16.5" rx="3.2" transform="rotate(-12 32.25 42.25)" fill="__ACCENT__" fill-opacity="0.42"/>
 </svg>]],
-    rpad = [[<svg xmlns="http://w3.org" viewBox="0 0 120 90" fill="none">
+    rpad = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
   <rect x="79.5" y="34" width="16.5" height="16.5" rx="3.2" transform="rotate(12 87.75 42.25)" fill="__ACCENT__" fill-opacity="0.42"/>
 </svg>]],
   },
