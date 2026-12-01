@@ -27,11 +27,16 @@ SWITCH_BTN_MAP = {
     12: "btn_l3", 13: "btn_r3",
 }
 
+APEX_EXTRA_KEYS = ("btn_lm", "btn_rm", "btn_m1", "btn_m2", "btn_m3", "btn_m4")
+
 NINTENDO_VENDORS = {"057e"}
 NINTENDO_KEYWORDS = ("nintendo", "pro controller", "joy-con", "switch")
 
-XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "1bad", "0738", "37d7"}
-XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft", "gamepad", "controller", "flydigi", "8bitdo", "gamesir", "gulikit", "dualsense", "dualshock")
+FLYDIGI_VENDORS = {"37d7"}
+FLYDIGI_KEYWORDS = ("flydigi", "apex")
+
+XBOX_VENDORS = {"045e", "1532", "2dc8", "24c6", "0e6f", "0f0d", "3537", "1bad", "0738"}
+XBOX_KEYWORDS = ("xbox", "x-box", "xinput", "microsoft", "gamepad", "controller", "8bitdo", "gamesir", "gulikit", "dualsense", "dualshock")
 
 IGNORED_KEYWORDS = (
     "motion sensors", "touchpad", "imu", "gyro", "accelerometer",
@@ -54,6 +59,8 @@ def read_sysfs(path: str) -> str:
             return f.read().strip()
     except OSError:
         return ""
+
+
 def get_device_info(js_path: str):
     js_name = os.path.basename(js_path)
     base = f"/sys/class/input/{js_name}/device"
@@ -67,6 +74,8 @@ def get_device_info(js_path: str):
 
     if vendor in NINTENDO_VENDORS or any(kw in name for kw in NINTENDO_KEYWORDS):
         ctrl_type = "switch"
+    elif vendor in FLYDIGI_VENDORS or any(kw in name for kw in FLYDIGI_KEYWORDS):
+        ctrl_type = "apex"
     elif vendor in XBOX_VENDORS or any(kw in name for kw in XBOX_KEYWORDS):
         ctrl_type = "xbox"
     else:
@@ -78,6 +87,50 @@ def get_device_info(js_path: str):
         "vendor": vendor,
         "product": product,
         "type": ctrl_type,
+    }
+
+
+def open_flydigi_hidraw():
+    for hr in sorted(glob.glob("/dev/hidraw*")):
+        hr_name = os.path.basename(hr)
+        uevent = read_sysfs(f"/sys/class/hidraw/{hr_name}/device/uevent").lower()
+        if "37d7" not in uevent:
+            continue
+        if "input2" not in uevent and ":02" not in uevent:
+            continue
+        try:
+            fd = os.open(hr, os.O_RDWR | os.O_NONBLOCK)
+            cmd = bytearray([0x03, 0x5A, 0xA5, 0x10, 0x07, 0x01, 0x01, 0x00, 0x00, 0x00])
+            cmd.append(sum(cmd[3:]) & 0xFF)
+            cmd.extend(b"\x00" * (32 - len(cmd)))
+            try:
+                os.write(fd, bytes(cmd))
+            except OSError:
+                pass
+            return fd
+        except OSError:
+            continue
+    return None
+
+
+def parse_flydigi_extras(buf: bytes):
+    payload = buf
+    if len(buf) >= 2 and buf[0] == 0x04 and buf[1:3] == b"\x5a\xa5":
+        payload = buf[1:]
+    if len(payload) < 16 or payload[0:2] != b"\x5a\xa5":
+        return None
+    if payload[2] != 0x02:
+        return None
+    extra = payload[13]
+    guide = payload[14]
+    return {
+        "btn_m1": 1 if (extra & 0x01) else 0,
+        "btn_m2": 1 if (extra & 0x02) else 0,
+        "btn_m3": 1 if (extra & 0x04) else 0,
+        "btn_m4": 1 if (extra & 0x08) else 0,
+        "btn_lm": 1 if (extra & 0x10) else 0,
+        "btn_rm": 1 if (extra & 0x20) else 0,
+        "btn_home": 1 if (guide & 0x01) else 0,
     }
 
 
@@ -189,7 +242,7 @@ def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", batter
         "lt": 0.0, "rt": 0.0,
         "dx": 0, "dy": 0,
     }
-    for k in set(XBOX_BTN_MAP.values()) | set(SWITCH_BTN_MAP.values()):
+    for k in set(XBOX_BTN_MAP.values()) | set(SWITCH_BTN_MAP.values()) | set(APEX_EXTRA_KEYS):
         st[k] = 0
     return st
 
@@ -218,6 +271,7 @@ def main():
         js_name = os.path.basename(dev)
         ctrl_type = info["type"]
         btn_map = SWITCH_BTN_MAP if ctrl_type == "switch" else XBOX_BTN_MAP
+        all_keys = list(btn_map.values()) + (list(APEX_EXTRA_KEYS) if ctrl_type == "apex" else [])
 
         try:
             fd = os.open(dev, os.O_RDONLY)
@@ -226,10 +280,12 @@ def main():
             time.sleep(0.8)
             continue
 
+        hid_fd = open_flydigi_hidraw() if ctrl_type == "apex" else None
+
         bat, chg = read_battery(dev, ctrl_type)
         st = make_state(1, ctrl_type, info["name"], bat, chg, js_name)
-        raw_pressed = {k: False for k in btn_map.values()}
-        hold_until = {k: 0.0 for k in btn_map.values()}
+        raw_pressed = {k: False for k in all_keys}
+        hold_until = {k: 0.0 for k in all_keys}
         last_bat_check = time.time()
         last_activity = time.time()
         emit(st)
@@ -238,7 +294,8 @@ def main():
             while True:
                 has_hold = any(t > 0.0 for t in hold_until.values())
                 timeout = 0.05 if has_hold else 0.4
-                r, _, _ = select.select([fd], [], [], timeout)
+                watch_fds = [fd] + ([hid_fd] if hid_fd is not None else [])
+                r, _, _ = select.select(watch_fds, [], [], timeout)
                 now = time.time()
                 if not os.path.exists(dev):
                     break
@@ -259,7 +316,7 @@ def main():
                         st["charging"] = nchg
                         dirty = True
 
-                for k in btn_map.values():
+                for k in all_keys:
                     if hold_until.get(k, 0.0) > 0.0 and now >= hold_until.get(k, 0.0):
                         hold_until[k] = 0.0
                     want = 1 if (raw_pressed.get(k, False) or (now < hold_until.get(k, 0.0))) else 0
@@ -267,7 +324,31 @@ def main():
                         st[k] = want
                         dirty = True
 
-                if r:
+                if hid_fd is not None and hid_fd in r:
+                    try:
+                        pkt = os.read(hid_fd, 64)
+                        extras = parse_flydigi_extras(pkt)
+                        if extras is not None:
+                            for k, pressed_int in extras.items():
+                                if k == "btn_home" and pressed_int == 0:
+                                    continue
+                                pressed = pressed_int != 0
+                                raw_pressed[k] = pressed
+                                if pressed:
+                                    last_activity = now
+                                    st["idle"] = 0
+                                    hold_until[k] = now + MIN_HOLD
+                                    if st.get(k) != 1:
+                                        st[k] = 1
+                                        dirty = True
+                    except OSError:
+                        try:
+                            os.close(hid_fd)
+                        except OSError:
+                            pass
+                        hid_fd = None
+
+                if fd in r:
                     data = os.read(fd, EVENT_SIZE)
                     if len(data) < EVENT_SIZE:
                         break
@@ -352,6 +433,11 @@ def main():
         except OSError:
             pass
         finally:
+            if hid_fd is not None:
+                try:
+                    os.close(hid_fd)
+                except OSError:
+                    pass
             try:
                 os.close(fd)
             except OSError:
