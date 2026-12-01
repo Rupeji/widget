@@ -6,7 +6,7 @@ Reloj minimalista de escritorio para **Noctalia Shell** (API 51+), inspirado en 
 
 ## Características
 
-- **Estética Mond original**: Día de la semana en tipografía display **Anurati** y fecha/hora en **Quicksand**, con espaciado de letras ajustable por separado.
+- **Estética Mond original**: Día de la semana en tipografía display **Anurati** y fecha/hora en **Poppins**, con espaciado de letras ajustable por separado.
 - **Totalmente modular**: Activa o desactiva independientemente el día de la semana, la fecha y la hora.
 - **Idioma con un clic**: Cambia al instante entre **Inglés** y **Español** desde los ajustes del widget.
 - **Formato flexible**: Soporta reloj de **12h (AM/PM)** o **24h**, segundos opcionales, carácter envolvente personalizable (`- 10:30 PM -`) y formato de fecha libre (`%d %B %Y`, `%d %b %Y`, etc.).
