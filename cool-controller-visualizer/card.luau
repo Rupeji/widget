@@ -154,13 +154,16 @@ local function render()
   local model_id = resolve_model(s.type)
   ensure_art_for(model_id)
   local def = CONTROLLERS[model_id] or xbox_def
-
   local show_details = bool_cfg("show_details", true)
   local show_status = bool_cfg("show_status", true)
 
+  -- ⬇️ REEMPLAZA LAS 3 LÍNEAS ANTIGUAS (width / scale / height) POR ESTAS 5:
+  local vb_w = tonumber(def.viewBoxW) or 128.0
+  local vb_h = tonumber(def.viewBoxH) or 128.0
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
-  local scale = width / 128.0
-  local height = math.floor(128 * scale + 0.5)
+  local scale = width / vb_w
+  local height = math.floor(vb_h * scale + 0.5)
+  -- ⬆️ FIN DEL REEMPLAZO
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then
