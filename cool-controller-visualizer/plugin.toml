@@ -21,6 +21,7 @@ entry = "card.luau"
     { value = "auto", label_key = "settings.controller_model.options.auto" },
     { value = "xbox", label_key = "settings.controller_model.options.xbox" },
     { value = "switch", label_key = "settings.controller_model.options.switch" },
+    { value = "dualsense", label_key = "settings.controller_model.options.dualsense" },
     { value = "apex", label_key = "settings.controller_model.options.apex" },
     { value = "steam", label_key = "settings.controller_model.options.steam" }
   ]
