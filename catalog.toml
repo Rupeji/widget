@@ -40,9 +40,9 @@ version = "1.0.0"
 author = "rupeji"
 license = "MIT"
 icon = "device-gamepad-2"
-description = "Visualizador multi-mando (Xbox, Switch) con detección automática, auto-ocultado y soporte multi-jugador"
+description = "Visualizador multi-mando en tiempo real (Xbox, Switch, DualSense, Flydigi Apex y Steam Controller) con auto-detección, trackpads táctiles y soporte multi-jugador"
 plugin_api = 51
-tags = ["gamepad", "xbox", "nintendo", "switch", "input", "visualizer"]
+tags = ["gamepad", "xbox", "nintendo", "switch", "dualsense", "ps5", "flydigi", "steam", "input", "visualizer"]
 dependencies = ["python3"]
 
 [[plugin]]
