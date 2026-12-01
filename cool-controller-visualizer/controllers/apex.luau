@@ -10,7 +10,7 @@ local spec = {
   viewBoxH = 115,
   gripFactor = 0.72,
 
-  svgBase = [[<svg xmlns="http://w3.org" viewBox="0 0 160 115" fill="none">
+  svgBase = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 115" fill="none">
   <path d="M 26 20 L 27.5 15.5 C 34 11.5, 43 9.2, 50 9.0 L 53 10.5 C 43 11.2, 33 14.8, 26 20 Z" fill="__GRIP__"/>
   <path d="M 134 20 L 132.5 15.5 C 126 11.5, 117 9.2, 110 9.0 L 107 10.5 C 117 11.2, 127 14.8, 134 20 Z" fill="__GRIP__"/>
   <path d="M 53 10.5 L 107 10.5 C 118 11.0, 127 14.5, 134 20.5 C 141 28.0, 146.5 43.0, 149.8 60.0 C 152.5 75.0, 152.5 89.0, 149.5 97.0 C 147.5 102.2, 142.0 105.0, 135.5 104.2 C 131.0 92.0, 121.5 82.5, 108.0 82.5 L 52.0 82.5 C 38.5 82.5, 29.0 92.0, 24.5 104.2 C 18.0 105.0, 12.5 102.2, 10.5 97.0 C 7.5 89.0, 7.5 75.0, 10.2 60.0 C 13.5 43.0, 19.0 28.0, 26.0 20.5 C 33.0 14.5, 42.0 11.0, 53.0 10.5 Z" fill="__BODY__"/>
@@ -19,7 +19,7 @@ local spec = {
   <polygon points="80,30 92,30 92,42 68,42" fill="#7c7878"/>
 </svg>]],
 
-  svgLines = [[<svg xmlns="http://w3.org" viewBox="0 0 160 115" fill="none">
+  svgLines = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 115" fill="none">
   <g fill="none" stroke="__COLOR__" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round">
     <path d="M 26 20 L 27.5 15.5 C 34 11.5, 43 9.2, 50 9.0 L 53 10.5 C 43 11.2, 33 14.8, 26 20 Z" stroke-width="0.5"/>
     <path d="M 134 20 L 132.5 15.5 C 126 11.5, 117 9.2, 110 9.0 L 107 10.5 C 117 11.2, 127 14.8, 134 20 Z" stroke-width="0.5"/>
@@ -57,10 +57,10 @@ local spec = {
 </svg>]],
 
   svgParts = {
-    lb = [[<svg xmlns="http://w3.org" viewBox="0 0 160 115" fill="none">
+    lb = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 115" fill="none">
   <path fill="__ACCENT__" d="M 26 20 L 27.5 15.5 C 34 11.5, 43 9.2, 50 9.0 L 53 10.5 C 43 11.2, 33 14.8, 26 20 Z"/>
 </svg>]],
-    rb = [[<svg xmlns="http://w3.org" viewBox="0 0 160 115" fill="none">
+    rb = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 115" fill="none">
   <path fill="__ACCENT__" d="M 134 20 L 132.5 15.5 C 126 11.5, 117 9.2, 110 9.0 L 107 10.5 C 117 11.2, 127 14.8, 134 20 Z"/>
 </svg>]],
   },
