@@ -54,7 +54,7 @@ Reloj minimalista de escritorio para **Noctalia Shell** (API 51+), inspirado en 
 
 ### ✨ Características
 
-- **Tipografía estilo Mond**: Día de la semana en **Anurati** y fecha/hora en **Quicksand**.
+- **Tipografía estilo Mond**: Día de la semana en **Anurati** y fecha/hora en **Poppins**
 - **Elementos independientes**: Toggles para mostrar u ocultar día, fecha y hora por separado.
 - **Idioma Inglés / Español**: Cambia entre inglés y español desde los ajustes del widget.
 - **Personalización total**: Formato 12h/24h, segundos opcionales, formato de fecha configurable, tamaños de fuente, espaciado de letras y colores individuales.
@@ -77,6 +77,25 @@ Reloj minimalista de escritorio para **Noctalia Shell** (API 51+), inspirado en 
 | **Carácter envolvente de hora** | Símbolo a ambos lados de la hora | `-` |
 | **Colores (Día / Fecha / Hora)** | Color independiente para cada texto | `#FFFFFF` |
 | **Sombra en el texto** | Activa o desactiva la sombra para mejorar lectura sobre fondos claros | `true` |
+
+---
+
+## 🎮 Cool Controller Visualizer
+
+Visualizador multi-mando en tiempo real para el escritorio de **Noctalia Shell** (API 51+) con auto-detección de hardware, seguimiento táctil en trackpads y soporte multi-jugador.
+
+### ✨ Características
+
+- **5 modelos integrados**: **Xbox**, **Nintendo Switch**, **PlayStation DualSense**, **Flydigi Apex 5/6 Pro** y **Steam Controller (2026)**.
+- **Trackpads en vivo**: Muestra el punto de contacto y pulsación en tiempo real en el panel táctil del **DualSense** y en ambos trackpads del **Steam Controller**.
+- **Multi-instancia real**: Añade tantos widgets como jugadores; cada instancia reclama un mando distinto automáticamente.
+- **Auto-ocultado y notificaciones**: Oculta el widget al desconectar el mando o tras un tiempo de inactividad configurable.
+- **Multi-idioma**: Disponible en Español e Inglés.
+
+### 📋 Requisitos
+
+- **Noctalia Shell** (API 51 o superior)
+- **Python 3** (`python3`, incluido por defecto en Linux)
 
 ---
 
@@ -152,3 +171,6 @@ Visualizador en tiempo real y monitor de batería para mandos de **Nintendo Swit
 ## 📄 Licencia
 
 Distribuido bajo la licencia **MIT**.
+## Créditos
+
+- Ilustraciones vectoriales de **Flydigi Apex** y **Steam Controller (2026)** adaptadas de [Gyro4U](https://github.com/theblack-don/gyro4u) (licencia MIT).
