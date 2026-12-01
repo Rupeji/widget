@@ -57,7 +57,7 @@ local function ensure_fonts()
   if fonts_loaded then return end
   fonts_loaded = true
   day_font_family = try_load_font({ "assets/Anurati.otf", "assets/Anurati-Regular.otf" })
-  body_font_family = try_load_font({ "assets/Quicksand.ttf", "assets/Quicksand-Regular.ttf" })
+  body_font_family = try_load_font({ "assets/Poppins.ttf", "assets/Quicksand.ttf" })
 end
 
 local function format_localized_date(fmt, now, use_es)
