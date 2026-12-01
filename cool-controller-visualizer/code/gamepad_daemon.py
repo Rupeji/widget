@@ -39,6 +39,9 @@ NINTENDO_KEYWORDS = ("nintendo", "pro controller", "joy-con", "switch")
 FLYDIGI_VENDORS = {"37d7"}
 FLYDIGI_KEYWORDS = ("flydigi", "apex")
 
+SONY_VENDORS = {"054c"}
+SONY_KEYWORDS = ("dualsense", "dualshock", "playstation", "wireless controller")
+
 STEAM_VENDORS = {"28de"}
 STEAM_KEYWORDS = ("steam controller", "valve")
 
@@ -83,6 +86,8 @@ def get_device_info(js_path: str):
         ctrl_type = "switch"
     elif vendor in FLYDIGI_VENDORS or any(kw in name for kw in FLYDIGI_KEYWORDS):
         ctrl_type = "apex"
+    elif vendor in SONY_VENDORS or any(kw in name for kw in SONY_KEYWORDS):
+        ctrl_type = "dualsense"
     elif vendor in STEAM_VENDORS or any(kw in name for kw in STEAM_KEYWORDS):
         ctrl_type = "steam"
     elif vendor in XBOX_VENDORS or any(kw in name for kw in XBOX_KEYWORDS):
