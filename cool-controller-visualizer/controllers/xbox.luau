@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 
 export type OverlayDot = {
   key: string,
