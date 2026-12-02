@@ -2,6 +2,7 @@
   "settings": {
     "controller_model": {
       "label": "Controller visual model",
+      "show_battery_bar": { "label": "Show vertical battery bar" },
       "options": {
         "auto": "Automatic",
         "xbox": "Xbox",
