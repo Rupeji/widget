@@ -514,13 +514,15 @@ local function render()
       or string.format("%s %d%%", trig_spec.label, math.floor(ratio * 100 + 0.5))
 
     local lbl = ui.label({
+      width = 48,
+      textAlign = align_right and "left" or "right",
       text = pct_txt,
       fontSize = 10,
       fontWeight = "bold",
       color = active and accent or "on_surface_variant",
     })
     local bar = ui.progress({
-      width = 48,
+      width = 46,
       height = 6,
       progress = ratio,
       fill = accent,
