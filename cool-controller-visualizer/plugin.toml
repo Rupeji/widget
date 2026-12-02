@@ -99,6 +99,12 @@ entry = "card.luau"
   default = true
 
   [[desktop_widget.setting]]
+  key             = "show_battery_bar"
+  type            = "bool"
+  label_key       = "settings.show_battery_bar.label"
+  default         = true
+
+  [[desktop_widget.setting]]
   key = "show_status"
   type = "bool"
   label_key = "settings.show_status.label"
