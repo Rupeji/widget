@@ -2,7 +2,6 @@
   "settings": {
     "controller_model": {
       "label": "Modelo visual del mando",
-      "show_battery_bar": { "label": "Mostrar barra vertical de batería" },
       "options": {
         "auto": "Automático",
         "xbox": "Xbox",
@@ -24,6 +23,7 @@
     "input_highlight_color": { "label": "Color de botones activos" },
     "show_details": { "label": "Mostrar panel de botones y ejes" },
     "show_battery": { "label": "Mostrar batería" },
+    "show_battery_bar": { "label": "Mostrar barra vertical de batería" },
     "show_status": { "label": "Mostrar estado de conexión" }
   },
   "status": {
