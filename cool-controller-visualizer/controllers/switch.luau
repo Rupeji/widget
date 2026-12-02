@@ -123,14 +123,15 @@ local spec = {
 
   systemPills = {
     { key = "p_mn", label = "−", cond = function(s) return is_on(s.btn_select) end },
+    { key = "p_cap", label = "CAP", cond = function(s) return is_on(s.btn_misc) end },
     { key = "p_hm", label = "⌂", cond = function(s) return is_on(s.btn_home) end },
     { key = "p_pl", label = "+", cond = function(s) return is_on(s.btn_start) end },
     { key = "p_l3", label = "L3", cond = function(s) return is_on(s.btn_l3) end },
     { key = "p_r3", label = "R3", cond = function(s) return is_on(s.btn_r3) end },
   },
 
-  extraPills = {
-    { key = "p_cap", label = "CAP", cond = function(s) return is_on(s.btn_misc) end },
+  extraPills = nil,
+
   },
 }
 
