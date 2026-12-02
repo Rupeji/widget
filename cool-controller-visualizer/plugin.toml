@@ -47,12 +47,10 @@ entry = "card.luau"
   default = true
 
   [[desktop_widget.setting]]
-  key = "deadzone_percent"
-  type = "int"
-  label_key = "settings.deadzone_percent.label"
-  default = 12
-  min = 0
-  max = 35
+  key             = "hide_drift"
+  type            = "bool"
+  label_key       = "settings.hide_drift.label"
+  default         = false
 
   [[desktop_widget.setting]]
   key = "width"
