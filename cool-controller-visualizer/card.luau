@@ -479,23 +479,8 @@ local function render()
       ratio = math.max(0, math.min(1, tonumber(s[trig_spec.flag]) or 0))
       active = ratio > 0.05
     end
-    local pct_txt = trig_spec.digital
-      and trig_spec.label
-      or string.format("%s %d%%", trig_spec.label, math.floor(ratio * 100 + 0.5))
 
-    local lbl_box = ui.row({
-      width = 56,
-      justify = align_right and "start" or "end",
-      align = "center",
-    }, {
-      ui.label({
-        text = pct_txt,
-        fontSize = 10,
-        fontWeight = "bold",
-        color = active and accent or "on_surface_variant",
-      }),
-    })
-
+    local txt_color = active and accent or "on_surface_variant"
     local bar = ui.progress({
       width = 46,
       height = 6,
@@ -505,9 +490,56 @@ local function render()
       radius = 3,
     })
 
-    local row_items = align_right and { bar, lbl_box } or { lbl_box, bar }
-    return ui.row({ key = k, gap = 5, align = "center" }, row_items)
+    if trig_spec.digital then
+      local dig_box = ui.row({
+        width = 24,
+        justify = align_right and "start" or "end",
+        align = "center",
+      }, {
+        ui.label({
+          text = trig_spec.label,
+          fontSize = 10,
+          fontWeight = "bold",
+          color = txt_color,
+        }),
+      })
+      local items = align_right and { bar, dig_box } or { dig_box, bar }
+      return ui.row({ key = k, gap = 5, align = "center" }, items)
+    end
+
+    local name_box = ui.row({
+      width = 18,
+      justify = "start",
+      align = "center",
+    }, {
+      ui.label({
+        text = trig_spec.label,
+        fontSize = 10,
+        fontWeight = "bold",
+        color = txt_color,
+      }),
+    })
+
+    local pct_box = ui.row({
+      width = 34,
+      justify = "end",
+      align = "center",
+    }, {
+      ui.label({
+        text = string.format("%d%%", math.floor(ratio * 100 + 0.5)),
+        fontSize = 10,
+        fontWeight = "bold",
+        color = txt_color,
+      }),
+    })
+
+    local row_items = align_right
+      and { bar, name_box, pct_box }
+      or { name_box, pct_box, bar }
+
+    return ui.row({ key = k, gap = 4, align = "center" }, row_items)
   end
+
 
 
   local children = {
