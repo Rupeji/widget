@@ -47,7 +47,7 @@ A sleek, real-time desktop gamepad visualizer widget for **Noctalia Shell** (API
 | **Hide when disconnected** | `true` | Hides the desktop widget completely when no controller is connected. |
 | **Hide after inactivity (sec)** | `0` | Hides the widget after `N` seconds with no input (`0` disables idle hiding). |
 | **Notify on connect** | `false` | Sends a desktop notification with the controller name and battery level when connected. |
-| **Joystick deadzone (%)** | `12` | Filters minor stick drift around the center position (`0–40%`). |
+| **Hide joystick drift** | `false` | Applies a 10% center deadzone when enabled to filter minor stick drift; shows raw stick input when off. |
 | **Controller width (px)** | `260` | Scales the controller illustration width while keeping proportions intact. |
 | **Fill controller interior** | `true` | Enables body and shaded grip fills inside the vector outline. |
 | **Outline / Body / Highlight colors** | Theme tokens | Accepts Noctalia color tokens (`primary`, `on_surface`, etc.) or hex codes (`#E8EBEF`). |
