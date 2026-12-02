@@ -5,11 +5,14 @@ import json
 import os
 import select
 import struct
+import subprocess
 import sys
 import time
 
 EVENT_FORMAT = "IhBB"
 EVENT_SIZE = struct.calcsize(EVENT_FORMAT)
+EV_FORMAT = "llHHi"
+EV_SIZE = struct.calcsize(EV_FORMAT)
 MIN_HOLD = 0.22
 LOCK_DIR = "/tmp/noctalia-gamepad-locks"
 
@@ -103,6 +106,8 @@ def get_device_info(js_path: str):
         "product": product,
         "type": ctrl_type,
     }
+
+
 def find_steam_hidraw_path():
     for hr in sorted(glob.glob("/dev/hidraw*")):
         hr_name = os.path.basename(hr)
@@ -114,6 +119,69 @@ def find_steam_hidraw_path():
     return None
 
 
+def find_event_node_for_js(js_name: str):
+    if not js_name or not js_name.startswith("js"):
+        return None
+    dev_dir = f"/sys/class/input/{js_name}/device"
+    if not os.path.isdir(dev_dir):
+        return None
+    for entry in sorted(os.listdir(dev_dir)):
+        if entry.startswith("event"):
+            ev_path = f"/dev/input/{entry}"
+            if os.path.exists(ev_path):
+                return ev_path
+    return None
+
+
+def buzz_device(ctrl_type: str, js_name: str) -> int:
+    # 1. Steam Controller: reporte HID 0x80 directo
+    if ctrl_type == "steam":
+        hr = find_steam_hidraw_path()
+        if hr:
+            try:
+                fd = os.open(hr, os.O_WRONLY)
+                rumble = struct.Struct("<BBHHbHb")
+                for speed, secs in ((35000, 0.08), (60000, 0.28), (30000, 0.10)):
+                    end = time.time() + secs
+                    while time.time() < end:
+                        os.write(fd, rumble.pack(0x80, 0, 0, speed, 0, speed, 0))
+                        time.sleep(0.04)
+                os.write(fd, rumble.pack(0x80, 0, 0, 0, 0, 0, 0))
+                os.close(fd)
+                return 0
+            except OSError:
+                pass
+
+    # 2. Force-Feedback estándar de Linux (evdev ff_memless: Xbox, Switch, DualSense, Apex)
+    ev_path = find_event_node_for_js(js_name)
+    if not ev_path:
+        return 1
+    try:
+        fd = os.open(ev_path, os.O_RDWR)
+    except OSError:
+        return 1
+
+    try:
+        # struct ff_effect para FF_RUMBLE (0x50): type, id=-1, direction, trigger(2H), replay(2H), strong, weak
+        EVIOCSFF = 0x40304580
+        EVIOCRMFF = 0x40044581
+        effect = bytearray(48)
+        struct.pack_into("<HhHHHHHH", effect, 0, 0x50, -1, 0, 0, 0, 350, 0, 0xC000)
+        struct.pack_into("<H", effect, 16, 0x8000)
+        res = fcntl.ioctl(fd, EVIOCSFF, bytes(effect))
+        eff_id = struct.unpack_from("<h", res, 2)[0]
+        os.write(fd, struct.pack(EV_FORMAT, 0, 0, 0x15, eff_id, 1))
+        time.sleep(0.36)
+        os.write(fd, struct.pack(EV_FORMAT, 0, 0, 0x15, eff_id, 0))
+        fcntl.ioctl(fd, EVIOCRMFF, eff_id)
+        return 0
+    except OSError:
+        return 1
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
 def open_dualsense_touchpad():
     for ev in sorted(glob.glob("/dev/input/event*")):
         ev_name = os.path.basename(ev)
@@ -173,14 +241,58 @@ def parse_steam_hid(buf: bytes):
     if len(buf) < 3:
         return None
     rid = buf[0]
-    if rid == 0x03:
-        return {"battery": min(100, int(buf[2])), "charging": 1 if buf[1] == 1 else 0}
+    if rid in (0x03, 0x43):
+        if rid == 0x43 and buf[1] in (1, 2) and buf[2] <= 100:
+            return {"battery": int(buf[2]), "charging": 1 if buf[1] == 2 else 0}
+        if rid == 0x03 and buf[2] <= 100:
+            return {"battery": int(buf[2]), "charging": 1 if buf[1] == 1 else 0}
+        return None
+
     if rid == 0x01 and len(buf) >= 30:
         buttons = struct.unpack_from("<I", buf, 2)[0]
         lt_raw, rt_raw, lx_raw, ly_raw, rx_raw, ry_raw, lpx, lpy, _, rpx, rpy = struct.unpack_from("<hhhhhhhhHhh", buf, 6)
     elif rid in (0x04, 0x05) and len(buf) >= 32:
         buttons = struct.unpack_from("<I", buf, 2)[0]
         lt_raw, rt_raw, lx_raw, ly_raw, rx_raw, ry_raw, _, lpx, lpy, _, rpx, rpy = struct.unpack_from("<hhhhhhHhhHhh", buf, 6)
+    elif rid in (0x42, 0x45, 0x47) and len(buf) >= 46:
+        payload = buf[1:]
+        _, buttons, lt_raw, rt_raw, lx_raw, ly_raw, rx_raw, ry_raw = struct.unpack_from("<BIhhhhhh", payload, 0)
+        pad_offset = 19 if rid == 0x47 else 17
+        lpx, lpy, _, rpx, rpy, _ = struct.unpack_from("<hhHhhH", payload, pad_offset)
+        return {
+            "btn_south": 1 if (buttons & (1 << 0)) else 0,
+            "btn_east": 1 if (buttons & (1 << 1)) else 0,
+            "btn_west": 1 if (buttons & (1 << 2)) else 0,
+            "btn_north": 1 if (buttons & (1 << 3)) else 0,
+            "btn_qam": 1 if (buttons & (1 << 4)) else 0,
+            "btn_r3": 1 if (buttons & (1 << 5)) else 0,
+            "btn_select": 1 if (buttons & (1 << 6)) else 0,
+            "btn_r4": 1 if (buttons & (1 << 7)) else 0,
+            "btn_r5": 1 if (buttons & (1 << 8)) else 0,
+            "btn_r": 1 if (buttons & (1 << 9)) else 0,
+            "dy": -1 if (buttons & (1 << 13)) else (1 if (buttons & (1 << 10)) else 0),
+            "dx": -1 if (buttons & (1 << 12)) else (1 if (buttons & (1 << 11)) else 0),
+            "btn_start": 1 if (buttons & (1 << 14)) else 0,
+            "btn_l3": 1 if (buttons & (1 << 15)) else 0,
+            "btn_home": 1 if (buttons & (1 << 16)) else 0,
+            "btn_l4": 1 if (buttons & (1 << 17)) else 0,
+            "btn_l5": 1 if (buttons & (1 << 18)) else 0,
+            "btn_l": 1 if (buttons & (1 << 19)) else 0,
+            "rpad_touch": 1 if (buttons & (1 << 21)) else 0,
+            "rpad_click": 1 if (buttons & (1 << 22)) else 0,
+            "lpad_touch": 1 if (buttons & (1 << 25)) else 0,
+            "lpad_click": 1 if (buttons & (1 << 26)) else 0,
+            "lt": round(max(0.0, min(1.0, lt_raw / 32767.0)), 2),
+            "rt": round(max(0.0, min(1.0, rt_raw / 32767.0)), 2),
+            "lx": round(max(-1.0, min(1.0, lx_raw / 32767.0)), 2),
+            "ly": round(max(-1.0, min(1.0, -ly_raw / 32767.0)), 2),
+            "rx": round(max(-1.0, min(1.0, rx_raw / 32767.0)), 2),
+            "ry": round(max(-1.0, min(1.0, -ry_raw / 32767.0)), 2),
+            "lpad_x": round(max(-1.0, min(1.0, lpx / 32768.0)), 2),
+            "lpad_y": round(max(-1.0, min(1.0, -lpy / 32768.0)), 2),
+            "rpad_x": round(max(-1.0, min(1.0, rpx / 32768.0)), 2),
+            "rpad_y": round(max(-1.0, min(1.0, -rpy / 32768.0)), 2),
+        }
     else:
         return None
 
@@ -221,6 +333,8 @@ def parse_steam_hid(buf: bytes):
         "rpad_x": round(max(-1.0, min(1.0, rpx / 32768.0)), 2),
         "rpad_y": round(max(-1.0, min(1.0, -rpy / 32768.0)), 2),
     }
+
+
 def try_lock_name(lock_name: str):
     os.makedirs(LOCK_DIR, exist_ok=True)
     lock_path = os.path.join(LOCK_DIR, f"{lock_name}.lock")
@@ -245,6 +359,29 @@ def release_lock(lock_fd):
             os.close(lock_fd)
         except OSError:
             pass
+
+
+def bluez_battery(address: str):
+    if not address or ":" not in address:
+        return None
+    dev = "dev_" + address.upper().replace(":", "_")
+    for hci in ("hci0", "hci1", "hci2"):
+        try:
+            out = subprocess.run(
+                [
+                    "busctl", "--system", "get-property", "org.bluez",
+                    f"/org/bluez/{hci}/{dev}", "org.bluez.Battery1", "Percentage",
+                ],
+                capture_output=True, text=True, timeout=2,
+            ).stdout.split()
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if len(out) == 2 and out[0] == "y":
+            try:
+                return max(0, min(100, int(out[1])))
+            except ValueError:
+                return None
+    return None
 
 
 def read_battery(js_path: str, ctrl_type: str):
@@ -287,9 +424,12 @@ def read_battery(js_path: str, ctrl_type: str):
             charging = 1 if status == "charging" else 0
             break
 
+    if best_cap < 0 and uniq:
+        bz = bluez_battery(uniq)
+        if bz is not None:
+            best_cap = bz
+
     return best_cap, charging
-
-
 def acquire_available_device(preferred_index: int, required_type: str = "auto"):
     candidates = []
     if preferred_index > 0:
@@ -327,11 +467,12 @@ def acquire_available_device(preferred_index: int, required_type: str = "auto"):
     return None, None
 
 
-def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", battery: int = -1, charging: int = 0, js_name: str = ""):
+def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", battery: int = -1, charging: int = 0, js_name: str = "", product: str = ""):
     st = {
         "connected": connected,
         "type": ctrl_type,
         "device": device,
+        "product": product,
         "js": js_name,
         "battery": battery,
         "charging": charging,
@@ -351,7 +492,14 @@ def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", batter
 def emit(st):
     sys.stdout.write(json.dumps(st, separators=(",", ":")) + "\n")
     sys.stdout.flush()
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--buzz":
+        ctype = sys.argv[2] if len(sys.argv) > 2 else "xbox"
+        jname = sys.argv[3] if len(sys.argv) > 3 else ""
+        sys.exit(buzz_device(ctype, jname))
+
     pref = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     deadzone_pct = max(0, min(40, int(sys.argv[2]))) if len(sys.argv) > 2 else 12
     idle_hide_sec = max(0, int(sys.argv[3])) if len(sys.argv) > 3 else 0
@@ -359,7 +507,6 @@ def main():
     deadzone_raw = int(32767 * (deadzone_pct / 100.0))
 
     emit(make_state(0))
-
     while True:
         info, lock_fd = acquire_available_device(pref, req_type)
         if not info:
@@ -411,7 +558,7 @@ def main():
             continue
 
         bat, chg = read_battery(dev, ctrl_type)
-        st = make_state(1, ctrl_type, info["name"], bat, chg, js_name)
+        st = make_state(1, ctrl_type, info["name"], bat, chg, js_name, info.get("product", ""))
         raw_pressed = {k: False for k in all_keys}
         hold_until = {k: 0.0 for k in all_keys}
         last_bat_check = time.time()
@@ -439,7 +586,7 @@ def main():
                 if dev and (now - last_bat_check >= 15.0):
                     last_bat_check = now
                     nbat, nchg = read_battery(dev, ctrl_type)
-                    if st.get("battery") != nbat or st.get("charging") != nchg:
+                    if nbat >= 0 and (st.get("battery") != nbat or st.get("charging") != nchg):
                         st["battery"] = nbat
                         st["charging"] = nchg
                         dirty = True
