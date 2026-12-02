@@ -483,14 +483,19 @@ local function render()
       and trig_spec.label
       or string.format("%s %d%%", trig_spec.label, math.floor(ratio * 100 + 0.5))
 
-    local lbl = ui.label({
-      width = 48,
-      textAlign = align_right and "left" or "right",
-      text = pct_txt,
-      fontSize = 10,
-      fontWeight = "bold",
-      color = active and accent or "on_surface_variant",
+    local lbl_box = ui.row({
+      width = 56,
+      justify = align_right and "start" or "end",
+      align = "center",
+    }, {
+      ui.label({
+        text = pct_txt,
+        fontSize = 10,
+        fontWeight = "bold",
+        color = active and accent or "on_surface_variant",
+      }),
     })
+
     local bar = ui.progress({
       width = 46,
       height = 6,
@@ -500,9 +505,10 @@ local function render()
       radius = 3,
     })
 
-    local row_items = align_right and { bar, lbl } or { lbl, bar }
+    local row_items = align_right and { bar, lbl_box } or { lbl_box, bar }
     return ui.row({ key = k, gap = 5, align = "center" }, row_items)
   end
+
 
   local children = {
     ui.row({ key = "top-visual", gap = 10, align = "center", justify = "center" }, top_row_children),
