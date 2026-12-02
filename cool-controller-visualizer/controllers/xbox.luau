@@ -142,7 +142,6 @@ local spec: ControllerSpec = {
     rx = 81, ry = 82, rRadius = 6.5, rClickFlag = "btn_r3",
   },
 
-  pillsRow1 = {
   shoulderLeft = {
     trigger = { label = "LT", flag = "lt", digital = false },
     bumper = { key = "p_lb", label = "LB", cond = function(s) return is_on(s.btn_l) end },
