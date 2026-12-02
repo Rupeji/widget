@@ -708,7 +708,7 @@ local function start_reader()
     return
   end
   local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
-  local dz = math.floor(tonumber(noctalia.getConfig("deadzone_percent")) or 12)
+  local dz = bool_cfg("hide_drift", false) and 10 or 0
   local idle_sec = math.floor(tonumber(noctalia.getConfig("idle_hide_seconds")) or 0)
   local model_filter = tostring(noctalia.getConfig("controller_model") or "auto")
   if model_filter == "" then
