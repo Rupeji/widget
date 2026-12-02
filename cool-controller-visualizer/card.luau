@@ -1,13 +1,12 @@
---!strict
+--!nonstrict
 
--- En la cabecera de cool-controller-visualizer/card.luau:
 local xbox_def = require("./controllers/xbox.luau")
 local switch_def = require("./controllers/switch.luau")
 local apex_def = require("./controllers/apex.luau")
 local steam_def = require("./controllers/steam.luau")
 local dualsense_def = require("./controllers/dualsense.luau")
 
-local CONTROLLERS: { [string]: any } = {
+local CONTROLLERS = {
   xbox = xbox_def,
   switch = switch_def,
   apex = apex_def,
@@ -15,13 +14,17 @@ local CONTROLLERS: { [string]: any } = {
   dualsense = dualsense_def,
 }
 
-local cached_art: { [string]: string } = {}
-local last_art_sig: string? = nil
-local current_state: { [string]: any }? = nil
-local stream_handle: HttpStreamHandle? = nil
-local was_connected: boolean = false
+local cached_art = {}
+local last_art_sig = nil
+local current_state = nil
+local stream_handle = nil
+local was_connected = false
 
-local function valid_hex(c: any): boolean
+local pulse = 1.0
+local pulse_phase = 0.0
+local frame_accum = 0.0
+
+local function valid_hex(c)
   if type(c) ~= "string" then
     return false
   end
@@ -29,7 +32,7 @@ local function valid_hex(c: any): boolean
     or string.match(c, "^#%x%x%x$") ~= nil
 end
 
-local function svg_hex(value: any, fallback: string): string
+local function svg_hex(value, fallback)
   if value == nil or value == "" then
     return fallback
   end
@@ -44,7 +47,7 @@ local function svg_hex(value: any, fallback: string): string
   return fallback
 end
 
-local function darken_hex(hex: string, factor: number): string
+local function darken_hex(hex, factor)
   local h = string.match(hex, "^#(%x%x%x%x%x%x)$")
   if not h then
     return hex
@@ -58,11 +61,11 @@ local function darken_hex(hex: string, factor: number): string
   return string.format("#%02x%02x%02x", math.max(0, r), math.max(0, g), math.max(0, b))
 end
 
-local function is_on(v: any): boolean
+local function is_on(v)
   return v == true or tonumber(v) == 1
 end
 
-local function bool_cfg(key: string, default_val: boolean): boolean
+local function bool_cfg(key, default_val)
   local v = noctalia.getConfig(key)
   if v == nil then
     return default_val
@@ -70,7 +73,11 @@ local function bool_cfg(key: string, default_val: boolean): boolean
   return v == true or tostring(v) == "true" or tonumber(v) == 1
 end
 
-local function resolve_model(state_type: any): string
+local function shell_quote(value)
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local function resolve_model(state_type)
   local forced = tostring(noctalia.getConfig("controller_model") or "auto")
   if forced ~= "auto" and CONTROLLERS[forced] ~= nil then
     return forced
@@ -82,7 +89,7 @@ local function resolve_model(state_type: any): string
   return "xbox"
 end
 
-local function ensure_art_for(model_id: string)
+local function ensure_art_for(model_id)
   local def = CONTROLLERS[model_id] or xbox_def
   local dir = noctalia.pluginDataDir()
   if not dir or dir == "" then
@@ -111,7 +118,7 @@ local function ensure_art_for(model_id: string)
   local safe_sig = string.gsub(model_id .. "_" .. line .. "_" .. body .. "_" .. acc, "#", "")
   local all_ok = true
 
-  local raw_map: { [string]: string } = {
+  local raw_map = {
     base = def.svgBase,
     lines = def.svgLines,
   }
@@ -137,8 +144,25 @@ local function ensure_art_for(model_id: string)
     last_art_sig = sig
   end
 end
+
+function onBuzzController()
+  local s = type(current_state) == "table" and current_state or {}
+  if not is_on(s.connected) then
+    return
+  end
+  local pdir = noctalia.pluginDir()
+  if not pdir then
+    return
+  end
+  local script = pdir .. "/code/gamepad_daemon.py"
+  local ctype = tostring(s.type or "xbox")
+  local jname = tostring(s.js or "")
+  noctalia.runAsync(
+    "python3 " .. shell_quote(script) .. " --buzz " .. shell_quote(ctype) .. " " .. shell_quote(jname)
+  )
+end
 local function render()
-  local s: { [string]: any } = type(current_state) == "table" and current_state :: { [string]: any } or {}
+  local s = type(current_state) == "table" and current_state or {}
   local connected = is_on(s.connected)
   local is_idle = is_on(s.idle)
   local hide_disconnected = bool_cfg("hide_when_disconnected", true)
@@ -160,25 +184,24 @@ local function render()
   local def = CONTROLLERS[model_id] or xbox_def
   local show_details = bool_cfg("show_details", true)
   local show_status = bool_cfg("show_status", true)
+  local show_battery_bar = bool_cfg("show_battery_bar", true)
 
-  -- ⬇️ REEMPLAZA LAS 3 LÍNEAS ANTIGUAS (width / scale / height) POR ESTAS 5:
   local vb_w = tonumber(def.viewBoxW) or 128.0
   local vb_h = tonumber(def.viewBoxH) or 128.0
   local width = math.max(160, tonumber(noctalia.getConfig("width")) or 260)
   local scale = width / vb_w
   local height = math.floor(vb_h * scale + 0.5)
-  -- ⬆️ FIN DEL REEMPLAZO
 
   local accent = tostring(noctalia.getConfig("input_highlight_color") or "primary")
   if accent == "" then
     accent = "primary"
   end
 
-  local function px(v: number): number
+  local function px(v)
     return math.floor(v * scale + 0.5)
   end
 
-  local function overlay_dot(k: string, cx: number, cy: number, r: number, color: string): UiNode
+  local function overlay_dot(k, cx, cy, r, color)
     local d = math.max(3, px(r * 2))
     local left = math.max(0, px(cx - r))
     local top = math.max(0, px(cy - r))
@@ -191,7 +214,7 @@ local function render()
     })
   end
 
-  local function overlay_rect(k: string, x1: number, y1: number, x2: number, y2: number, color: string): UiNode
+  local function overlay_rect(k, x1, y1, x2, y2, color)
     local left = math.max(0, px(x1))
     local top = math.max(0, px(y1))
     local w = math.max(2, px(x2) - left)
@@ -205,7 +228,7 @@ local function render()
     })
   end
 
-  local function placed_trigger(k: string, left_px: number, top_px: number, w_px: number, max_h_px: number, ratio: number, fill_c: string): UiNode?
+  local function placed_trigger(k, left_px, top_px, w_px, max_h_px, ratio, fill_c)
     local fill_h = math.floor(max_h_px * ratio + 0.5)
     if fill_h < 1 then
       return nil
@@ -225,10 +248,8 @@ local function render()
   local ly = tonumber(s.ly) or 0.0
   local rx = tonumber(s.rx) or 0.0
   local ry = tonumber(s.ry) or 0.0
-  local lt = math.max(0, math.min(1, tonumber(s.lt) or 0))
-  local rt = math.max(0, math.min(1, tonumber(s.rt) or 0))
 
-  local layers: { UiNode } = {}
+  local layers = {}
 
   if cached_art.base then
     table.insert(layers, ui.image({
@@ -285,6 +306,7 @@ local function render()
       fit = "contain",
     }))
   end
+
   if connected then
     for _, b in ipairs(def.dots or {}) do
       if is_on(s[b.flag]) then
@@ -315,7 +337,6 @@ local function render()
       ))
     end
 
-    -- ⬇️ PEGA ESTE BLOQUE AQUÍ (TRACKPADS STEAM CONTROLLER) ⬇️
     local tp_def = def.touchpads
     if tp_def then
       if is_on(s[tp_def.lTouchFlag]) or is_on(s[tp_def.lClickFlag]) then
@@ -341,10 +362,72 @@ local function render()
         ))
       end
     end
-    -- ⬆️ FIN DEL BLOQUE A PEGAR ⬆️
   end
 
-  local function pill(k: string, txt: string, on: boolean): UiNode    return ui.row({
+  local bat_pct = tonumber(s.battery) or -1
+  local charging = is_on(s.charging)
+  if type(desktopWidget.setNeedsFrameTick) == "function" then
+    desktopWidget.setNeedsFrameTick(connected and charging)
+  end
+
+  local ctrl_stack = ui.column({
+    key = "ctrl-stack",
+    width = width,
+    height = height,
+    gap = -height,
+    onClick = "onBuzzController",
+  }, layers)
+
+  local top_row_children = { ctrl_stack }
+  if show_battery_bar and connected and bat_pct >= 0 then
+    local bar_w = 18
+    local bar_h = math.max(64, math.floor(height * 0.68))
+    local inner_h = bar_h - 6
+    local fill_h = math.floor(inner_h * math.max(0, math.min(100, bat_pct)) / 100 + 0.5)
+    local is_low = not charging and bat_pct <= 20
+    local fill_color = is_low and "error" or accent
+
+    local body_children = {}
+    if fill_h > 0 then
+      table.insert(body_children, ui.box({
+        key = "bat-bar-fill",
+        width = bar_w - 6,
+        height = fill_h,
+        radius = 4,
+        fill = fill_color,
+        opacity = charging and pulse or 1.0,
+      }))
+    end
+
+    table.insert(top_row_children, ui.column({
+      key = "bat-bar-wrap",
+      gap = 2,
+      align = "center",
+      justify = "center",
+    }, {
+      ui.box({ key = "bat-bar-nub", width = 8, height = 3, radius = 1.5, fill = "outline" }),
+      ui.column({
+        key = "bat-bar-body",
+        width = bar_w,
+        height = bar_h,
+        radius = 6,
+        border = "outline",
+        borderWidth = 1.5,
+        padding = 3,
+        justify = "end",
+        align = "stretch",
+      }, body_children),
+      ui.label({
+        key = "bat-bar-pct",
+        text = string.format("%d%%", bat_pct),
+        fontSize = 10,
+        fontWeight = "bold",
+        color = is_low and "error" or "on_surface_variant",
+      }),
+    }))
+  end
+  local function pill(k, txt, on, min_w)
+    local props = {
       key = k,
       padding = 4,
       radius = 6,
@@ -353,7 +436,11 @@ local function render()
       borderWidth = 1,
       justify = "center",
       align = "center",
-    }, {
+    }
+    if min_w then
+      props.minWidth = min_w
+    end
+    return ui.row(props, {
       ui.label({
         text = txt,
         fontSize = 11,
@@ -363,48 +450,122 @@ local function render()
     })
   end
 
-  local children: { UiNode } = {
-    ui.column({ key = "ctrl-stack", width = width, height = height, gap = -height }, layers),
+  local function trigger_pill(k, trig_spec, align_right)
+    if not trig_spec then
+      return nil
+    end
+    local ratio = 0.0
+    local active = false
+    if trig_spec.digital then
+      active = is_on(s[trig_spec.flag])
+      ratio = active and 1.0 or 0.0
+    else
+      ratio = math.max(0, math.min(1, tonumber(s[trig_spec.flag]) or 0))
+      active = ratio > 0.05
+    end
+    local pct_txt = trig_spec.digital
+      and trig_spec.label
+      or string.format("%s %d%%", trig_spec.label, math.floor(ratio * 100 + 0.5))
+
+    local lbl = ui.label({
+      text = pct_txt,
+      fontSize = 10,
+      fontWeight = "bold",
+      color = active and accent or "on_surface_variant",
+    })
+    local bar = ui.progress({
+      width = 48,
+      height = 6,
+      progress = ratio,
+      fill = accent,
+      track = "surface_container_highest",
+      radius = 3,
+    })
+
+    local row_items = align_right and { bar, lbl } or { lbl, bar }
+    return ui.row({ key = k, gap = 5, align = "center" }, row_items)
+  end
+
+  local children = {
+    ui.row({ key = "top-visual", gap = 10, align = "center", justify = "center" }, top_row_children),
   }
 
   if connected and show_details then
-    if def.triggers then
-      table.insert(children, ui.row({ key = "trigs", gap = 6, align = "center", justify = "center" }, {
-        ui.row({ key = "lt_lbl_box", width = 52, justify = "start", align = "center" }, {
-          ui.label({ text = string.format("LT %d%%", math.floor(lt * 100 + 0.5)), fontSize = 10, color = lt > 0.05 and accent or "on_surface_variant" }),
-        }),
-        ui.progress({ width = math.floor(width * 0.25), height = 6, progress = lt, fill = accent, track = "surface_container_highest", radius = 3 }),
-        ui.progress({ width = math.floor(width * 0.25), height = 6, progress = rt, fill = accent, track = "surface_container_highest", radius = 3 }),
-        ui.row({ key = "rt_lbl_box", width = 52, justify = "end", align = "center" }, {
-          ui.label({ text = string.format("RT %d%%", math.floor(rt * 100 + 0.5)), fontSize = 10, color = rt > 0.05 and accent or "on_surface_variant" }),
-        }),
+    -- Fila 1: Hombros y gatillos simétricos [Trig L + Bump L] --- [Bump R + Trig R]
+    if def.shoulderLeft and def.shoulderRight then
+      local s_left = {}
+      local tl = trigger_pill("trig_l", def.shoulderLeft.trigger, false)
+      if tl then table.insert(s_left, tl) end
+      if def.shoulderLeft.bumper then
+        local b = def.shoulderLeft.bumper
+        table.insert(s_left, pill(b.key, b.label, b.cond(s), 28))
+      end
+
+      local s_right = {}
+      if def.shoulderRight.bumper then
+        local b = def.shoulderRight.bumper
+        table.insert(s_right, pill(b.key, b.label, b.cond(s), 28))
+      end
+      local tr = trigger_pill("trig_r", def.shoulderRight.trigger, true)
+      if tr then table.insert(s_right, tr) end
+
+      table.insert(children, ui.row({ key = "row_shoulders", gap = 12, align = "center", justify = "center" }, {
+        ui.row({ key = "shoulder_l", gap = 5, align = "center" }, s_left),
+        ui.row({ key = "shoulder_r", gap = 5, align = "center" }, s_right),
       }))
     end
 
-    if def.pillsRow1 then
-      local row1: { UiNode } = {}
-      for _, p in ipairs(def.pillsRow1) do
-        table.insert(row1, pill(p.key, p.label, p.cond(s)))
+    -- Fila 2: Cruceta (izquierda) + Botones frontales (derecha)
+    local action_items = {}
+    if def.dpadPills then
+      local dp = {}
+      for _, p in ipairs(def.dpadPills) do
+        table.insert(dp, pill(p.key, p.label, p.cond(s), 24))
       end
-      table.insert(children, ui.row({ key = "btns1", gap = 4, justify = "center", align = "center" }, row1))
+      table.insert(action_items, ui.row({ key = "grp_dpad", gap = 3, align = "center" }, dp))
+    end
+    if def.facePills then
+      local fp = {}
+      for _, p in ipairs(def.facePills) do
+        table.insert(fp, pill(p.key, p.label, p.cond(s), 24))
+      end
+      table.insert(action_items, ui.row({ key = "grp_face", gap = 3, align = "center" }, fp))
+    end
+    if #action_items > 0 then
+      table.insert(children, ui.row({ key = "row_action", gap = 12, align = "center", justify = "center" }, action_items))
     end
 
-    if def.pillsRow2 then
-      local row2: { UiNode } = {}
-      for _, p in ipairs(def.pillsRow2) do
-        table.insert(row2, pill(p.key, p.label, p.cond(s)))
+    -- Fila 3: Sistema (Select / Home / Start) + Sticks L3 / R3
+    if def.systemPills then
+      local sys_row = {}
+      for _, p in ipairs(def.systemPills) do
+        table.insert(sys_row, pill(p.key, p.label, p.cond(s), 26))
       end
-      table.insert(children, ui.row({ key = "btns2", gap = 4, justify = "center", align = "center" }, row2))
+      table.insert(children, ui.row({ key = "row_system", gap = 4, align = "center", justify = "center" }, sys_row))
     end
 
-    table.insert(children, ui.row({ key = "sticks", gap = 12, justify = "center", align = "center" }, {
+    -- Fila 4: Botones extra (solo en mandos con paddles, trackpads o captura)
+    if def.extraPills and #def.extraPills > 0 then
+      local ext_row = {}
+      for _, p in ipairs(def.extraPills) do
+        table.insert(ext_row, pill(p.key, p.label, p.cond(s), 26))
+      end
+      table.insert(children, ui.row({ key = "row_extra", gap = 4, align = "center", justify = "center" }, ext_row))
+    end
+
+    -- Fila 5: Coordenadas de sticks siempre abajo y con ancho fijo para evitar saltos
+    table.insert(children, ui.row({ key = "row_sticks", gap = 14, justify = "center", align = "center" }, {
       ui.label({
-        text = string.format("LS: %.2f, %.2f", lx, ly),
+        width = 96,
+        textAlign = "center",
+        text = string.format("LS: %+.2f, %+.2f", lx, ly),
         fontSize = 11,
         color = (math.abs(lx) > 0.15 or math.abs(ly) > 0.15) and accent or "on_surface_variant",
       }),
       ui.label({
-        text = string.format("RS: %.2f, %.2f", rx, ry),
+        width = 96,
+        textAlign = "center",
+        text = string.format("RS: %+.2f, %+.2f", rx, ry),
         fontSize = 11,
         color = (math.abs(rx) > 0.15 or math.abs(ry) > 0.15) and accent or "on_surface_variant",
       }),
@@ -416,13 +577,16 @@ local function render()
     local status_str = noctalia.tr("status.waiting")
     if connected then
       status_str = noctalia.tr("status.connected")
-      if type(s.device) == "string" and s.device ~= "" then
-        status_str = status_str .. " (" .. s.device .. ")"
+      local dev_label = type(s.device) == "string" and s.device or ""
+      if tostring(s.product or "") == "0df2" then
+        dev_label = "DualSense Edge"
       end
-      local bat = tonumber(s.battery) or -1
-      if show_battery and bat >= 0 then
-        local chg_tag = is_on(s.charging) and (" · " .. noctalia.tr("status.charging") .. " ⚡") or ""
-        status_str = status_str .. string.format(" · %d%%%s", bat, chg_tag)
+      if dev_label ~= "" then
+        status_str = status_str .. " (" .. dev_label .. ")"
+      end
+      if show_battery and bat_pct >= 0 then
+        local chg_tag = charging and (" · " .. noctalia.tr("status.charging") .. " ⚡") or ""
+        status_str = status_str .. string.format(" · %d%%%s", bat_pct, chg_tag)
       end
     end
 
@@ -435,8 +599,19 @@ local function render()
   desktopWidget.render(ui.column({ key = "ctrl-card", gap = 6, align = "center", padding = 6 }, children))
 end
 
-local function shell_quote(value: any): string
-  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+function onFrameTick(delta_ms)
+  local s = type(current_state) == "table" and current_state or {}
+  if not is_on(s.connected) or not is_on(s.charging) then
+    return
+  end
+  frame_accum = frame_accum + (tonumber(delta_ms) or 16)
+  if frame_accum < 33 then
+    return
+  end
+  pulse_phase = (pulse_phase + frame_accum / 380) % (math.pi * 2)
+  frame_accum = 0
+  pulse = 0.35 + 0.65 * (0.5 + 0.5 * math.cos(pulse_phase))
+  render()
 end
 
 local function stop_reader()
@@ -446,7 +621,7 @@ local function stop_reader()
   end
 end
 
-local function should_notify_device(js_name: string): boolean
+local function should_notify_device(js_name)
   if js_name == "" then
     return false
   end
@@ -499,7 +674,7 @@ local function start_reader()
 
   stream_handle = noctalia.runStream(
     cmd,
-    function(line: string)
+    function(line)
       if line == nil or line == "" then
         return
       end
@@ -532,7 +707,7 @@ function onConfigChanged()
   start_reader()
 end
 
-function onExit(_signal: number, _reason: string)
+function onExit(_signal, _reason)
   stop_reader()
 end
 
