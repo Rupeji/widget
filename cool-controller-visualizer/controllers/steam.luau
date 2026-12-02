@@ -107,25 +107,42 @@ local spec = {
     rx = 87.75, ry = 42.25, rRadius = 5.6, rTouchFlag = "rpad_touch", rClickFlag = "rpad_click", rxKey = "rpad_x", ryKey = "rpad_y",
   },
 
-  pillsRow1 = {
-    { key = "p_lb", label = "L1", cond = function(s) return is_on(s.btn_l) end },
-    { key = "p_y", label = "Y", cond = function(s) return is_on(s.btn_north) end },
-    { key = "p_x", label = "X", cond = function(s) return is_on(s.btn_west) end },
-    { key = "p_b", label = "B", cond = function(s) return is_on(s.btn_east) end },
-    { key = "p_a", label = "A", cond = function(s) return is_on(s.btn_south) end },
-    { key = "p_rb", label = "R1", cond = function(s) return is_on(s.btn_r) end },
-    { key = "p_stm", label = "STEAM", cond = function(s) return is_on(s.btn_home) end },
-    { key = "p_qam", label = "•••", cond = function(s) return is_on(s.btn_qam) end },
+  shoulderLeft = {
+    trigger = { label = "L2", flag = "lt", digital = false },
+    bumper = { key = "p_lb", label = "L1", cond = function(s) return is_on(s.btn_l) end },
+  },
+  shoulderRight = {
+    bumper = { key = "p_rb", label = "R1", cond = function(s) return is_on(s.btn_r) end },
+    trigger = { label = "R2", flag = "rt", digital = false },
   },
 
-  pillsRow2 = {
-    { key = "p_lp", label = "LPAD", cond = function(s) return is_on(s.lpad_touch) or is_on(s.lpad_click) end },
-    { key = "p_l4", label = "L4", cond = function(s) return is_on(s.btn_l4) end },
-    { key = "p_l5", label = "L5", cond = function(s) return is_on(s.btn_l5) end },
+  dpadPills = {
     { key = "p_du", label = "▲", cond = function(s) return (tonumber(s.dy) or 0) < 0 end },
     { key = "p_dd", label = "▼", cond = function(s) return (tonumber(s.dy) or 0) > 0 end },
     { key = "p_dl", label = "◀", cond = function(s) return (tonumber(s.dx) or 0) < 0 end },
     { key = "p_dr", label = "▶", cond = function(s) return (tonumber(s.dx) or 0) > 0 end },
+  },
+
+  facePills = {
+    { key = "p_y", label = "Y", cond = function(s) return is_on(s.btn_north) end },
+    { key = "p_x", label = "X", cond = function(s) return is_on(s.btn_west) end },
+    { key = "p_b", label = "B", cond = function(s) return is_on(s.btn_east) end },
+    { key = "p_a", label = "A", cond = function(s) return is_on(s.btn_south) end },
+  },
+
+  systemPills = {
+    { key = "p_vw", label = "⧉", cond = function(s) return is_on(s.btn_select) end },
+    { key = "p_stm", label = "STEAM", cond = function(s) return is_on(s.btn_home) end },
+    { key = "p_mn", label = "☰", cond = function(s) return is_on(s.btn_start) end },
+    { key = "p_l3", label = "L3", cond = function(s) return is_on(s.btn_l3) end },
+    { key = "p_r3", label = "R3", cond = function(s) return is_on(s.btn_r3) end },
+  },
+
+  extraPills = {
+    { key = "p_lp", label = "LPAD", cond = function(s) return is_on(s.lpad_touch) or is_on(s.lpad_click) end },
+    { key = "p_l4", label = "L4", cond = function(s) return is_on(s.btn_l4) end },
+    { key = "p_l5", label = "L5", cond = function(s) return is_on(s.btn_l5) end },
+    { key = "p_qam", label = "•••", cond = function(s) return is_on(s.btn_qam) end },
     { key = "p_r5", label = "R5", cond = function(s) return is_on(s.btn_r5) end },
     { key = "p_r4", label = "R4", cond = function(s) return is_on(s.btn_r4) end },
     { key = "p_rp", label = "RPAD", cond = function(s) return is_on(s.rpad_touch) or is_on(s.rpad_click) end },
