@@ -131,8 +131,6 @@ local spec = {
   },
 
   extraPills = nil,
-
-  },
-}
+  }
 
 return spec
