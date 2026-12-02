@@ -509,7 +509,7 @@ local function render()
 
     local name_box = ui.row({
       width = 18,
-      justify = "start",
+      justify = align_right and "start" or "end",
       align = "center",
     }, {
       ui.label({
@@ -522,7 +522,7 @@ local function render()
 
     local pct_box = ui.row({
       width = 34,
-      justify = "end",
+      justify = align_right and "start" or "end",
       align = "center",
     }, {
       ui.label({
@@ -535,12 +535,10 @@ local function render()
 
     local row_items = align_right
       and { bar, name_box, pct_box }
-      or { name_box, pct_box, bar }
+      or { pct_box, name_box, bar }
 
     return ui.row({ key = k, gap = 4, align = "center" }, row_items)
   end
-
-
 
   local children = {
     ui.row({ key = "top-visual", gap = 10, align = "center", justify = "center" }, top_row_children),
