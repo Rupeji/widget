@@ -380,24 +380,70 @@ local function render()
 
   local top_row_children = { ctrl_stack }
   if show_battery_bar and connected and bat_pct >= 0 then
-    local bar_w = 18
-    local bar_h = math.max(64, math.floor(height * 0.68))
-    local inner_h = bar_h - 6
-    local fill_h = math.floor(inner_h * math.max(0, math.min(100, bat_pct)) / 100 + 0.5)
-    local is_low = not charging and bat_pct <= 20
-    local fill_color = is_low and "error" or accent
+    local bar_w = 22
+    local bar_h = 38
+    local active_segs = 0
+    if bat_pct > 75 then
+      active_segs = 4
+    elseif bat_pct > 50 then
+      active_segs = 3
+    elseif bat_pct > 20 then
+      active_segs = 2
+    elseif bat_pct > 0 then
+      active_segs = 1
+    end
 
-    local body_children = {}
-    if fill_h > 0 then
-      table.insert(body_children, ui.box({
-        key = "bat-bar-fill",
+    local bat_color = "#4caf50"
+    if active_segs == 3 then
+      bat_color = "#f9a825"
+    elseif active_segs == 2 then
+      bat_color = "#ef6c00"
+    elseif active_segs <= 1 then
+      bat_color = "#e53935"
+    end
+
+    local seg_items = {}
+    for idx = 4, 1, -1 do
+      local lit = idx <= active_segs
+      table.insert(seg_items, ui.box({
+        key = "bat-seg-" .. tostring(idx),
         width = bar_w - 6,
-        height = fill_h,
-        radius = 4,
-        fill = fill_color,
-        opacity = charging and pulse or 1.0,
+        height = 6,
+        radius = 1.5,
+        fill = lit and bat_color or "surface_container_highest",
+        opacity = (lit and charging) and pulse or 1.0,
       }))
     end
+
+    table.insert(top_row_children, ui.column({
+      key = "bat-bar-wrap",
+      gap = 2,
+      align = "center",
+      justify = "center",
+    }, {
+      ui.box({ key = "bat-bar-nub", width = 10, height = 3, radius = 1.5, fill = bat_color }),
+      ui.column({
+        key = "bat-bar-body",
+        width = bar_w,
+        height = bar_h,
+        radius = 5,
+        border = bat_color,
+        borderWidth = 2,
+        padding = 2,
+        gap = 2,
+        justify = "center",
+        align = "center",
+      }, seg_items),
+      ui.label({
+        key = "bat-bar-pct",
+        text = string.format("%d%%", bat_pct),
+        fontSize = 10,
+        fontWeight = "bold",
+        color = active_segs <= 1 and "#e53935" or "on_surface_variant",
+      }),
+    }))
+  end
+
 
     table.insert(top_row_children, ui.column({
       key = "bat-bar-wrap",
