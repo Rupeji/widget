@@ -15,7 +15,7 @@
     "hide_when_disconnected": { "label": "Hide widget when disconnected" },
     "idle_hide_seconds": { "label": "Hide after inactivity (sec, 0 = off)" },
     "notify_on_connect": { "label": "Notify on controller connect" },
-    "deadzone_percent": { "label": "Joystick deadzone (%)" },
+    "hide_drift": { "label": "Hide joystick drift" },
     "width": { "label": "Controller width (px)" },
     "show_body_fill": { "label": "Fill controller interior" },
     "illustration_color": { "label": "Controller line colour" },
