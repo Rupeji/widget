@@ -296,7 +296,6 @@ local function render()
       end
     end
   end
-
   if cached_art.lines then
     table.insert(layers, ui.image({
       key = model_id .. "-art-lines",
@@ -443,35 +442,6 @@ local function render()
       }),
     }))
   end
-
-
-    table.insert(top_row_children, ui.column({
-      key = "bat-bar-wrap",
-      gap = 2,
-      align = "center",
-      justify = "center",
-    }, {
-      ui.box({ key = "bat-bar-nub", width = 8, height = 3, radius = 1.5, fill = "outline" }),
-      ui.column({
-        key = "bat-bar-body",
-        width = bar_w,
-        height = bar_h,
-        radius = 6,
-        border = "outline",
-        borderWidth = 1.5,
-        padding = 3,
-        justify = "end",
-        align = "stretch",
-      }, body_children),
-      ui.label({
-        key = "bat-bar-pct",
-        text = string.format("%d%%", bat_pct),
-        fontSize = 10,
-        fontWeight = "bold",
-        color = is_low and "error" or "on_surface_variant",
-      }),
-    }))
-  end
   local function pill(k, txt, on, min_w)
     local props = {
       key = k,
@@ -539,7 +509,6 @@ local function render()
   }
 
   if connected and show_details then
-    -- Fila 1: Hombros y gatillos simétricos [Trig L + Bump L] --- [Bump R + Trig R]
     if def.shoulderLeft and def.shoulderRight then
       local s_left = {}
       local tl = trigger_pill("trig_l", def.shoulderLeft.trigger, false)
@@ -563,7 +532,6 @@ local function render()
       }))
     end
 
-    -- Fila 2: Cruceta (izquierda) + Botones frontales (derecha)
     local action_items = {}
     if def.dpadPills then
       local dp = {}
@@ -583,7 +551,6 @@ local function render()
       table.insert(children, ui.row({ key = "row_action", gap = 12, align = "center", justify = "center" }, action_items))
     end
 
-    -- Fila 3: Sistema (Select / Home / Start) + Sticks L3 / R3
     if def.systemPills then
       local sys_row = {}
       for _, p in ipairs(def.systemPills) do
@@ -592,7 +559,6 @@ local function render()
       table.insert(children, ui.row({ key = "row_system", gap = 4, align = "center", justify = "center" }, sys_row))
     end
 
-    -- Fila 4: Botones extra (solo en mandos con paddles, trackpads o captura)
     if def.extraPills and #def.extraPills > 0 then
       local ext_row = {}
       for _, p in ipairs(def.extraPills) do
@@ -601,7 +567,6 @@ local function render()
       table.insert(children, ui.row({ key = "row_extra", gap = 4, align = "center", justify = "center" }, ext_row))
     end
 
-    -- Fila 5: Coordenadas de sticks siempre abajo y con ancho fijo para evitar saltos
     table.insert(children, ui.row({ key = "row_sticks", gap = 14, justify = "center", align = "center" }, {
       ui.label({
         width = 96,
