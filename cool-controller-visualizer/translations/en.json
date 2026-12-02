@@ -2,7 +2,6 @@
   "settings": {
     "controller_model": {
       "label": "Controller visual model",
-      "show_battery_bar": { "label": "Show vertical battery bar" },
       "options": {
         "auto": "Automatic",
         "xbox": "Xbox",
@@ -24,6 +23,7 @@
     "input_highlight_color": { "label": "Active input colour" },
     "show_details": { "label": "Show buttons & axes panel" },
     "show_battery": { "label": "Show battery" },
+    "show_battery_bar": { "label": "Show vertical battery bar" },
     "show_status": { "label": "Show connection status" }
   },
   "status": {
