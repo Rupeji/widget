@@ -2,6 +2,7 @@
   "settings": {
     "controller_model": {
       "label": "Modelo visual del mando",
+      "show_battery_bar": { "label": "Mostrar barra vertical de batería" },
       "options": {
         "auto": "Automático",
         "xbox": "Xbox",
