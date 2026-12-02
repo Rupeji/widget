@@ -99,27 +99,39 @@ local spec = {
   },
 
   pillsRow1 = {
-    { key = "p_zl", label = "ZL", cond = function(s) return is_on(s.btn_zl) end },
-    { key = "p_l", label = "L", cond = function(s) return is_on(s.btn_l) end },
-    { key = "p_x", label = "X", cond = function(s) return is_on(s.btn_north) end },
-    { key = "p_y", label = "Y", cond = function(s) return is_on(s.btn_west) end },
-    { key = "p_a", label = "A", cond = function(s) return is_on(s.btn_east) end },
-    { key = "p_b", label = "B", cond = function(s) return is_on(s.btn_south) end },
-    { key = "p_r", label = "R", cond = function(s) return is_on(s.btn_r) end },
-    { key = "p_zr", label = "ZR", cond = function(s) return is_on(s.btn_zr) end },
+  shoulderLeft = {
+    trigger = { label = "ZL", flag = "btn_zl", digital = true },
+    bumper = { key = "p_l", label = "L", cond = function(s) return is_on(s.btn_l) end },
+  },
+  shoulderRight = {
+    bumper = { key = "p_r", label = "R", cond = function(s) return is_on(s.btn_r) end },
+    trigger = { label = "ZR", flag = "btn_zr", digital = true },
   },
 
-  pillsRow2 = {
+  dpadPills = {
     { key = "p_du", label = "▲", cond = function(s) return (tonumber(s.dy) or 0) < 0 end },
     { key = "p_dd", label = "▼", cond = function(s) return (tonumber(s.dy) or 0) > 0 end },
     { key = "p_dl", label = "◀", cond = function(s) return (tonumber(s.dx) or 0) < 0 end },
     { key = "p_dr", label = "▶", cond = function(s) return (tonumber(s.dx) or 0) > 0 end },
+  },
+
+  facePills = {
+    { key = "p_x", label = "X", cond = function(s) return is_on(s.btn_north) end },
+    { key = "p_y", label = "Y", cond = function(s) return is_on(s.btn_west) end },
+    { key = "p_a", label = "A", cond = function(s) return is_on(s.btn_east) end },
+    { key = "p_b", label = "B", cond = function(s) return is_on(s.btn_south) end },
+  },
+
+  systemPills = {
     { key = "p_mn", label = "−", cond = function(s) return is_on(s.btn_select) end },
-    { key = "p_cap", label = "▣", cond = function(s) return is_on(s.btn_misc) end },
     { key = "p_hm", label = "⌂", cond = function(s) return is_on(s.btn_home) end },
     { key = "p_pl", label = "+", cond = function(s) return is_on(s.btn_start) end },
     { key = "p_l3", label = "L3", cond = function(s) return is_on(s.btn_l3) end },
     { key = "p_r3", label = "R3", cond = function(s) return is_on(s.btn_r3) end },
+  },
+
+  extraPills = {
+    { key = "p_cap", label = "CAP", cond = function(s) return is_on(s.btn_misc) end },
   },
 }
 
