@@ -15,7 +15,7 @@
     "hide_when_disconnected": { "label": "Ocultar widget si no hay mando" },
     "idle_hide_seconds": { "label": "Ocultar tras inactividad (seg, 0 = no)" },
     "notify_on_connect": { "label": "Notificar al conectar mando" },
-    "deadzone_percent": { "label": "Zona muerta de joysticks (%)" },
+    "hide_drift": { "label": "Ocultar drift de joysticks" },
     "width": { "label": "Ancho del mando (px)" },
     "show_body_fill": { "label": "Rellenar interior del mando" },
     "illustration_color": { "label": "Color de línea del mando" },
