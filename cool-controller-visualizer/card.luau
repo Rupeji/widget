@@ -14,11 +14,16 @@ local CONTROLLERS = {
   dualsense = dualsense_def,
 }
 
+math.randomseed(noctalia.nowMs())
+local instance_id = string.format("%d_%06d", math.floor(noctalia.nowMs()), math.random(0, 999999))
+local pid_path = "/tmp/noctalia-gamepad-locks/reader_" .. instance_id .. ".pid"
+
 local cached_art = {}
 local last_art_sig = nil
 local current_state = nil
-local stream_handle = nil
+local reader_gen = 0
 local was_connected = false
+local notified_python_missing = false
 
 local pulse = 1.0
 local pulse_phase = 0.0
@@ -89,6 +94,14 @@ local function resolve_model(state_type)
   return "xbox"
 end
 
+local function clear_cached_art()
+  for _, old_path in pairs(cached_art) do
+    noctalia.removeFile(old_path)
+  end
+  cached_art = {}
+  last_art_sig = nil
+end
+
 local function ensure_art_for(model_id)
   local def = CONTROLLERS[model_id] or xbox_def
   local dir = noctalia.pluginDataDir()
@@ -110,10 +123,7 @@ local function ensure_art_for(model_id)
     return
   end
 
-  for _, old_path in pairs(cached_art) do
-    noctalia.removeFile(old_path)
-  end
-  cached_art = {}
+  clear_cached_art()
 
   local safe_sig = string.gsub(model_id .. "_" .. line .. "_" .. body .. "_" .. acc, "#", "")
   local all_ok = true
@@ -132,7 +142,7 @@ local function ensure_art_for(model_id)
     svg = string.gsub(svg, "__GRIP__", grip)
     svg = string.gsub(svg, "__ACCENT__", acc)
 
-    local out_path = dir .. "/ctrl-" .. layer_name .. "-" .. safe_sig .. ".svg"
+    local out_path = dir .. "/ctrl-" .. instance_id .. "-" .. layer_name .. "-" .. safe_sig .. ".svg"
     if noctalia.writeFile(out_path, svg) then
       cached_art[layer_name] = out_path
     else
@@ -161,11 +171,17 @@ function onBuzzController()
     "python3 " .. shell_quote(script) .. " --buzz " .. shell_quote(ctype) .. " " .. shell_quote(jname)
   )
 end
+
 local function render()
   local s = type(current_state) == "table" and current_state or {}
   local connected = is_on(s.connected)
   local is_idle = is_on(s.idle)
   local hide_disconnected = bool_cfg("hide_when_disconnected", true)
+  local charging = is_on(s.charging)
+
+  if type(desktopWidget.setNeedsFrameTick) == "function" then
+    desktopWidget.setNeedsFrameTick(connected and charging and not is_idle)
+  end
 
   if not connected then
     desktopWidget.setVisible(not hide_disconnected)
@@ -364,10 +380,6 @@ local function render()
   end
 
   local bat_pct = tonumber(s.battery) or -1
-  local charging = is_on(s.charging)
-  if type(desktopWidget.setNeedsFrameTick) == "function" then
-    desktopWidget.setNeedsFrameTick(connected and charging)
-  end
 
   local ctrl_stack = ui.column({
     key = "ctrl-stack",
@@ -650,7 +662,7 @@ end
 
 function onFrameTick(delta_ms)
   local s = type(current_state) == "table" and current_state or {}
-  if not is_on(s.connected) or not is_on(s.charging) then
+  if not is_on(s.connected) or not is_on(s.charging) or is_on(s.idle) then
     return
   end
   frame_accum = frame_accum + (tonumber(delta_ms) or 16)
@@ -664,10 +676,15 @@ function onFrameTick(delta_ms)
 end
 
 local function stop_reader()
-  if stream_handle ~= nil then
-    stream_handle.stop()
-    stream_handle = nil
+  reader_gen += 1
+  local pid_str = noctalia.readFile(pid_path)
+  if pid_str ~= nil then
+    local pid = string.match(pid_str, "%d+")
+    if pid ~= nil then
+      noctalia.runAsync({ "kill", "-TERM", pid })
+    end
   end
+  noctalia.removeFile(pid_path)
 end
 
 local function should_notify_device(js_name)
@@ -698,7 +715,17 @@ local function clear_notify_markers()
 end
 
 local function start_reader()
-  stop_reader()
+  reader_gen += 1
+  local my_gen = reader_gen
+
+  if not noctalia.commandExists("python3") then
+    if not notified_python_missing then
+      notified_python_missing = true
+      noctalia.notifyError("Cool Controller Visualizer", "No se encontró 'python3' en PATH")
+    end
+    return
+  end
+
   local pdir = noctalia.pluginDir()
   if not pdir then
     return
@@ -707,6 +734,9 @@ local function start_reader()
   if not noctalia.fileExists(script) then
     return
   end
+
+  noctalia.mkdirAll("/tmp/noctalia-gamepad-locks")
+
   local idx = math.floor(tonumber(noctalia.getConfig("device_index")) or 0)
   local dz = bool_cfg("hide_drift", false) and 10 or 0
   local idle_sec = math.floor(tonumber(noctalia.getConfig("idle_hide_seconds")) or 0)
@@ -715,15 +745,25 @@ local function start_reader()
     model_filter = "auto"
   end
 
-  local cmd = "python3 -u " .. shell_quote(script)
-    .. " " .. tostring(idx)
-    .. " " .. tostring(dz)
-    .. " " .. tostring(idle_sec)
-    .. " " .. shell_quote(model_filter)
+  local q_pid = shell_quote(pid_path)
+  local cmd = string.format(
+    'if [ -f %s ]; then kill "$(cat %s)" 2>/dev/null || true; fi; echo $$ > %s && exec python3 -u %s %d %d %d %s 2>&1',
+    q_pid,
+    q_pid,
+    q_pid,
+    shell_quote(script),
+    idx,
+    dz,
+    idle_sec,
+    shell_quote(model_filter)
+  )
 
-  stream_handle = noctalia.runStream(
+  local started = noctalia.runStream(
     cmd,
     function(line)
+      if my_gen ~= reader_gen then
+        return
+      end
       if line == nil or line == "" then
         return
       end
@@ -745,9 +785,15 @@ local function start_reader()
         was_connected = now_connected
         current_state = decoded
         render()
+      else
+        noctalia.log("[cool-controller-visualizer] daemon: " .. tostring(line))
       end
     end
   )
+
+  if not started then
+    noctalia.notifyError("Cool Controller Visualizer", "No se pudo arrancar gamepad_daemon.py")
+  end
 end
 
 function onConfigChanged()
@@ -758,6 +804,7 @@ end
 
 function onExit(_signal, _reason)
   stop_reader()
+  clear_cached_art()
 end
 
 render()
