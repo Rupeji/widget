@@ -65,14 +65,12 @@ LEVEL_MAP = {
     "critical": 10,
 }
 
-
 def read_sysfs(path: str) -> str:
     try:
         with open(path) as f:
             return f.read().strip()
     except OSError:
         return ""
-
 
 def get_device_info(js_path: str):
     js_name = os.path.basename(js_path)
@@ -107,7 +105,6 @@ def get_device_info(js_path: str):
         "type": ctrl_type,
     }
 
-
 def find_steam_hidraw_path():
     for hr in sorted(glob.glob("/dev/hidraw*")):
         hr_name = os.path.basename(hr)
@@ -117,7 +114,6 @@ def find_steam_hidraw_path():
         if any(p in uevent for p in ("1302", "1303", "1304", "1305", "1102", "1142")):
             return hr
     return None
-
 
 def find_event_node_for_js(js_name: str):
     if not js_name or not js_name.startswith("js"):
@@ -132,11 +128,9 @@ def find_event_node_for_js(js_name: str):
                 return ev_path
     return None
 
-
 def buzz_device(ctrl_type: str, js_name: str) -> int:
-    # 1. Steam Controller: reporte HID 0x80 directo
     if ctrl_type == "steam":
-        hr = find_steam_hidraw_path()
+        hr = f"/dev/{js_name}" if js_name.startswith("hidraw") and os.path.exists(f"/dev/{js_name}") else find_steam_hidraw_path()
         if hr:
             try:
                 fd = os.open(hr, os.O_WRONLY)
@@ -152,7 +146,6 @@ def buzz_device(ctrl_type: str, js_name: str) -> int:
             except OSError:
                 pass
 
-    # 2. Force-Feedback estándar de Linux (evdev ff_memless: Xbox, Switch, DualSense, Apex)
     ev_path = find_event_node_for_js(js_name)
     if not ev_path:
         return 1
@@ -162,7 +155,6 @@ def buzz_device(ctrl_type: str, js_name: str) -> int:
         return 1
 
     try:
-        # struct ff_effect para FF_RUMBLE (0x50): type, id=-1, direction, trigger(2H), replay(2H), strong, weak
         EVIOCSFF = 0x40304580
         EVIOCRMFF = 0x40044581
         effect = bytearray(48)
@@ -182,18 +174,34 @@ def buzz_device(ctrl_type: str, js_name: str) -> int:
             os.close(fd)
         except OSError:
             pass
-def open_dualsense_touchpad():
+
+def open_dualsense_touchpad(js_path: str = ""):
+    target_uniq = ""
+    if js_path:
+        js_name = os.path.basename(js_path)
+        target_uniq = read_sysfs(f"/sys/class/input/{js_name}/device/uniq").lower()
+
+    fallback_ev = None
     for ev in sorted(glob.glob("/dev/input/event*")):
         ev_name = os.path.basename(ev)
         name = read_sysfs(f"/sys/class/input/{ev_name}/device/name").lower()
         vendor = read_sysfs(f"/sys/class/input/{ev_name}/device/id/vendor").lower()
         if vendor == "054c" and "touchpad" in name:
-            try:
-                return os.open(ev, os.O_RDONLY | os.O_NONBLOCK)
-            except OSError:
-                continue
-    return None
+            ev_uniq = read_sysfs(f"/sys/class/input/{ev_name}/device/uniq").lower()
+            if target_uniq and ev_uniq == target_uniq:
+                try:
+                    return os.open(ev, os.O_RDONLY | os.O_NONBLOCK)
+                except OSError:
+                    continue
+            elif fallback_ev is None:
+                fallback_ev = ev
 
+    if fallback_ev and not target_uniq:
+        try:
+            return os.open(fallback_ev, os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            return None
+    return None
 
 def open_flydigi_hidraw():
     for hr in sorted(glob.glob("/dev/hidraw*")):
@@ -217,7 +225,6 @@ def open_flydigi_hidraw():
             continue
     return None
 
-
 def parse_flydigi_extras(buf: bytes):
     payload = buf
     if len(buf) >= 2 and buf[0] == 0x04 and buf[1:3] == b"\x5a\xa5":
@@ -235,7 +242,6 @@ def parse_flydigi_extras(buf: bytes):
         "btn_rm": 1 if (extra & 0x20) else 0,
         "btn_home": 1 if (guide & 0x01) else 0,
     }
-
 
 def parse_steam_hid(buf: bytes):
     if len(buf) < 3:
@@ -334,10 +340,10 @@ def parse_steam_hid(buf: bytes):
         "rpad_y": round(max(-1.0, min(1.0, -rpy / 32768.0)), 2),
     }
 
-
 def try_lock_name(lock_name: str):
     os.makedirs(LOCK_DIR, exist_ok=True)
     lock_path = os.path.join(LOCK_DIR, f"{lock_name}.lock")
+    lock_fd = None
     try:
         lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o666)
         fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -345,12 +351,12 @@ def try_lock_name(lock_name: str):
         os.write(lock_fd, f"{os.getpid()}\n".encode())
         return lock_fd
     except OSError:
-        try:
-            os.close(lock_fd)
-        except Exception:
-            pass
+        if lock_fd is not None:
+            try:
+                os.close(lock_fd)
+            except OSError:
+                pass
         return None
-
 
 def release_lock(lock_fd):
     if lock_fd is not None:
@@ -359,7 +365,6 @@ def release_lock(lock_fd):
             os.close(lock_fd)
         except OSError:
             pass
-
 
 def bluez_battery(address: str):
     if not address or ":" not in address:
@@ -382,7 +387,6 @@ def bluez_battery(address: str):
             except ValueError:
                 return None
     return None
-
 
 def read_battery(js_path: str, ctrl_type: str):
     if not js_path:
@@ -430,6 +434,7 @@ def read_battery(js_path: str, ctrl_type: str):
             best_cap = bz
 
     return best_cap, charging
+
 def acquire_available_device(preferred_index: int, required_type: str = "auto"):
     candidates = []
     if preferred_index > 0:
@@ -451,13 +456,18 @@ def acquire_available_device(preferred_index: int, required_type: str = "auto"):
             return info, lock_fd
 
     if required_type in ("auto", "steam"):
-        hr_path = find_steam_hidraw_path()
-        if hr_path:
-            lock_fd = try_lock_name(os.path.basename(hr_path))
+        for hr in sorted(glob.glob("/dev/hidraw*")):
+            hr_name = os.path.basename(hr)
+            uevent = read_sysfs(f"/sys/class/hidraw/{hr_name}/device/uevent").lower()
+            if "28de" not in uevent:
+                continue
+            if not any(p in uevent for p in ("1302", "1303", "1304", "1305", "1102", "1142")):
+                continue
+            lock_fd = try_lock_name(hr_name)
             if lock_fd is not None:
                 return {
                     "path": None,
-                    "hidraw": hr_path,
+                    "hidraw": hr,
                     "name": "Steam Controller",
                     "vendor": "28de",
                     "product": "1302",
@@ -465,7 +475,6 @@ def acquire_available_device(preferred_index: int, required_type: str = "auto"):
                 }, lock_fd
 
     return None, None
-
 
 def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", battery: int = -1, charging: int = 0, js_name: str = "", product: str = ""):
     st = {
@@ -488,11 +497,9 @@ def make_state(connected: int, ctrl_type: str = "xbox", device: str = "", batter
         st[k] = 0
     return st
 
-
 def emit(st):
     sys.stdout.write(json.dumps(st, separators=(",", ":")) + "\n")
     sys.stdout.flush()
-
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--buzz":
@@ -505,6 +512,7 @@ def main():
     idle_hide_sec = max(0, int(sys.argv[3])) if len(sys.argv) > 3 else 0
     req_type = sys.argv[4] if len(sys.argv) > 4 else "auto"
     deadzone_raw = int(32767 * (deadzone_pct / 100.0))
+    deadzone_norm = deadzone_pct / 100.0
 
     emit(make_state(0))
     while True:
@@ -550,7 +558,7 @@ def main():
                     except OSError:
                         hid_fd = None
         elif ctrl_type == "dualsense":
-            hid_fd = open_dualsense_touchpad()
+            hid_fd = open_dualsense_touchpad(dev or "")
 
         if fd is None and hid_fd is None:
             release_lock(lock_fd)
@@ -620,37 +628,73 @@ def main():
                         elif ctrl_type == "steam":
                             parsed = parse_steam_hid(pkt)
                             if parsed is not None:
-                                last_activity = now
-                                st["idle"] = 0
-                                for k, val in parsed.items():
-                                    if k in raw_pressed:
-                                        pressed = val != 0
-                                        raw_pressed[k] = pressed
-                                        if pressed:
-                                            hold_until[k] = now + MIN_HOLD
-                                            if st.get(k) != 1:
-                                                st[k] = 1
+                                if "battery" in parsed:
+                                    for k in ("battery", "charging"):
+                                        if k in parsed and st.get(k) != parsed[k]:
+                                            st[k] = parsed[k]
+                                            dirty = True
+                                else:
+                                    input_changed = False
+                                    any_active = False
+                                    for k, val in parsed.items():
+                                        if k in raw_pressed:
+                                            pressed = val != 0
+                                            raw_pressed[k] = pressed
+                                            if pressed:
+                                                any_active = True
+                                                hold_until[k] = now + MIN_HOLD
+                                                if st.get(k) != 1:
+                                                    st[k] = 1
+                                                    dirty = True
+                                                    input_changed = True
+                                        else:
+                                            if k in ("lx", "ly", "rx", "ry") and abs(val) < deadzone_norm:
+                                                val = 0.0
+                                            if k in ("lx", "ly", "rx", "ry", "lt", "rt", "lpad_x", "lpad_y", "rpad_x", "rpad_y"):
+                                                if abs(val) > 0.15:
+                                                    any_active = True
+                                            elif val != 0:
+                                                any_active = True
+                                            if st.get(k) != val:
+                                                st[k] = val
                                                 dirty = True
-                                    elif st.get(k) != val:
-                                        st[k] = val
-                                        dirty = True
+                                                if (isinstance(val, int) and val != 0) or abs(val) > 0.15:
+                                                    input_changed = True
+                                    if input_changed or any_active:
+                                        last_activity = now
+                                        if st.get("idle") != 0:
+                                            st["idle"] = 0
+                                            dirty = True
                         elif ctrl_type == "dualsense":
                             ev_fmt = "llHHi"
                             ev_sz = struct.calcsize(ev_fmt)
+                            touch_dirty = False
                             for off in range(0, len(pkt) - ev_sz + 1, ev_sz):
                                 _, _, et, ec, ev_val = struct.unpack_from(ev_fmt, pkt, off)
                                 if et == 1 and ec == 330:
-                                    st["lpad_touch"] = 1 if ev_val else 0
-                                    dirty = True
+                                    nv = 1 if ev_val else 0
+                                    if st["lpad_touch"] != nv:
+                                        st["lpad_touch"] = nv
+                                        touch_dirty = True
                                 elif et == 1 and ec == 272:
-                                    st["lpad_click"] = 1 if ev_val else 0
-                                    dirty = True
+                                    nv = 1 if ev_val else 0
+                                    if st["lpad_click"] != nv:
+                                        st["lpad_click"] = nv
+                                        touch_dirty = True
                                 elif et == 3 and ec in (0, 53):
-                                    st["lpad_x"] = round(max(-1.0, min(1.0, (ev_val / 960.0) - 1.0)), 2)
-                                    dirty = True
+                                    nv = round(max(-1.0, min(1.0, (ev_val / 960.0) - 1.0)), 2)
+                                    if st["lpad_x"] != nv:
+                                        st["lpad_x"] = nv
+                                        touch_dirty = True
                                 elif et == 3 and ec in (1, 54):
-                                    st["lpad_y"] = round(max(-1.0, min(1.0, (ev_val / 540.0) - 1.0)), 2)
-                                    dirty = True
+                                    nv = round(max(-1.0, min(1.0, (ev_val / 540.0) - 1.0)), 2)
+                                    if st["lpad_y"] != nv:
+                                        st["lpad_y"] = nv
+                                        touch_dirty = True
+                            if touch_dirty:
+                                last_activity = now
+                                st["idle"] = 0
+                                dirty = True
                     except OSError:
                         try:
                             os.close(hid_fd)
@@ -757,7 +801,6 @@ def main():
             release_lock(lock_fd)
             emit(make_state(0))
             time.sleep(0.5)
-
 
 if __name__ == "__main__":
     main()
