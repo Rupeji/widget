@@ -27,6 +27,14 @@ entry = "card.luau"
   ]
 
   [[desktop_widget.setting]]
+  key = "device_index"
+  type = "int"
+  label_key = "settings.device_index.label"
+  default = 0
+  min = 0
+  max = 16
+
+  [[desktop_widget.setting]]
   key = "hide_when_disconnected"
   type = "bool"
   label_key = "settings.hide_when_disconnected.label"
