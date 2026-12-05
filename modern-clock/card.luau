@@ -3,6 +3,7 @@
 local day_font_family = nil
 local body_font_family = nil
 local fonts_loaded = false
+local last_render_sig = nil
 
 local DAYS_EN = { "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY" }
 local MONTHS_EN = { "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER" }
@@ -33,11 +34,16 @@ local function str_cfg(key, default_val)
 end
 
 local function space_chars(str, spaces)
-  if spaces <= 0 then return str end
+  if spaces <= 0 or str == "" then return str end
   local pad = string.rep(" ", spaces)
   local out = {}
-  for i = 1, #str do
-    table.insert(out, string.sub(str, i, i))
+  local ok = pcall(function()
+    for _, cp in utf8.codes(str) do
+      table.insert(out, utf8.char(cp))
+    end
+  end)
+  if not ok or #out == 0 then
+    return str
   end
   return table.concat(out, pad)
 end
@@ -70,7 +76,7 @@ local function format_localized_date(fmt, now, use_es)
   return string.upper(os.date(res, os.time(now)))
 end
 
-local function render()
+local function render(force)
   ensure_fonts()
 
   local use_es = bool_cfg("spanish_language", false)
@@ -105,41 +111,19 @@ local function render()
   local min = now.min or 0
   local sec = now.sec or 0
 
-  local children = {}
-
+  local day_text = ""
   if show_day then
     local day_raw = use_es and DAYS_ES[wday] or DAYS_EN[wday]
-    local day_props = {
-      key = "mond-day",
-      text = space_chars(day_raw, day_spacing),
-      fontSize = day_size,
-      color = day_color,
-      textAlign = "center",
-      shadow = shadow,
-    }
-    if day_font_family then
-      day_props.fontFamily = day_font_family
-    end
-    table.insert(children, ui.label(day_props))
+    day_text = space_chars(day_raw, day_spacing)
   end
 
+  local date_text = ""
   if show_date then
     local date_raw = format_localized_date(date_fmt, now, use_es)
-    local date_props = {
-      key = "mond-date",
-      text = space_chars(date_raw, date_spacing),
-      fontSize = date_size,
-      fontWeight = "medium",
-      color = date_color,
-      textAlign = "center",
-      shadow = shadow,
-    }
-    if body_font_family then
-      date_props.fontFamily = body_font_family
-    end
-    table.insert(children, ui.label(date_props))
+    date_text = space_chars(date_raw, date_spacing)
   end
 
+  local time_text = ""
   if show_time then
     local core_time
     if use_24h then
@@ -165,10 +149,58 @@ local function render()
     else
       full_time = core_time
     end
+    time_text = space_chars(full_time, time_spacing)
+  end
 
+  local render_sig = table.concat({
+    tostring(show_day), day_text, tostring(day_size), day_color, tostring(day_font_family or ""),
+    tostring(show_date), date_text, tostring(date_size), date_color, tostring(body_font_family or ""),
+    tostring(show_time), time_text, tostring(time_size), time_color,
+    tostring(shadow),
+  }, "|")
+
+  if not force and render_sig == last_render_sig then
+    return
+  end
+  last_render_sig = render_sig
+
+  local children = {}
+
+  if show_day then
+    local day_props = {
+      key = "mond-day",
+      text = day_text,
+      fontSize = day_size,
+      color = day_color,
+      textAlign = "center",
+      shadow = shadow,
+    }
+    if day_font_family then
+      day_props.fontFamily = day_font_family
+    end
+    table.insert(children, ui.label(day_props))
+  end
+
+  if show_date then
+    local date_props = {
+      key = "mond-date",
+      text = date_text,
+      fontSize = date_size,
+      fontWeight = "medium",
+      color = date_color,
+      textAlign = "center",
+      shadow = shadow,
+    }
+    if body_font_family then
+      date_props.fontFamily = body_font_family
+    end
+    table.insert(children, ui.label(date_props))
+  end
+
+  if show_time then
     local time_props = {
       key = "mond-time",
-      text = space_chars(full_time, time_spacing),
+      text = time_text,
       fontSize = time_size,
       fontWeight = "normal",
       color = time_color,
@@ -191,8 +223,12 @@ local function render()
 end
 
 function update()
-  render()
+  render(false)
+end
+
+function onConfigChanged()
+  render(true)
 end
 
 desktopWidget.setWantsSecondTicks(true)
-render()
+render(true)
