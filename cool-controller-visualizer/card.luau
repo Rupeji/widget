@@ -457,7 +457,8 @@ local function render()
   local function pill(k, txt, on, min_w)
     local props = {
       key = k,
-      padding = 4,
+      height = 24,
+      paddingH = 6,
       radius = 6,
       fill = on and accent or "surface_container_high",
       border = on and accent or "outline_variant",
